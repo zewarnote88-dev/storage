@@ -1397,7 +1397,7 @@ function applyDoc(path,d){if(!d)return;
   if(path==='cfg/settings')S.settings=d;else if(path==='cfg/paints')S.paints=d.list||[];else if(path==='cfg/profiles')S.profiles=d.list||[];else if(path==='inv/incoming')S.manInc=d.list||[];
   else if(path==='cfg/misc')S.miscItems=d.list||[];else if(path==='inv/miscreq')S.miscReq=d.list||[];else if(path==='cfg/crn')S.crnItems=d.list||[];else if(path==='inv/crnreq')S.crnReq=d.list||[];
   else if(path.startsWith('periods/'))S.periods[path.slice(8)]=d}
-function invUndoLbl(sec,key){if(sec==='box'){const [b,w,t,l]=key.split('|');const bo=brandObj(b);return `${bo?bo.name:b} ${w}mm ${t==='P'?'Rough':'Normal'}${l?' '+l+'m':''}`}const d=paintDef(key);return d?d.name:key}
+function invUndoLbl(sec,key){if(sec==='box'){const [b,w,t,l]=key.split('|');const bo=brandObj(b);return `${bo?bo.name:b} ${w}mm ${t==='P'?'Rough':'Normal'}${l?' '+l+'m':''}${isStkKey(key)?' · Stock':''}`}const d=paintDef(key);return d?d.name:key}
 function undoOnInv(sec,key,old){if(undoing||!userActive())return;const mk='inv:'+sec+':'+key;const o=UNDO_OPEN[mk];
   if(o&&Date.now()-o.t<5000){o.t=Date.now();clearTimeout(o.tm);o.tm=setTimeout(()=>{delete UNDO_OPEN[mk]},5000);return}
   const e={kind:'inv',sec,key,old,label:'مەخزەن: '+invUndoLbl(sec,key)+' ('+(old==null?'ڤالا':fmt(old,1))+' → …)'};undoPush(e);UNDO_OPEN[mk]={t:Date.now(),e,tm:setTimeout(()=>{delete UNDO_OPEN[mk]},5000)}}
@@ -2924,7 +2924,7 @@ function viewResPaint(p){
 function invPeriod(){const cur=S.cur&&S.periods[S.cur];if(!S.inv)recomputeInv();return {id:'__inv',__inv:true,stock:S.inv,orders:[],__orders:cur?cur.orders:[]}}
 function txLabel(sec,key){key=String(key||'');
   if(XSEC[sec]){const x=xItem(sec,key);return x?x.name+(x.code?' ('+x.code+')':''):key}
-  if(sec==='box'){const [b,w,t,l]=key.split('|');const bo=brandObj(b);return `${bo?bo.name:b} · ${w} mm · ${t==='P'?'Rough':'Normal'}${l?' · '+l+'m':''}`}
+  if(sec==='box'){const [b,w,t,l]=key.split('|');const bo=brandObj(b);return `${bo?bo.name:b} · ${w} mm · ${t==='P'?'Rough':'Normal'}${l?' · '+l+'m':''}${packOf(key).length>1?' · '+packAscii(key):''}${isOldTape(key)?' · 🗄 Stock':''}`}
   const d=paintDef(key);return d?d.name:key}
 function txF(dir){const fk=dir+'-'+S.invKind;if(!S.txf[fk])S.txf[fk]={unit:'kg',kind:'paint',paint:'',qty:'',note:'',brand:(S.settings.brands[0]||{}).name||'',w:tapeWidths()[0]||40,t:'N',len:S.settings.rollLen||300};S.txf[fk].kind=S.invKind;if(dir==='out'&&S.txf[fk].unit==='t')S.txf[fk].unit='kg';return S.txf[fk]}
 function paintCurTxt(k){const c=toNum(S.inv.cart[k]);return `${fmt(c*kgcOf({stock:S.inv},k),1)} کیلۆ (${fmt(c,1)} کارتۆن)`}
@@ -3153,7 +3153,7 @@ function batchIn(){const f=binF();const isP=S.invKind==='paint';const brands=S.s
        <td><select data-bin="${i}" data-f="t">${r._o.ts.map(t=>`<option value="${t}" ${r.t===t?'selected':''}>${t==='P'?'Rough':'Normal'}</option>`).join('')}</select></td>
        <td><span class="lenin"><input class="num" inputmode="numeric" data-bin="${i}" data-f="len" value="${esc(r.len)}" autocomplete="off" onfocus="this.select()"><span>m</span></span></td>`}
      <td class="n"><input class="num" inputmode="decimal" data-bin="${i}" data-f="qty" value="${esc(r.qty)}"></td>${isP?'':`<td class="n">${r.mix&&r.mix.length>1?`<button type="button" class="btn mixb" data-act="binMix" data-i="${i}" title="کارتۆنا تێکەل — بگوهۆڕە">🧩 <span dir="ltr" style="unicode-bidi:isolate">${esc(r.mix.map(([l,c])=>c+'×'+l+'m').join(' + '))}</span></button>`:`<span class="rpcw"><span class="lenin" title="ژمارا ڕۆلان د هەر کارتۆنەکێ دا — ئەگەر وەکی هەردەم نەبیت بگوهۆڕە"><input class="num" inputmode="numeric" data-bin="${i}" data-f="rpc" value="${esc(r.rpc||rpbOf(toNum(r.w)))}" autocomplete="off" onfocus="this.select()" style="${toNum(r.rpc)>0&&toNum(r.rpc)!==rpbOf(toNum(r.w))?'color:var(--warn,#b45309);font-weight:800':''}"><span>ڕۆل</span></span><button type="button" class="btn mixa" data-act="binMix" data-i="${i}" title="ڕۆلێن ب درێژیێن جودا د ئێک کارتۆنێ دا">🧩</button></span>`}</td>`}${isP?'':`<td class="n muted" data-binm2="${i}">${toNum(r.qty)>0?fmt(binM2(r),0):''}</td>`}<td class="n muted" data-bincur="${i}">${binCur(r)}</td>
-     <td><button class="x" data-act="binDel" data-i="${i}" title="ژێبرن">✕</button></td></tr>`};
+     <td style="white-space:nowrap">${isP?'':`<label class="stkchk${r.stk?' on':''}" title="ئەڤ لسقە ڕاستەوخۆ دچیتە مەخزەنا Stock — ل مەخزەنا ئاسایی و دەرئێخستنێ دیار نابیت"><input type="checkbox" data-bin="${i}" data-f="stk" ${r.stk?'checked':''}>🗄 Stock</label>`}<button class="x" data-act="binDel" data-i="${i}" title="ژێبرن">✕</button></td></tr>`};
      if(isP)return f.rows.map(rowH).join('');
      const bxs=[...new Set(f.rows.map(r=>r.bx||1))].sort((a,b)=>a-b);
      return bxs.map(b=>{const R=f.rows.map((r,i)=>[r,i]).filter(([r])=>(r.bx||1)===b);const m2=R.reduce((s,[r])=>s+(toNum(r.qty)>0?binM2(r):0),0);
@@ -4559,7 +4559,7 @@ function bind(){
     {const ps=m.querySelector('#pfSearch');if(ps)ps.oninput=()=>{const qs=normQ(ps.value).trim().split(' ').filter(Boolean);let n=0;m.querySelectorAll('#pfGrid .pcard').forEach(c=>{const ok=qs.every(x=>c.dataset.n.includes(x));c.style.display=ok?'':'none';if(ok)n++});const z=m.querySelector('#pfNone');if(z)z.style.display=n?'none':''}}
     m.querySelectorAll('[data-olf]').forEach(el=>el.onchange=()=>{olF()[el.dataset.olf]=el.value;render()});
     m.querySelectorAll('[data-binf]').forEach(el=>el.oninput=()=>{binF()[el.dataset.binf]=el.value});
-    m.querySelectorAll('[data-bin]').forEach(el=>{const h=()=>{const f=binF();const r=f.rows[+el.dataset.bin];if(!r)return;r[el.dataset.f]=el.value;
+    m.querySelectorAll('[data-bin]').forEach(el=>{if(el.type==='checkbox'){el.onchange=()=>{const r=binF().rows[+el.dataset.bin];if(r){r[el.dataset.f]=el.checked?1:0;render()}};return}const h=()=>{const f=binF();const r=f.rows[+el.dataset.bin];if(!r)return;r[el.dataset.f]=el.value;
       if(S.invKind!=='paint'&&['brand','w','t'].includes(el.dataset.f)&&el.tagName==='SELECT'){if(el.dataset.f==='t')r.len=tDefLen(el.value);if(el.dataset.f==='w'){r.rpc='';r.mix=null}render();return}
       if(el.dataset.f==='rpc'){const std=rpbOf(toNum(r.w));el.style.color=toNum(el.value)>0&&toNum(el.value)!==std?'var(--warn,#b45309)':'';el.style.fontWeight=toNum(el.value)>0&&toNum(el.value)!==std?'800':''}
       const m2c=m.querySelector(`[data-binm2="${el.dataset.bin}"]`);if(m2c)m2c.textContent=toNum(r.qty)>0?fmt(binM2(r),0):'';
@@ -4811,18 +4811,20 @@ $('#main').addEventListener('click',async e=>{
       <span id="apStd" style="display:contents"><label><span>🎞 ڕۆل / کارتۆن</span><input id="apR" class="num" inputmode="numeric" value="${rpbOf(W)}"></label><b class="apx">×</b>
       <label><span>📏 مەتر / ڕۆل</span><input id="apL" class="num" inputmode="numeric" value="${tDefLen(tt)}"></label></span></div>
      <div id="apMix" style="display:none;margin-top:8px"><div class="muted" style="font-size:.82rem;margin-bottom:6px">د هەر کارتۆنەکێ دا چ هەیە؟</div><div id="apRows"></div><button type="button" class="btn" id="apAdd" style="margin-top:6px">+ درێژیەکا دی</button></div>
+     <label class="stkchk" style="margin-top:10px;display:inline-flex"><input type="checkbox" id="apStk">🗄 ئەڤ لسقە Stock ە — ڕاستەوخۆ بچیتە مەخزەنا Stock</label>
      <div class="aps" id="apS"></div><div id="apE" style="color:var(--bad)"></div>`,
      ()=>{const n=toNum($('#apN').value);if($('#apN').value===''||!(n>=0)){$('#apE').textContent='⚠️ ژمارا کارتۆنان بنڤیسە';return false}
        const key=curKey();if(!key){$('#apE').textContent=mixOn?'⚠️ لانیکەم دوو درێژیێن جودا ب ژمارا ڕۆلان بنڤیسە':'⚠️ هەر سێ خانان بنڤیسە';return false}
-       const ex=toNum(((S.inv||{}).box||{})[key]);setInv('box',key,String(+(ex+n).toFixed(2)));extraLen.delete(key);toast(`✓ +${fmt(n,0)} کارتۆن · ${packLbl(key)}${ex?` — نوکە ${fmt(ex+n,2)}`:''}`);render()},'زێدەکرن');
+       const ex=toNum(((S.inv||{}).box||{})[key]);setInv('box',key,String(+(ex+n).toFixed(2)));if(isStkKey(key)){const I={...(S.settings.stockTapeInfo||{})};if(!I[key]){I[key]={by:myUid(),at:new Date().toISOString(),why:''};S.settings.stockTapeInfo=I;save('cfg/settings',300)}}extraLen.delete(key);toast(`✓ +${fmt(n,0)} کارتۆن · ${packLbl(key)}${ex?` — نوکە ${fmt(ex+n,2)}`:''}`);render()},'زێدەکرن');
     const mixClean=()=>{const m={};MX.forEach(([l,c])=>{l=toNum(l);c=toNum(c);if(l>0&&c>0)m[l]=(m[l]||0)+c});return Object.entries(m).map(([l,c])=>[+l,c])};
-    const curKey=()=>{if(mixOn){const mx=mixClean();if(mx.length<2)return null;const L=Math.max(...mx.map(x=>x[0]));return base+'|'+L+'|'+packCode(0,L,mx,W)}const r=toNum($('#apR').value),l=toNum($('#apL').value);if(!(r>0)||!(l>0))return null;const pk=packCode(r,l,null,W);return base+'|'+l+(pk?'|'+pk:'')};
+    const curKey=()=>{const k0=curKey0();return k0&&$('#apStk')&&$('#apStk').checked?toStk(k0):k0};
+    const curKey0=()=>{if(mixOn){const mx=mixClean();if(mx.length<2)return null;const L=Math.max(...mx.map(x=>x[0]));return base+'|'+L+'|'+packCode(0,L,mx,W)}const r=toNum($('#apR').value),l=toNum($('#apL').value);if(!(r>0)||!(l>0))return null;const pk=packCode(r,l,null,W);return base+'|'+l+(pk?'|'+pk:'')};
     const rows=()=>{$('#apRows').innerHTML=MX.map(([l,c],i)=>`<div class="row" style="gap:6px;margin-bottom:6px;align-items:center"><input class="num" data-mxc="${i}" inputmode="numeric" value="${c||''}" style="width:70px" placeholder="0"><span>ڕۆل ×</span><input class="num" data-mxl="${i}" inputmode="numeric" value="${l||''}" style="width:80px" placeholder="0"><span>m</span>${MX.length>2?`<button type="button" class="x" data-mxd="${i}">✕</button>`:''}</div>`).join('');
       $('#apRows').querySelectorAll('[data-mxc]').forEach(e=>e.oninput=()=>{MX[+e.dataset.mxc][1]=toNum(e.value);up()});$('#apRows').querySelectorAll('[data-mxl]').forEach(e=>e.oninput=()=>{MX[+e.dataset.mxl][0]=toNum(e.value);up()});$('#apRows').querySelectorAll('[data-mxd]').forEach(e=>e.onclick=()=>{MX.splice(+e.dataset.mxd,1);rows();up()})};
     const mode=on=>{mixOn=on;$('#apM0').classList.toggle('on',!on);$('#apM1').classList.toggle('on',on);$('#apStd').style.display=on?'none':'contents';$('#apMix').style.display=on?'':'none';if(on)rows();up()};
     const up=()=>{const n=toNum($('#apN').value);const key=curKey();const ex=key?toNum(((S.inv||{}).box||{})[key]):0;const r=key?boxRolls(key):0,mt=key?boxMeters(key):0;
       $('#apS').innerHTML=(n>0&&key?`<div class="apt">${mixOn?`<span>🧩 ${packHtml(key)}</span>`:''}<span><b>${fmt(n*r,0)}</b> ڕۆل</span><span><b>${fmt(n*mt,0)}</b> مەتر</span><span><b>${fmt(n*mt*W/1000,1)}</b> م²</span></div>`:'')+(ex?`<div class="apw">ℹ️ نوکە <b>${fmt(ex,2)}</b> کارتۆن ژ ڤی جۆری ل مەخزەنێ هەنە — دێ ل سەر زێدە بن${n>0?`: <b>${fmt(ex,2)} + ${fmt(n,2)} = ${fmt(ex+n,2)}</b> کارتۆن`:''}.</div>`:'')};
-    $('#apM0').onclick=()=>mode(false);$('#apM1').onclick=()=>mode(true);$('#apAdd').onclick=()=>{MX.push([0,0]);rows();up()};
+    $('#apStk').onchange=up;$('#apM0').onclick=()=>mode(false);$('#apM1').onclick=()=>mode(true);$('#apAdd').onclick=()=>{MX.push([0,0]);rows();up()};
     ['#apN','#apR','#apL'].forEach(q=>$(q).oninput=up);up();setTimeout(()=>$('#apN').focus(),50)}
   else if(act==='addLen'){if(!isAdmin){toast('🔒 تەنێ بەرپرس');return}const base=t.dataset.base;const used=new Set(Object.keys((S.inv||{}).box||{}).filter(k=>k.startsWith(base+'|')).map(boxLen));extraLen.forEach(k=>{if(k.startsWith(base+'|'))used.add(boxLen(k))});
     if(!used.size)used.add(S.settings.rollLen||300);const L=rollLens().find(x=>!used.has(x));if(L){extraLen.add(base+'|'+(S.settings.rollLen||300));extraLen.add(base+'|'+L)}render()}
@@ -4893,7 +4895,7 @@ $('#main').addEventListener('click',async e=>{
     f.rows.forEach((r,i)=>{const q=toNum(r.qty);if(!(q>0))return;let sec,key,rpcX=null;
       let qty=q,kg=null;
       if(isP){const k=norm(r.paint);if(!paintDef(k)){bad.push(i+1);return}sec='cart';key=k;if(f.unit!=='ctn'){kg=f.unit==='t'?q*1000:q;qty=+(kg/kgcOf({stock:S.inv||normStock({})},k)).toFixed(4)}}
-      else{if(!r.brand){bad.push(i+1);return}sec='box';key=binKey(r);if(isOldTape(key)){bad.push(i+1);return}}
+      else{if(!r.brand){bad.push(i+1);return}sec='box';key=binKey(r);if(r.stk)key=toStk(key);else if(isOldTape(key)){bad.push(i+1);return}}
       docs.push({at:new Date().toISOString(),u:myUid(),sec,key,qty,...(kg!==null?{kg:+kg.toFixed(2)}:{}),...(!isP?{bx:r.bx||1}:{}),...(rpcX||{}),note:String(f.note||'').trim(),...(String(f.fat||'').trim()?{fat:String(f.fat).trim()}:{}),...(secCfg(curSecTab()).pend?{pend:1}:{}),rdate:f.date||today()})});
     if(bad.length){toast(`⚠️ ڕیز ${bad.join('، ')}: ${isP?'ئەڤ سبغە د لیستا جۆرێن سبغێ دا نینە':'کۆمپانیەکێ هەلبژێرە (یان ئەڤ لسقە Stock ە)'}`);return}
     if(!docs.length){toast('⚠️ ژمارا کارتۆنان بنڤیسە');return}
@@ -5121,7 +5123,7 @@ $('#main').addEventListener('click',async e=>{
 (()=>{const h=location.hash.slice(1);const t=Object.keys(HASH).find(k=>HASH[k]===h);if(t)S.tab=t})();
 if(SB_ON&&'serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 /* ---- update check: tell the user when a newer version is on the server ---- */
-const APP_BUILD='202611292025';
+const APP_BUILD='202611292029';
 async function checkUpdate(){if(location.protocol!=='https:'||APP_BUILD.startsWith('__'))return;try{const r=await fetch('./index.html?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const APP_BUILD='([^']+)'/);
   if(m&&m[1]!==APP_BUILD&&!document.getElementById('updBar')){const d=document.createElement('div');d.id='updBar';d.className='updbar';d.innerHTML='<span>🔄 وەشانەکا نوو یا ئەپێ هەیە</span><button class="btn pri" type="button">نووکرن</button>';d.querySelector('button').onclick=()=>{location.replace(location.pathname+'?u='+Date.now())};document.body.appendChild(d)}}catch(e){}}
 setTimeout(checkUpdate,4000);setInterval(checkUpdate,5*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
