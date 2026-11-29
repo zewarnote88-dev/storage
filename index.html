@@ -1751,7 +1751,7 @@ function openPos(which){const out=[];
   return out.sort((a,b)=>(b.po.sent||'').localeCompare(a.po.sent||''))}
 function poIncoming(){const inc={};openPos('paint').forEach(o=>{if(o.done)return;o.items.forEach(i=>{if(i.rem>0)inc[i.key]=(inc[i.key]||0)+i.rem*1000})});return inc}
 function withPoInc(s){return {...s,inc:poIncoming()}}
-function tapeItemParts(o,key){const ps=key.split('|');const [w,t]=ps.slice(-2);const bk=ps.length===3?ps[0]:(o.kind.slice(5)||brandKey(o.po.supplier));return {w:toNum(w),t,bk}}
+function tapeItemParts(o,key){const ps=key.split('|');const [w,t]=ps.slice(-2);const bk=ps.length===3?ps[0]:((o.kind.slice(5)!=='*'&&o.kind.slice(5))||brandKey(o.po.supplier));return {w:toNum(w),t,bk}}
 async function addTx(dir,docs){
   if(!db){docs.forEach((d,i)=>{d.id='l'+Date.now()+'-'+i;S.tx[dir].push(d)});recomputeInv();localSave();return true}
   try{setStatus('تۆمارکرن...');for(const d of docs)await db.collection(dir==='in'?'invin':'invout').add(d);setStatus('✓ هاتە تۆمارکرن');return true}
@@ -2660,15 +2660,15 @@ function poItems(p,kind){const r=compute(p);const po=getPo(p,kind);
     const def=Math.ceil(shortT*100-1e-9)/100;const q=po.qty[k]!==undefined?toNum(po.qty[k]):def;
     return {key:k,name:x?x.name:(d?d.name:k),type:x?x.type:(d?d.type:'?'),short:shortT,qty:q,unit:'ton'}})}
   const tb=kind.slice(5);
-  return p.sel.tape.filter(k=>tapeKeyBrand(k)===tb).map(k=>{const parts=k.split('|');const x=parts.length===3?r.brandRows.find(y=>y.key===k):r.tapeRows.find(y=>y.key===k);const [w,t]=parts.slice(-2);const short=x&&x.diff<0?-x.diff:0;
+  return p.sel.tape.filter(k=>tb==='*'||tapeKeyBrand(k)===tb).map(k=>{const parts=k.split('|');const x=parts.length===3?r.brandRows.find(y=>y.key===k):r.tapeRows.find(y=>y.key===k);const [w,t]=parts.slice(-2);const short=x&&x.diff<0?-x.diff:0;
     const def=Math.ceil(short-1e-9);const q=po.qty[k]!==undefined?toNum(po.qty[k]):def;
-    return {key:k,name:w+' mm',w:toNum(w),type:t,short,qty:q,unit:'m²',boxes:q>0?q/m2PerBox(toNum(w)):0}})}
+    const bn=tb==='*'?tapeBrandName(p,tapeKeyBrand(k)):'';return {key:k,name:(bn?bn+' · ':'')+w+' mm',brand:bn,w:toNum(w),type:t,short,qty:q,unit:'m²',boxes:q>0?q/m2PerBox(toNum(w)):0}}).sort((a,b)=>(a.brand||'').localeCompare(b.brand||'')||a.w-b.w||(a.type>b.type?1:-1))}
 const byNeed=(a,b)=>b.qty-a.qty||b.short-a.short;
 function tapeKeyBrand(k){const s=k.split('|');return s.length===3?s[0]:''}
-function tapeBrandName(p,bk){if(!bk)return '';const b=brandObj(bk);if(b)return b.name;const o=p.orders.find(o=>brandKey(o.ord)===bk);return o?String(o.ord).trim():bk}
+function tapeBrandName(p,bk){if(!bk||bk==='*')return '';const b=brandObj(bk);if(b)return b.name;const o=p.orders.find(o=>brandKey(o.ord)===bk);return o?String(o.ord).trim():bk}
 function viewPoParts(p,only){ensP(p);
   const sec=(kind)=>{const po=getPo(p,kind);const d=poDefaults(p,kind);const items=poItems(p,kind);const isP=isPaintKind(kind);const coN=isP?kind.slice(6):tapeBrandName(p,kind.slice(5));
-    const title=isP?`داخوازیا سبغێ — <span class="ltr">${esc(coN||'(بێ کۆمپانی)')}</span> (ب تۆن)`:`داخوازیا لسقێ — <span class="ltr">${esc(coN||'(بێ براند)')}</span> (ب م²)`;
+    const title=isP?`داخوازیا سبغێ — <span class="ltr">${esc(coN||'(بێ کۆمپانی)')}</span> (ب تۆن)`:(kind==='tape:*'?`داخوازیا لسقێ — هەمی کۆمپانی د ئێک داخوازیێ دا${po.supplier?` → <span class="ltr">${esc(po.supplier)}</span>`:''} (ب م²)`:`داخوازیا لسقێ — <span class="ltr">${esc(coN||'(بێ براند)')}</span> (ب م²)`);
     if(!items.length)return `<div class="card" style="background:var(--bg)"><h2>${I(isP?'drop':'tape')} ${title}</h2><p class="muted">هێشتا چ نەهاتینە هەلبژارتن. ل «${isP?'ئەنجاما سبغێ':'ئەنجاما لسقێ'}» نیشان بکە.</p><button class="btn" data-sub="${isP?'resPaint':'resTape'}">بچە ${isP?'ئەنجاما سبغێ':'ئەنجاما لسقێ'} ←</button></div>`;
     const tot=items.reduce((s,x)=>s+x.qty,0);
     return `<div class="card" style="background:var(--bg)"><h2>${I(isP?'drop':'tape')} ${title}</h2>
@@ -2698,7 +2698,7 @@ function viewPoParts(p,only){ensP(p);
     if(only&&!only.startsWith('paint:'))return '';if(only){const c=only.slice(6);return cos.includes(c)?sec(only):sec(only)}
     const parts=cos.sort().map(c=>sec('paint:'+c)).join('');
     return (noCo?`<div class="note">⚠️ هندەک سبغێن هەلبژارتی کۆمپانیا وان (Pulver / IBA ...) نەهاتیە دیارکرن — ل تابا «جۆرێن سبغێ» دیار بکە.</div>`:'')+(parts||sec('paint:'))})()}
-  ${(()=>{if(only&&only!=='tape')return '';const bs=[...new Set(p.sel.tape.map(tapeKeyBrand))].sort();return bs.length?bs.map(b=>sec('tape:'+b)).join(''):sec('tape:')})()}`;
+  ${(()=>{if(only&&only!=='tape')return '';const legacy=Object.keys(p.po||{}).filter(k=>k.startsWith('tape:')&&k!=='tape:*'&&p.po[k]&&p.po[k].sent);return sec('tape:*')+legacy.map(k=>sec(k)).join('')})()}`;
 }
 
 function poCards(p){const r=compute(p);const C=[];
@@ -2706,7 +2706,7 @@ function poCards(p){const r=compute(p);const C=[];
   cos.forEach(co=>{const sh=r.paintRows.filter(x=>x.orderCart>0&&paintCoOf(x.key)===co);const t=sh.reduce((a,x)=>a+Math.max(0,-x.diff),0)/1000;const sel=p.sel.paint.filter(k=>paintCoOf(k)===co).length;const po=getPo(p,'paint:'+co);
     C.push({k:'paint:'+co,t:co,ic:'drop',c:co.toUpperCase().includes('IBA')?'#0e7490':'#0e7478',n:sh.length,amt:sh.length?fmt(t,3)+' تۆن':'',sel,sent:!!(po&&po.sent),keys:sh.map(x=>x.key),what:'سبغ'})});
   {const sh=r.brandRows.filter(x=>x.orderBoxes>0);const m2=sh.reduce((a,x)=>a+Math.max(0,-x.diff),0);const bx=sh.reduce((a,x)=>a+x.orderBoxes,0);const bs=[...new Set(p.sel.tape.map(tapeKeyBrand))];
-    C.push({k:'tape',t:'لسق',ic:'tape',c:'#a16207',n:sh.length,amt:sh.length?fmt(m2,0)+' م² · '+fmt(bx,0)+' کارتۆن':'',sel:p.sel.tape.length,sent:bs.length>0&&bs.every(b=>{const po=getPo(p,'tape:'+b);return po&&po.sent}),keys:sh.map(x=>x.key),what:'لسق'})}
+    C.push({k:'tape',t:'لسق',ic:'tape',c:'#a16207',n:sh.length,amt:sh.length?fmt(m2,0)+' م² · '+fmt(bx,0)+' کارتۆن':'',sel:p.sel.tape.length,sent:!!((p.po||{})['tape:*']&&p.po['tape:*'].sent),keys:sh.map(x=>x.key),what:'لسق'})}
   if((S.crnItems||[]).some(x=>x.grp==='rub'||x.grp==='nyl')){const {rows}=crnRows(p);
     [['rub','لاستیک','layers','#334155'],['nyl','نایلۆن','file','#9333ea']].forEach(([g,t,ic,c])=>{const sh=rows.filter(x=>x.x.grp===g&&x.diff<-0.0005);const rl=sh.reduce((a,x)=>a+x.rolls,0);
       C.push({k:g,t,ic,c,n:sh.length,amt:sh.length?rl+' ڕۆل':'',sel:0,sent:false,what:'جۆر'})})}
@@ -2785,7 +2785,7 @@ async function makePdf(p,kind){
   y+=rowH;doc.setFont('helvetica','normal');doc.setTextColor(30,35,33);
   items.forEach((it,idx)=>{if(y>260){doc.addPage();y=20}
     if(idx%2){doc.setFillColor(243,246,244);doc.rect(M,y,W-2*M,rowH,'F')}
-    const vals=isP?[String(idx+1),ascii(it.name),ascii((paintDef(it.key)||{}).pul||'-'),fmt(it.qty,3),'Ton']:[String(idx+1),it.w+' mm',it.type==='P'?'Rough':'Normal',fmt(it.qty,1),'m2',it.boxes?fmt(Math.ceil(it.boxes-1e-9),0):'-'];
+    const vals=isP?[String(idx+1),ascii(it.name),ascii((paintDef(it.key)||{}).pul||'-'),fmt(it.qty,3),'Ton']:[String(idx+1),(it.brand?ascii(it.brand)+' ':'')+it.w+' mm',it.type==='P'?'Rough':'Normal',fmt(it.qty,1),'m2',it.boxes?fmt(Math.ceil(it.boxes-1e-9),0):'-'];
     x=M;cols.forEach(([t,w],i)=>{doc.text(vals[i],i>=3?x+w-3:x+3,y+6,{align:i>=3?'right':'left'});x+=w});y+=rowH});
   doc.setDrawColor(...green);doc.setLineWidth(0.5);doc.line(M,y,W-M,y);y+=7;
   const tot=items.reduce((s,x)=>s+x.qty,0);
@@ -3448,7 +3448,7 @@ function poDocxXml(p,kind){const isP=isPaintKind(kind);const d=poDefaults(p,kind
  for(let i=0;i<N;i++){const it=items[i];const z=i%2?'F5F5F5':'FFFFFF';const c=(w,b,f)=>cell(w,b||para(''),{fill:f||z});
   if(!it){rows+=`<w:tr><w:trPr><w:trHeight w:val="440" w:hRule="atLeast"/></w:trPr>${c(W[0],para(run(i+1+'.',{b:1,sz:17,c:'7F7F7F'}),{jc:'center'}),'EDEDED')}${W.slice(1).map(w=>c(w)).join('')}</w:tr>`;continue}
   const df=isP?(paintDef(it.key)||{}):{};
-  const desc=isP?para(run(it.name,{b:1,sz:21}),{jc:'center'}):para(run('KORUMA BANDI',{b:1,sz:18}),{jc:'center'});
+  const desc=isP?para(run(it.name,{b:1,sz:21}),{jc:'center'}):para(run('KORUMA BANDI',{b:1,sz:18}),{jc:'center'})+(it.brand||it.type?para(run([String(it.brand||'').toUpperCase(),it.type==='P'?'ROUGH':it.type==='N'?'NORMAL':''].filter(Boolean).join(' · '),{sz:15,c:'595959'}),{jc:'center'}):'');
   rows+=`<w:tr><w:trPr><w:cantSplit/><w:trHeight w:val="520" w:hRule="atLeast"/></w:trPr>`+
    c(W[0],para(run(i+1+'.',{b:1,sz:17,c:'7F7F7F'}),{jc:'center'}),'EDEDED')+c(W[1],desc)+
    c(W[2],para(run(isP?'':String(it.w),{b:1,sz:20}),{jc:'center'}))+
@@ -3473,7 +3473,7 @@ function poAlkoHtml(p,kind){const isP=isPaintKind(kind);const d=poDefaults(p,kin
  const now=new Date(),p2=x=>String(x).padStart(2,'0'),dt=`${now.getFullYear()}.${p2(now.getMonth()+1)}.${p2(now.getDate())}`;
  let tr='';for(let i=0;i<N;i++){const it=items[i];if(!it){tr+=`<tr class="e"><td class="no">${i+1}.</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>`;continue}
   const df=isP?(paintDef(it.key)||{}):{};
-  tr+=`<tr><td class="no">${i+1}.</td><td><b>${esc(isP?it.name:'KORUMA BANDI')}</b></td><td><b>${isP?'':esc(String(it.w))}</b></td><td><b>${qf(it.qty)}</b> <small>${u}</small></td><td><b>${esc(isP?(df.pul||''):'')}</b></td><td class="co">${esc(isP?String(df.co||co).toUpperCase():co)}</td><td><small>${isP?'':(it.boxes?'≈ '+fmt(Math.ceil(it.boxes-1e-9),0)+' KOLİ':'')}</small></td></tr>`}
+  tr+=`<tr><td class="no">${i+1}.</td><td><b>${esc(isP?it.name:'KORUMA BANDI')}</b>${!isP&&(it.brand||it.type)?`<div style="font-size:8.5pt;color:#555">${esc([String(it.brand||'').toUpperCase(),it.type==='P'?'ROUGH':it.type==='N'?'NORMAL':''].filter(Boolean).join(' · '))}</div>`:''}</td><td><b>${isP?'':esc(String(it.w))}</b></td><td><b>${qf(it.qty)}</b> <small>${u}</small></td><td><b>${esc(isP?(df.pul||''):'')}</b></td><td class="co">${esc(isP?String(df.co||co).toUpperCase():co)}</td><td><small>${isP?'':(it.boxes?'≈ '+fmt(Math.ceil(it.boxes-1e-9),0)+' KOLİ':'')}</small></td></tr>`}
  const tot=items.reduce((s,x)=>s+x.qty,0);
  const H=[['ت','NO'],['تفاصيل','AÇIKLAMA'],['القياس','M.M'],['الكمية',u],['كود','KOD'],['اسم الشركة','ŞİRKET ADI'],['ملاحظات','NOTE']];
  return `<div class="alkopo"><div class="ahd"><img src="data:image/jpeg;base64,${PO_DOCX.b['word/media/image1.jpeg']}" alt="ALKO Aluminum"><div class="acx">Industrial zone kwashi<br>Duhok-Iraq<br>Email: <u>alko.aluminum@gmail.com</u><br>Tel: <b>+964 750 227 44 44</b><br>Tel: <b>+964 773 227 44 44</b> <small>(WHATSAPP)</small></div></div>
@@ -5041,7 +5041,7 @@ $('#main').addEventListener('click',async e=>{
 (()=>{const h=location.hash.slice(1);const t=Object.keys(HASH).find(k=>HASH[k]===h);if(t)S.tab=t})();
 if(SB_ON&&'serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 /* ---- update check: tell the user when a newer version is on the server ---- */
-const APP_BUILD='202611291905';
+const APP_BUILD='202611291915';
 async function checkUpdate(){if(location.protocol!=='https:'||APP_BUILD.startsWith('__'))return;try{const r=await fetch('./index.html?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const APP_BUILD='([^']+)'/);
   if(m&&m[1]!==APP_BUILD&&!document.getElementById('updBar')){const d=document.createElement('div');d.id='updBar';d.className='updbar';d.innerHTML='<span>🔄 وەشانەکا نوو یا ئەپێ هەیە</span><button class="btn pri" type="button">نووکرن</button>';d.querySelector('button').onclick=()=>{location.replace(location.pathname+'?u='+Date.now())};document.body.appendChild(d)}}catch(e){}}
 setTimeout(checkUpdate,4000);setInterval(checkUpdate,5*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
