@@ -3496,18 +3496,48 @@ function arPoHtml(p,kind){const isP=isPaintKind(kind);const po=getPo(p,kind);con
   <div class="arsig"><div>أعدّه</div><div>وافق عليه</div></div>`}
 const LOGO_SVG='<svg class="lgm" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 5.5C24 5.5 14.5 16.6 14.5 23a9.5 9.5 0 0 0 19 0C33.5 16.6 24 5.5 24 5.5z" fill="#1F2A33"/><path d="M28.6 19.2c1.6 1.9 2.3 4 1.7 6.1" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round" opacity=".75"/><rect x="9" y="35" width="30" height="3.6" rx="1.8" fill="#1F2A33"/><rect x="13" y="40.4" width="22" height="3.2" rx="1.6" fill="#1F2A33" opacity=".5"/></svg>';
 const isIOS=()=>/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-/* iPhone/iPad: Safari ignores window.print() unless it runs straight from a tap, so the PDF waits for one more tap here */
+/* iPhone/iPad: print() is unreliable (ignored when not straight from a tap, missing in home-screen apps),
+   so on iOS the page is drawn to images and packed into a real PDF file that the share sheet can open/save/send. */
+let h2cP=null;
+function loadH2C(){if(window.html2canvas)return Promise.resolve(window.html2canvas);if(h2cP)return h2cP;
+  h2cP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';s.onload=()=>window.html2canvas?res(window.html2canvas):rej(new Error('h2c'));s.onerror=()=>{h2cP=null;rej(new Error('h2c'))};document.head.appendChild(s)});return h2cP}
+function jpegPdf(pages){const enc=new TextEncoder();const parts=[];let off=0;const offs=[];const push=x=>{const b=typeof x==='string'?enc.encode(x):x;parts.push(b);off+=b.length};
+  const PW=595.28,PH=841.89;const n=pages.length;const obj=(i,body)=>{offs[i]=off;push(`${i} 0 obj\n`);body();push('\nendobj\n')};
+  push('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
+  obj(1,()=>push('<< /Type /Catalog /Pages 2 0 R >>'));
+  obj(2,()=>push(`<< /Type /Pages /Count ${n} /Kids [${pages.map((_,i)=>`${3+i*3} 0 R`).join(' ')}] >>`));
+  pages.forEach((pg,i)=>{const P=3+i*3,C=P+1,IM=P+2;const ih=PH*pg.h/pg.hFull;const cs=`q ${PW} 0 0 ${ih.toFixed(2)} 0 ${(PH-ih).toFixed(2)} cm /Im0 Do Q`;
+    obj(P,()=>push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PW} ${PH}] /Resources << /XObject << /Im0 ${IM} 0 R >> >> /Contents ${C} 0 R >>`));
+    obj(C,()=>push(`<< /Length ${cs.length} >>\nstream\n${cs}\nendstream`));
+    obj(IM,()=>{push(`<< /Type /XObject /Subtype /Image /Width ${pg.w} /Height ${pg.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${pg.data.length} >>\nstream\n`);push(pg.data);push('\nendstream')})});
+  const xo=off;const N=3+n*3;let x=`xref\n0 ${N}\n0000000000 65535 f \n`;for(let i=1;i<N;i++)x+=String(offs[i]).padStart(10,'0')+' 00000 n \n';
+  push(x+`trailer\n<< /Size ${N} /Root 1 0 R >>\nstartxref\n${xo}\n%%EOF`);return new Blob(parts,{type:'application/pdf'})}
+async function paToPdf(pa){const h2c=await loadH2C();let css='';
+  for(const sh of document.styleSheets){let rs;try{rs=sh.cssRules}catch(e){continue}for(const r of rs){if(r.media&&/print/.test(r.media.mediaText))for(const q of r.cssRules){if(q.selectorText&&/printArea/.test(q.selectorText))css+=q.cssText+'\n'}}}
+  const st=document.createElement('style');st.id='pacapcss';st.textContent=css+'body.pacap #printArea{display:block!important;position:absolute!important;left:0;top:0;width:794px!important;box-sizing:border-box;padding:26px 30px!important;background:#fff!important;z-index:-1}';document.head.appendChild(st);document.body.classList.add('pacap');
+  try{try{await Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,1500))])}catch(e){}
+    const W=794,PHp=Math.round(W*297/210);const top=pa.getBoundingClientRect().top;const H=pa.scrollHeight;
+    const cuts=[...pa.querySelectorAll('tr,h1,h2,.rpbrand,.sub,p')].map(e=>Math.round(e.getBoundingClientRect().bottom-top)).filter(v=>v>0).sort((a,b)=>a-b);
+    const pages=[];let y=0;while(y<H-2){let e=Math.min(H,y+PHp);if(e<H){const c=cuts.filter(v=>v>y+PHp*0.5&&v<=y+PHp);if(c.length)e=c[c.length-1]}
+      const R0=pa.getBoundingClientRect();const cv=await h2c(pa,{x:R0.left+window.scrollX,y:R0.top+window.scrollY+y,width:W,height:e-y,scale:2,backgroundColor:'#ffffff',useCORS:true,logging:false,windowWidth:W,scrollX:0,scrollY:0});
+      const u=cv.toDataURL('image/jpeg',0.9);const bin=atob(u.split(',')[1]);const d=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)d[i]=bin.charCodeAt(i);
+      pages.push({data:d,w:cv.width,h:cv.height,hFull:Math.round(cv.width*297/210)});y=e;if(pages.length>60)break}
+    return jpegPdf(pages)}finally{document.body.classList.remove('pacap');st.remove()}}
 function iosPrintSheet(pa,title,done){let ov=$('#iosPr');if(ov)ov.remove();ov=document.createElement('div');ov.id='iosPr';
-  ov.innerHTML=`<div class="iosbox"><b style="font-size:1.05rem">📄 PDF ئامادەیە</b><div class="muted" style="font-size:.82rem;margin:4px 0 12px">${esc(title||'')}</div>
-   <button type="button" class="btn pri big" id="iosPrGo" style="width:100%">🖨 ڤەکرنا PDF</button>
-   <button type="button" class="btn" id="iosPrWin" style="width:100%;margin-top:8px">↗ ڤەکرن د پەڕەکا نوو دا</button>
-   <div class="muted" style="font-size:.75rem;margin-top:8px;line-height:1.5">ل پەڕا چاپێ: دوگمەیا هنارتنێ (⬆) بکە دا PDF پاشەکەفت بکەی یان بهنێری.</div>
+  const fn=((title||'report').replace(/[\\/:*?"<>|]+/g,' ').trim()||'report')+'.pdf';
+  ov.innerHTML=`<div class="iosbox"><b style="font-size:1.05rem" id="iosPrT">⏳ PDF ئامادە دبیت…</b><div class="muted" style="font-size:.82rem;margin:4px 0 12px">${esc(title||'')}</div>
+   <button type="button" class="btn pri big" id="iosPrGo" style="width:100%" disabled>⬇️ ڤەکرن / هنارتن</button>
+   <button type="button" class="btn" id="iosPrPrint" style="width:100%;margin-top:8px">🖨 چاپ</button>
+   <div class="muted" id="iosPrE" style="font-size:.78rem;margin-top:8px;color:var(--bad)"></div>
    <button type="button" class="btn" id="iosPrX" style="width:100%;margin-top:10px">✕ داخستن</button></div>`;
-  document.body.appendChild(ov);
-  $('#iosPrGo').onclick=()=>{try{window.print()}catch(e){toast('⚠️ چاپ نەبوو — «ڤەکرن د پەڕەکا نوو دا» تاقی بکە')}};
+  document.body.appendChild(ov);let blob=null;
   $('#iosPrX').onclick=()=>done();
-  $('#iosPrWin').onclick=()=>{const css=[...document.querySelectorAll('style')].map(x=>x.textContent).join('\n');const w=window.open('','_blank');if(!w){toast('⚠️ پەڕا نوو نەهاتە ڤەکرن');return}
-    w.document.open();w.document.write(`<!DOCTYPE html><html lang="ckb" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title||'PDF')}</title><style>${css}\nbody>*:not(#printArea){display:none!important}#printArea{display:block!important}body{background:#fff;margin:0;padding:12px}.iosbar{position:sticky;top:0;background:#fff;padding:8px 0;display:flex;gap:8px;z-index:5}@media print{.iosbar{display:none!important}}</style></head><body><div class="iosbar" style="display:flex!important"><button onclick="print()" style="flex:1;font-size:17px;padding:12px;border-radius:12px;border:0;background:#0e7478;color:#fff">🖨 PDF / چاپ</button></div>${pa.outerHTML}</body></html>`);w.document.close();done()}}
+  $('#iosPrPrint').onclick=()=>{try{window.print()}catch(e){}};
+  $('#iosPrGo').onclick=()=>{if(!blob)return;const f=new File([blob],fn,{type:'application/pdf'});
+    if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:fn}).catch(()=>{});return}
+    const u=URL.createObjectURL(blob);const a=document.createElement('a');a.href=u;a.download=fn;a.target='_blank';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)};
+  paToPdf(pa).then(b=>{blob=b;const t=$('#iosPrT');if(t)t.textContent='📄 PDF ئامادەیە';const g=$('#iosPrGo');if(g)g.disabled=false})
+   .catch(()=>{const t=$('#iosPrT');if(t)t.textContent='⚠️ PDF دروست نەبوو';const e=$('#iosPrE');if(e)e.textContent='ئینتەرنێت پشکنە و دیسا تاقی بکە، یان «🖨 چاپ» بکاربینە.'})}
 function printHtml(inner,title){let pa=$('#printArea');if(!pa){pa=document.createElement('div');pa.id='printArea';document.body.appendChild(pa)}
   pa.setAttribute('dir',PL==='en'?'ltr':'rtl');pa.dataset.pl=PL;const tt=String(title||'')+' '+(S.invKind||'');pa.dataset.k=/tape|box|inc|Tape|لسق|شريط/.test(tt)?'tape':/paint|cart|kgc|Paint|سبغ|صبغ/.test(tt)?'paint':'gen';const co=(S.settings.co||{}).name||'';
   pa.innerHTML=(/class="arhd"|class="mrqpdf"|class="alkopo"/.test(inner)?'':`<div class="rpbrand"><span class="rplg">${LOGO_SVG}</span><div><b>${esc(co||'حیسابێ سبغ و لسقێ')}</b><small>${co?'حیسابێ سبغ و لسقێ · ':''}<span dir="ltr">${arDate()}</span></small></div><span class="rpbar"></span></div>`)+inner;pa.querySelectorAll('table').forEach(t=>{if(t.tHead)return;const r=t.rows[0];if(r&&r.cells.length&&[...r.cells].every(c=>c.tagName==='TH')){const th=t.createTHead();th.appendChild(r)}});const old=document.title;if(title)document.title=title;
@@ -4970,7 +5000,7 @@ $('#main').addEventListener('click',async e=>{
 (()=>{const h=location.hash.slice(1);const t=Object.keys(HASH).find(k=>HASH[k]===h);if(t)S.tab=t})();
 if(SB_ON&&'serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 /* ---- update check: tell the user when a newer version is on the server ---- */
-const APP_BUILD='202611291132';
+const APP_BUILD='202611291140';
 async function checkUpdate(){if(location.protocol!=='https:'||APP_BUILD.startsWith('__'))return;try{const r=await fetch('./index.html?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const APP_BUILD='([^']+)'/);
   if(m&&m[1]!==APP_BUILD&&!document.getElementById('updBar')){const d=document.createElement('div');d.id='updBar';d.className='updbar';d.innerHTML='<span>🔄 وەشانەکا نوو یا ئەپێ هەیە</span><button class="btn pri" type="button">نووکرن</button>';d.querySelector('button').onclick=()=>{location.replace(location.pathname+'?u='+Date.now())};document.body.appendChild(d)}}catch(e){}}
 setTimeout(checkUpdate,4000);setInterval(checkUpdate,5*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
