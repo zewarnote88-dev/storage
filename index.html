@@ -2926,6 +2926,8 @@ function viewResPaint(p){
 }
 
 function invPeriod(){const cur=S.cur&&S.periods[S.cur];if(!S.inv)recomputeInv();return {id:'__inv',__inv:true,stock:S.inv,orders:[],__orders:cur?cur.orders:[]}}
+/* paint usage (kg taken OUT in the last 90 days) — most used paints first in the OUT picker */
+function paintUse(){const from=new Date(Date.now()-90*86400000).toISOString();const P={stock:S.inv||normStock({})};const u={};(S.tx.out||[]).forEach(t=>{if(!t||t.sec!=='cart'||t.ret||(t.at||'')<from)return;u[t.key]=(u[t.key]||0)+(t.kg!=null?toNum(t.kg):toNum(t.qty)*kgcOf(P,t.key))});return u}
 function txLabel(sec,key){key=String(key||'');
   if(XSEC[sec]){const x=xItem(sec,key);return x?x.name+(x.code?' ('+x.code+')':''):key}
   if(sec==='box'){const [b,w,t,l]=key.split('|');const bo=brandObj(b);return `${bo?bo.name:b} · ${w} mm · ${t==='P'?'Rough':'Normal'}${l?' · '+l+'m':''}${packOf(key).length>1?' · '+packAscii(key):''}${isOldTape(key)?' · 🗄 Stock':''}`}
@@ -3007,7 +3009,7 @@ function txEdit(dir,id){const t=(S.tx[dir]||[]).find(x=>x.id===id);if(!t)return;
 /* ---- Paint OUT form: tap-friendly ---- */
 function paintStep(f,k){const kgc=kgcOf({stock:S.inv},k)||25;return f.unit==='ctn'?1:f.unit==='t'?kgc/1000:kgc}
 function paintForm(dir,f){const P={stock:S.inv};const k=norm(f.paint);const def=paintDef(k);
-  const list=S.paints.map(p=>{const kk=norm(p.name);const c=toNum(S.inv.cart[kk]);return {p,kk,c,kg:c*kgcOf(P,kk)}}).filter(x=>x.c>0).sort((a,b)=>String(a.p.name).localeCompare(String(b.p.name),undefined,{numeric:true}));
+  const list=S.paints.map(p=>{const kk=norm(p.name);const c=toNum(S.inv.cart[kk]);return {p,kk,c,kg:c*kgcOf(P,kk)}}).filter(x=>x.c>0);const USE=paintUse();list.sort((a,b)=>(USE[b.kk]||0)-(USE[a.kk]||0)||String(a.p.name).localeCompare(String(b.p.name),undefined,{numeric:true}));
   const sel=def?list.find(x=>x.kk===k):null;const c=toNum(S.inv.cart[k]),kgc=kgcOf(P,k),kg=c*kgc;
   const U=f.unit==='t'?'t':f.unit==='ctn'?'ctn':'kg';const UL=U==='t'?'تۆن':U==='ctn'?'کارتۆن':'کیلۆ';
   const q=toNum(f.qty);const qKg=U==='ctn'?q*kgc:U==='t'?q*1000:q;const over=def&&q>0&&qKg>kg+1e-6;
@@ -5130,7 +5132,7 @@ $('#main').addEventListener('click',async e=>{
 (()=>{const h=location.hash.slice(1);const t=Object.keys(HASH).find(k=>HASH[k]===h);if(t)S.tab=t})();
 if(SB_ON&&'serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 /* ---- update check: tell the user when a newer version is on the server ---- */
-const APP_BUILD='202611292042';
+const APP_BUILD='202611292141';
 async function checkUpdate(){if(location.protocol!=='https:'||APP_BUILD.startsWith('__'))return;try{const r=await fetch('./index.html?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const APP_BUILD='([^']+)'/);
   if(m&&m[1]!==APP_BUILD&&!document.getElementById('updBar')){const d=document.createElement('div');d.id='updBar';d.className='updbar';d.innerHTML='<span>🔄 وەشانەکا نوو یا ئەپێ هەیە</span><button class="btn pri" type="button">نووکرن</button>';d.querySelector('button').onclick=()=>{location.replace(location.pathname+'?u='+Date.now())};document.body.appendChild(d)}}catch(e){}}
 setTimeout(checkUpdate,4000);setInterval(checkUpdate,5*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
