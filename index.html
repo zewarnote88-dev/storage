@@ -1836,7 +1836,7 @@ function canInv(){return can('inv_view')||can('inv_out')||can('inv_in')||can('in
 function canKind(k){if(isAdmin)return true;const u=curApp();if(!u||u.status!=='active')return false;const p=u.perms||{};if(p.admin)return true;if(wLog())return true;{const w=wMode();if(w)return (k==='paint'&&w.includes('invPaint'))||(k==='tape'&&w.includes('invTape'))||(k==='crn'&&(w.includes('invRub')||w.includes('invNyl')||w.includes('invChem')))}if(!p.inv_paint&&!p.inv_tape&&!p.inv_misc&&!p.inv_crn)return true;return !!p['inv_'+k]}
 const TAB_PERM={home:()=>true,g_stock:()=>fVis('stock'),g_pwh:()=>fVis('pwh'),g_hall:()=>grpItems('hall').length>0,g_work:()=>fVis('work'),g_data:()=>fVis('data'),g_admin:()=>fVis('admin'),period:()=>can('periods'),invPaint:()=>canInv()&&canKind('paint'),invTape:()=>canInv()&&canKind('tape'),invMisc:()=>canInv()&&canKind('misc'),invCrn:()=>canInv()&&canKind('crn'),invChem:()=>canInv()&&canKind('crn'),invRub:()=>canInv()&&canKind('crn'),invNyl:()=>canInv()&&canKind('crn'),history:()=>can('history'),profiles:()=>can('master')||can('m_profiles'),paints:()=>can('master')||can('m_paints'),tapes:()=>can('master')||can('m_tapes'),settings:()=>can('master')||can('m_settings'),users:()=>isAdmin,sections:()=>isAdmin,layout:()=>isAdmin};
 ['invPaint','invTape','invMisc','invChem','invRub','invNyl'].forEach(k=>{const f=TAB_PERM[k];TAB_PERM[k]=()=>!secOff(k)&&f()});
-Object.keys(TAB_PERM).forEach(k=>{const f=TAB_PERM[k];TAB_PERM[k]=()=>{const w=wMode();if(w)return w.includes(k);if(wLog())return k==='invPaint'||k==='invTape'||!!(typeof CRN_TABS!=='undefined'&&CRN_TABS[k]);return f()}});
+Object.keys(TAB_PERM).forEach(k=>{const f=TAB_PERM[k];TAB_PERM[k]=()=>{const w=wMode();if(w)return w.includes(k);if(wLog())return k.startsWith('g_')?f():(k==='invPaint'||k==='invTape'||!!(typeof CRN_TABS!=='undefined'&&CRN_TABS[k]));return f()}});
 function wLog(){if(isAdmin)return false;const u=curApp();const p=(u&&u.perms)||{};return !!(p.w_log&&!p.admin)}
 function firstTab(){return ['home','period','invPaint','invTape','invRub','invNyl','invChem','invMisc','history','profiles','paints','tapes','settings','users'].find(t=>TAB_PERM[t]())||null}
 const subKey=()=>S.invKind==='crn'?'crn_'+(S.crnGrp||'chem'):S.invKind;
@@ -5079,7 +5079,7 @@ $('#main').addEventListener('click',async e=>{
 (()=>{const h=location.hash.slice(1);const t=Object.keys(HASH).find(k=>HASH[k]===h);if(t)S.tab=t})();
 if(SB_ON&&'serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 /* ---- update check: tell the user when a newer version is on the server ---- */
-const APP_BUILD='202611291944';
+const APP_BUILD='202611291946';
 async function checkUpdate(){if(location.protocol!=='https:'||APP_BUILD.startsWith('__'))return;try{const r=await fetch('./index.html?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const APP_BUILD='([^']+)'/);
   if(m&&m[1]!==APP_BUILD&&!document.getElementById('updBar')){const d=document.createElement('div');d.id='updBar';d.className='updbar';d.innerHTML='<span>🔄 وەشانەکا نوو یا ئەپێ هەیە</span><button class="btn pri" type="button">نووکرن</button>';d.querySelector('button').onclick=()=>{location.replace(location.pathname+'?u='+Date.now())};document.body.appendChild(d)}}catch(e){}}
 setTimeout(checkUpdate,4000);setInterval(checkUpdate,5*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
