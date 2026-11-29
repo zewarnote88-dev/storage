@@ -3696,24 +3696,31 @@ function mrepTableHtml(R,title){const L=R.rows.filter(r=>r.i||r.out||r.adj||r.c|
   return `<h2>${esc(title)}</h2><table class="${IM?'wimg':''}"><thead><tr><th>#</th>${IM?`<th>${tr('وێنە','صورة','Photo')}</th>`:''}<th>${CR?NCH():'تشت'}</th><th>${tr('یەکە','الوحدة','Unit')}</th><th>${tr('دەستپێک','أول المدة','Opening')}</th><th>${tr('هات','وارد','IN')}</th><th>${tr('چوو','صادر','OUT')}</th><th>${tr('ڕاستکرن','تسوية','Adj.')}</th><th>${tr('دوماهی','آخر المدة','Closing')}</th></tr></thead><tbody>${L.map((r,i)=>`<tr><td>${i+1}</td>${IM?`<td>${pImg(r.x)}</td>`:''}<td>${CR&&r.x?nc(r.x):`<b>${esc(r.name)}</b>${r.sub?`<div style="font-size:9px;color:#666">${esc(r.sub)}</div>`:''}`}</td><td>${esc(CR?uT(r.unit):r.unit)}</td><td>${f(r.o,r)}</td><td>${r.i?'+'+f(r.i,r):''}</td><td>${r.out?'−'+f(r.out,r):''}</td><td dir="ltr">${r.adj?(r.adj>0?'+':'−')+f(Math.abs(r.adj),r):''}</td><td><b>${f(r.c,r)}</b></td></tr>`).join('')||`<tr><td colspan="${IM?9:8}">${tr('چ تشت نینن.','لا توجد مواد.','No items.')}</td></tr>`}</tbody></table>`}
 /* ===== PDF for selected items only (all sections) ===== */
 const selKey=it=>it.sec+'|'+it.key;
+function selStockPdf(items){const P=S.invKind==='paint';const CR=isCrn();const inv=S.inv||normStock({});
+  const nm=it=>CR&&it.x?nc(it.x):`<b${P?' dir="ltr"':''}>${esc(it.name)}</b>${it.sub?`<div class="pnm">${esc(it.sub)}</div>`:''}`;
+  const title=CR?gT():P?'سبغ':S.invKind==='tape'?'لسق':secTitle();
+  printHtml(`<h1>${tr('مەخزەن — تشتێن هەلبژارتی','المخزون — المواد المختارة','Stock — selected items')} — ${esc(title)}</h1><div class="sub">${items.length} ${tr('تشت','مادة','items')} · ${crnStamp()}</div>
+   <table><thead><tr><th>#</th><th>${CR?NCH():'تشت'}</th><th>${tr('یەکە','الوحدة','Unit')}</th><th>${tr('ل مەخزەنێ','المخزون','In stock')}</th>${P?'<th>کیلۆ</th>':''}<th style="width:26%">${tr('تێبینی','ملاحظات','Notes')}</th></tr></thead><tbody>
+   ${items.map((it,k)=>{const q=cntSys(it);const kk=CR&&it.x?tkInfo(it.x,q,it.x.unit):null;return `<tr><td>${k+1}</td><td>${nm(it)}</td><td>${esc(CR?uT(kk?kk.bu:it.unit):it.unit)}</td><td><b>${fmt(kk?kk.base:q,cntDec(it))}</b>${kk?`<div class="pnm">${tkN(kk.n)} ${tr('تانک','خزان','tank')} × ${fmt(kk.T,0)}</div>`:''}</td>${P?`<td>${fmt(q*kgcOf({stock:inv},it.key),1)}</td>`:''}<td></td></tr>`}).join('')}</tbody></table>`,'Stock - '+title)}
 function selDlg(){const L=cntItems();const st=S.selPdf=S.selPdf&&S.selPdf.k===S.invKind+(S.crnGrp||'')?S.selPdf:{k:S.invKind+(S.crnGrp||''),sel:[],q:'',det:true};
   const d0=new Date();const f0=st.from||`${d0.getFullYear()}-${p2(d0.getMonth()+1)}-01`,t0=st.to||today();const sel=new Set(st.sel);
   dialog(`<h3 style="margin-top:0">📑 PDF بۆ تشتێن هەلبژارتی</h3>
    <p class="muted" style="margin:0 0 8px">تەنێ ئەو تشتێن تو هەلدبژێری دێ چنە PDF: مەخزەن، هاتن (IN) و چوون (OUT).</p>
-   <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><label>ژ ڕۆژا<input type="date" id="spF" value="${f0}" style="width:100%"></label><label>هەتا ڕۆژا<input type="date" id="spT" value="${t0}" style="width:100%"></label></div>
+   <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px">${[['0','📦 بێ تۆمار','تەنێ مەخزەن: چەند نوکە هەیە'],['1','📋 ل گەل تۆمارێ','مەخزەن + چ هاتیە (IN) و چ چوویە (OUT)']].map(([v,t,d])=>`<label class="spk" style="display:flex;gap:8px;align-items:flex-start;padding:10px;border:1.5px solid var(--line);border-radius:12px;cursor:pointer"><input type="radio" name="spK" value="${v}"${(st.det?'1':'0')===v?' checked':''}><span><b>${t}</b><div class="muted" style="font-size:.78rem">${d}</div></span></label>`).join('')}</div>
+   <div id="spDates" style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><label>ژ ڕۆژا<input type="date" id="spF" value="${f0}" style="width:100%"></label><label>هەتا ڕۆژا<input type="date" id="spT" value="${t0}" style="width:100%"></label></div>
    <input type="search" id="spQ" value="${esc(st.q)}" placeholder="🔍 بنڤیسە: Atlas، 9511، کۆد، ناڤ…" style="width:100%;margin:10px 0 6px">
    <div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:6px"><button type="button" class="btn" id="spAll">☑ هەمیێن دیار هەلبژێرە</button><button type="button" class="btn" id="spNone">☐ چ نە</button><span class="grow"></span><b id="spN" class="muted"></b></div>
    <div id="spL" style="max-height:44vh;overflow:auto;border:1px solid var(--line);border-radius:10px">${L.map(it=>`<label class="sprow" data-n="${esc(normQ(it.name+' '+(it.sub||'')+' '+(it.x?it.x.code||'':'')))}" style="display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid var(--line);cursor:pointer"><input type="checkbox" value="${esc(selKey(it))}"${sel.has(selKey(it))?' checked':''}><span class="grow"><b${S.invKind==='paint'?' class="ltr"':''}>${esc(it.name)}</b>${it.sub?`<div class="muted" style="font-size:.78rem">${esc(it.sub)}</div>`:''}</span><span class="muted ltr" style="font-size:.8rem">${fmt(cntSys(it),cntDec(it))}</span></label>`).join('')}</div>
-   <label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="spDet"${st.det?' checked':''}> لیستا هەمی هاتن و چوونان ژی (ڕۆژ ب ڕۆژ)</label>
    <div id="spErr" style="color:var(--bad);margin-top:6px"></div>`,
    ()=>{const ks=[...document.querySelectorAll('#spL input:checked')].map(i=>i.value);if(!ks.length){$('#spErr').textContent='⚠️ کێمتر ئێک تشت هەلبژێرە';return false}
-     const from=$('#spF').value,to=$('#spT').value;Object.assign(st,{sel:ks,q:$('#spQ').value,from,to,det:$('#spDet').checked});
+     const from=$('#spF').value,to=$('#spT').value;Object.assign(st,{sel:ks,q:$('#spQ').value,from,to,det:(document.querySelector('input[name=spK]:checked')||{}).value==='1'});
      const go=()=>selPdf(L.filter(it=>ks.includes(selKey(it))),from,to,st.det);setTimeout(()=>isCrn()?pickPL('PDF',go):go(),0)},'دروستکرنا PDF');
   const upd=()=>{const q=normQ($('#spQ').value).trim().split(' ').filter(Boolean);document.querySelectorAll('#spL .sprow').forEach(r=>{r.style.display=!q.length||q.every(z=>r.dataset.n.includes(z))?'flex':'none'});$('#spN').textContent=document.querySelectorAll('#spL input:checked').length+' هەلبژارتی'};
+  const kU=()=>{const d=(document.querySelector('input[name=spK]:checked')||{}).value==='1';$('#spDates').style.display=d?'grid':'none';document.querySelectorAll('.spk').forEach(l=>l.style.borderColor=l.querySelector('input').checked?'var(--accent)':'var(--line)')};document.querySelectorAll('input[name=spK]').forEach(r=>r.onchange=kU);kU();
   $('#spQ').oninput=upd;$('#spL').onchange=upd;
   $('#spAll').onclick=()=>{document.querySelectorAll('#spL .sprow').forEach(r=>{if(r.style.display!=='none')r.querySelector('input').checked=true});upd()};
   $('#spNone').onclick=()=>{document.querySelectorAll('#spL input').forEach(i=>i.checked=false);upd()};upd()}
-function selPdf(items,from,to,det){const a=new Date(from+'T00:00:00').toISOString();const nowI=new Date().toISOString();let end=new Date(to+'T23:59:59.999').toISOString();if(end>nowI)end=nowI;
+function selPdf(items,from,to,det){if(!det)return selStockPdf(items);const a=new Date(from+'T00:00:00').toISOString();const nowI=new Date().toISOString();let end=new Date(to+'T23:59:59.999').toISOString();if(end>nowI)end=nowI;
   const EV=invEvIndex();const P=S.invKind==='paint';const CR=isCrn();const inv=S.inv||normStock({});
   const kgOfTx=(t,it)=>P?(t.kg!=null?toNum(t.kg):toNum(t.qty)*kgcOf({stock:inv},it.key)):0;
   const D=items.map(it=>{const m=x=>x.sec===it.sec&&x.key===it.key&&x.at>a&&x.at<=end;const IN=(S.tx.in||[]).filter(x=>txEff(x)&&m(x)),OUT=(S.tx.out||[]).filter(m);
@@ -4933,7 +4940,7 @@ $('#main').addEventListener('click',async e=>{
 (()=>{const h=location.hash.slice(1);const t=Object.keys(HASH).find(k=>HASH[k]===h);if(t)S.tab=t})();
 if(SB_ON&&'serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 /* ---- update check: tell the user when a newer version is on the server ---- */
-const APP_BUILD='202611290949';
+const APP_BUILD='202611291123';
 async function checkUpdate(){if(location.protocol!=='https:'||APP_BUILD.startsWith('__'))return;try{const r=await fetch('./index.html?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const APP_BUILD='([^']+)'/);
   if(m&&m[1]!==APP_BUILD&&!document.getElementById('updBar')){const d=document.createElement('div');d.id='updBar';d.className='updbar';d.innerHTML='<span>🔄 وەشانەکا نوو یا ئەپێ هەیە</span><button class="btn pri" type="button">نووکرن</button>';d.querySelector('button').onclick=()=>{location.replace(location.pathname+'?u='+Date.now())};document.body.appendChild(d)}}catch(e){}}
 setTimeout(checkUpdate,4000);setInterval(checkUpdate,5*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
