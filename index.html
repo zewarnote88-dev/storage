@@ -4814,14 +4814,14 @@ $('#main').addEventListener('click',async e=>{
      <div class="aps" id="apS"></div><div id="apE" style="color:var(--bad)"></div>`,
      ()=>{const n=toNum($('#apN').value);if($('#apN').value===''||!(n>=0)){$('#apE').textContent='⚠️ ژمارا کارتۆنان بنڤیسە';return false}
        const key=curKey();if(!key){$('#apE').textContent=mixOn?'⚠️ لانیکەم دوو درێژیێن جودا ب ژمارا ڕۆلان بنڤیسە':'⚠️ هەر سێ خانان بنڤیسە';return false}
-       setInv('box',key,n);extraLen.delete(key);toast(`✓ ${fmt(n,0)} کارتۆن · ${packLbl(key)}`);render()},'زێدەکرن');
+       const ex=toNum(((S.inv||{}).box||{})[key]);setInv('box',key,String(+(ex+n).toFixed(2)));extraLen.delete(key);toast(`✓ +${fmt(n,0)} کارتۆن · ${packLbl(key)}${ex?` — نوکە ${fmt(ex+n,2)}`:''}`);render()},'زێدەکرن');
     const mixClean=()=>{const m={};MX.forEach(([l,c])=>{l=toNum(l);c=toNum(c);if(l>0&&c>0)m[l]=(m[l]||0)+c});return Object.entries(m).map(([l,c])=>[+l,c])};
     const curKey=()=>{if(mixOn){const mx=mixClean();if(mx.length<2)return null;const L=Math.max(...mx.map(x=>x[0]));return base+'|'+L+'|'+packCode(0,L,mx,W)}const r=toNum($('#apR').value),l=toNum($('#apL').value);if(!(r>0)||!(l>0))return null;const pk=packCode(r,l,null,W);return base+'|'+l+(pk?'|'+pk:'')};
     const rows=()=>{$('#apRows').innerHTML=MX.map(([l,c],i)=>`<div class="row" style="gap:6px;margin-bottom:6px;align-items:center"><input class="num" data-mxc="${i}" inputmode="numeric" value="${c||''}" style="width:70px" placeholder="0"><span>ڕۆل ×</span><input class="num" data-mxl="${i}" inputmode="numeric" value="${l||''}" style="width:80px" placeholder="0"><span>m</span>${MX.length>2?`<button type="button" class="x" data-mxd="${i}">✕</button>`:''}</div>`).join('');
       $('#apRows').querySelectorAll('[data-mxc]').forEach(e=>e.oninput=()=>{MX[+e.dataset.mxc][1]=toNum(e.value);up()});$('#apRows').querySelectorAll('[data-mxl]').forEach(e=>e.oninput=()=>{MX[+e.dataset.mxl][0]=toNum(e.value);up()});$('#apRows').querySelectorAll('[data-mxd]').forEach(e=>e.onclick=()=>{MX.splice(+e.dataset.mxd,1);rows();up()})};
     const mode=on=>{mixOn=on;$('#apM0').classList.toggle('on',!on);$('#apM1').classList.toggle('on',on);$('#apStd').style.display=on?'none':'contents';$('#apMix').style.display=on?'':'none';if(on)rows();up()};
     const up=()=>{const n=toNum($('#apN').value);const key=curKey();const ex=key?toNum(((S.inv||{}).box||{})[key]):0;const r=key?boxRolls(key):0,mt=key?boxMeters(key):0;
-      $('#apS').innerHTML=(n>0&&key?`<div class="apt">${mixOn?`<span>🧩 ${packHtml(key)}</span>`:''}<span><b>${fmt(n*r,0)}</b> ڕۆل</span><span><b>${fmt(n*mt,0)}</b> مەتر</span><span><b>${fmt(n*mt*W/1000,1)}</b> م²</span></div>`:'')+(ex?`<div class="apw">⚠️ نوکە <b>${fmt(ex,2)}</b> کارتۆن ژ ڤی جۆری ل مەخزەنێ هەنە — ژمارا نوو دێ ل جهێ وێ بیت.</div>`:'')};
+      $('#apS').innerHTML=(n>0&&key?`<div class="apt">${mixOn?`<span>🧩 ${packHtml(key)}</span>`:''}<span><b>${fmt(n*r,0)}</b> ڕۆل</span><span><b>${fmt(n*mt,0)}</b> مەتر</span><span><b>${fmt(n*mt*W/1000,1)}</b> م²</span></div>`:'')+(ex?`<div class="apw">ℹ️ نوکە <b>${fmt(ex,2)}</b> کارتۆن ژ ڤی جۆری ل مەخزەنێ هەنە — دێ ل سەر زێدە بن${n>0?`: <b>${fmt(ex,2)} + ${fmt(n,2)} = ${fmt(ex+n,2)}</b> کارتۆن`:''}.</div>`:'')};
     $('#apM0').onclick=()=>mode(false);$('#apM1').onclick=()=>mode(true);$('#apAdd').onclick=()=>{MX.push([0,0]);rows();up()};
     ['#apN','#apR','#apL'].forEach(q=>$(q).oninput=up);up();setTimeout(()=>$('#apN').focus(),50)}
   else if(act==='addLen'){if(!isAdmin){toast('🔒 تەنێ بەرپرس');return}const base=t.dataset.base;const used=new Set(Object.keys((S.inv||{}).box||{}).filter(k=>k.startsWith(base+'|')).map(boxLen));extraLen.forEach(k=>{if(k.startsWith(base+'|'))used.add(boxLen(k))});
@@ -5121,7 +5121,7 @@ $('#main').addEventListener('click',async e=>{
 (()=>{const h=location.hash.slice(1);const t=Object.keys(HASH).find(k=>HASH[k]===h);if(t)S.tab=t})();
 if(SB_ON&&'serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 /* ---- update check: tell the user when a newer version is on the server ---- */
-const APP_BUILD='202611292020';
+const APP_BUILD='202611292025';
 async function checkUpdate(){if(location.protocol!=='https:'||APP_BUILD.startsWith('__'))return;try{const r=await fetch('./index.html?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const APP_BUILD='([^']+)'/);
   if(m&&m[1]!==APP_BUILD&&!document.getElementById('updBar')){const d=document.createElement('div');d.id='updBar';d.className='updbar';d.innerHTML='<span>🔄 وەشانەکا نوو یا ئەپێ هەیە</span><button class="btn pri" type="button">نووکرن</button>';d.querySelector('button').onclick=()=>{location.replace(location.pathname+'?u='+Date.now())};document.body.appendChild(d)}}catch(e){}}
 setTimeout(checkUpdate,4000);setInterval(checkUpdate,5*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
