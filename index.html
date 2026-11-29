@@ -357,6 +357,7 @@ tr.oldrow td{background:color-mix(in srgb,#64748b 12%,transparent)}
 .stklink{display:flex;align-items:center;gap:12px;width:100%;margin-top:14px;padding:14px 16px;border:1px dashed #94a3b8;border-radius:14px;background:var(--card,#fff);cursor:pointer;text-align:right;font:inherit;color:inherit}.stklink:hover{border-color:#64748b}
 .stkwhy{font-size:.72rem;color:var(--muted,#64748b);max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .bxdel{border:none;background:transparent;color:var(--bad,#dc2626);opacity:.55;cursor:pointer;font-size:.85rem;padding:2px 4px;border-radius:6px}.bxdel:hover{opacity:1;background:color-mix(in srgb,var(--bad,#dc2626) 12%,transparent)}
+.bcell{display:inline-flex;align-items:center;gap:2px;padding:2px 4px;border-radius:8px;margin:0 2px}.bcell.isstk{background:color-mix(in srgb,#64748b 18%,transparent)}.bstk{display:inline-flex;align-items:center;gap:1px;font-size:.72rem;opacity:.75;cursor:pointer}.bstk input{width:13px;height:13px;accent-color:#64748b;margin:0}.bcell.isstk .bstk{opacity:1}
 .stkmv{font-size:.72rem;padding:2px 7px;border:1px dashed #94a3b8;border-radius:8px;background:transparent;color:#475569;cursor:pointer;white-space:nowrap}.stkmv:hover{background:#f1f5f9}
 .stkchk{display:inline-flex;align-items:center;gap:4px;font-size:.78rem;font-weight:700;color:var(--muted);padding:4px 8px;border:1px solid var(--line);border-radius:10px;cursor:pointer;white-space:nowrap;user-select:none}
 .stkchk input{width:18px;height:18px;margin:0;accent-color:#64748b;cursor:pointer}
@@ -4424,14 +4425,10 @@ function viewTapes(){
   <div class="info">بۆ هەر کۆمپانیەکێ نیشان بکە کا کیژ پانی و کیژ جۆر (Normal / Rough) هەنە. ل «مەخزەن» تەنێ ئەو لسقێن هەین دیار دبن. هەمی کۆمپانی جهێ ئێک دگرن و پڕۆگرام هەمیان پێکڤە کۆ دکەت.<br>ئەگەر چ کۆمپانی پانیەکێ (بۆ نموونە 100mm Normal) نەبن، پڕۆگرام دێ جهگرێ وێ ژ تابلۆیا ل سەرێ بکار ئینیت.</div>
   ${(()=>{const ws=(S.settings.tapes||[]).map(t=>t.w);const bs=S.settings.brands||[];if(!bs.length)return '<p class="muted">هێشتا چ نینن.</p>';
     return `<div class="tbl-scroll"><table><thead><tr><th>کۆمپانی</th>${ws.map(w=>`<th style="text-align:center"><span class="ltr">${w} mm</span><div style="font-weight:400">N · R</div></th>`).join('')}<th></th></tr></thead><tbody>
-    ${bs.map((b,i)=>`<tr><td><b class="ltr">${esc(b.name)}</b>${Array.isArray(b.items)?'':' <span class="pill Q">هێشتا نەهاتیە دیارکرن</span>'}</td>${ws.map(w=>`<td style="text-align:center;white-space:nowrap"><input type="checkbox" title="Normal" data-bi="${i}" data-it="${w}|N" ${Array.isArray(b.items)&&b.items.includes(w+'|N')?'checked':''}> <input type="checkbox" title="Rough" data-bi="${i}" data-it="${w}|P" ${Array.isArray(b.items)&&b.items.includes(w+'|P')?'checked':''} style="accent-color:var(--rough)"></td>`).join('')}
+    ${bs.map((b,i)=>`<tr><td><b class="ltr">${esc(b.name)}</b>${Array.isArray(b.items)?'':' <span class="pill Q">هێشتا نەهاتیە دیارکرن</span>'}</td>${ws.map(w=>`<td style="text-align:center;white-space:nowrap">${['N','P'].map(t=>{const it=w+'|'+t;const on=Array.isArray(b.stk)&&b.stk.includes(it);return `<span class="bcell${on?' isstk':''}"><input type="checkbox" title="${t==='N'?'Normal':'Rough'} — هەیە" data-bi="${i}" data-it="${it}" ${Array.isArray(b.items)&&b.items.includes(it)?'checked':''}${t==='P'?' style="accent-color:var(--rough)"':''}><label class="bstk" title="${t==='N'?'Normal':'Rough'} — Stock (تەنێ ل مەخزەنا Stock دیار دبیت)"><input type="checkbox" data-bstk="${i}" data-it="${it}" ${on?'checked':''} ${isAdmin?'':'disabled'}>🗄</label></span>`}).join('')}</td>`).join('')}
       <td><button class="x" data-act="delBrand" data-i="${i}">✕</button></td></tr>`).join('')}
-    </tbody></table></div><p class="muted">د هەر خانەیەکێ دا: نیشانا ئێکێ = Normal، یا دووێ (مۆر) = Rough.</p>
-    <h3 style="margin-top:18px">🗄 لسقێن Stock</h3>
-    <div class="info">نیشانا ڤێ بدە بۆ وێ لسقا نائێتە بکارئینان. هەمی کارتۆنێن وێ (یێن هەین و یێن دێ هێن) تەنێ ل <b>مەخزەنا Stock</b> دیار دبن — نە ل مەخزەنا ئاسایی و نە ل دەرئێخستنێ — بەلێ داتایێن وان بۆ ڕاپۆرتێ دمینن. ئەگەر نیشانێ لاببەی، دزڤڕنە مەخزەنا ئاسایی.</div>
-    <div class="tbl-scroll"><table><thead><tr><th>کۆمپانی</th>${ws.map(w=>`<th style="text-align:center"><span class="ltr">${w} mm</span><div style="font-weight:400">N · R</div></th>`).join('')}</tr></thead><tbody>
-    ${bs.map((b,i)=>`<tr><td><b class="ltr">${esc(b.name)}</b></td>${ws.map(w=>`<td style="text-align:center;white-space:nowrap">${['N','P'].map(t=>{const has=offers(b,w,t);const on=Array.isArray(b.stk)&&b.stk.includes(w+'|'+t);return `<input type="checkbox" title="${t==='N'?'Normal':'Rough'} — Stock" data-bstk="${i}" data-it="${w}|${t}" ${on?'checked':''} ${has||on?'':'disabled'} ${isAdmin?'':'disabled'} style="accent-color:#64748b">`}).join(' ')}</td>`).join('')}</tr>`).join('')}
-    </tbody></table></div>`})()}
+    </tbody></table></div><p class="muted">د هەر خانەیەکێ دا: یا ئێکێ = Normal، یا دووێ (مۆر) = Rough. ل تەنیشت هەر ئێکێ <b>🗄</b> هەیە: ئەگەر نیشانێ بدەیێ، ئەو لسقە <b>Stock</b> دبیت — هەمی کارتۆنێن وێ تەنێ ل مەخزەنا Stock دیار دبن (نە ل مەخزەنا ئاسایی و نە ل دەرئێخستنێ)، بەلێ داتایێن وان بۆ ڕاپۆرتێ دمینن.</p>
+`})()}
   <div class="row"><input id="newBrand" placeholder="بۆ نموونە Anadolu" class="ltr" style="text-align:left"><button class="btn" data-act="addBrand">+ کۆمپانی</button></div></div>`;
 }
 function viewSettings(){
@@ -4632,7 +4629,7 @@ function bindSettingsExtra(m){
   const rls=$('#setRLs');if(rls)rls.onchange=()=>{const l=rls.value.split(/[ ,،]+/).map(toNum).filter(x=>x>0);if(l.length){S.settings.rollLens=[...new Set(l)].sort((a,b)=>a-b);save('cfg/settings',300)}};
   const rl=$('#setRL');if(rl)rl.oninput=()=>{const v=toNum(rl.value);if(v>0){S.settings.rollLen=v;save('cfg/settings')}};
   m.querySelectorAll('[data-bstk]').forEach(el=>el.onchange=()=>{if(!isAdmin){el.checked=!el.checked;toast('🔒 تەنێ بەرپرس');return}const b=S.settings.brands[+el.dataset.bstk];const cur=new Set(Array.isArray(b.stk)?b.stk:[]);
-      if(el.checked)cur.add(el.dataset.it);else cur.delete(el.dataset.it);b.stk=[...cur];save('cfg/settings',300);const [w,t]=el.dataset.it.split('|');toast(el.checked?`🗄 ${b.name} ${w}mm ${t==='P'?'Rough':'Normal'} — نوکە تەنێ ل مەخزەنا Stock`:`✓ ${b.name} ${w}mm ${t==='P'?'Rough':'Normal'} — زڤڕی مەخزەنا ئاسایی`)});
+      if(el.checked)cur.add(el.dataset.it);else cur.delete(el.dataset.it);b.stk=[...cur];save('cfg/settings',300);{const c=el.closest('.bcell');if(c)c.classList.toggle('isstk',el.checked)}const [w,t]=el.dataset.it.split('|');toast(el.checked?`🗄 ${b.name} ${w}mm ${t==='P'?'Rough':'Normal'} — نوکە تەنێ ل مەخزەنا Stock`:`✓ ${b.name} ${w}mm ${t==='P'?'Rough':'Normal'} — زڤڕی مەخزەنا ئاسایی`)});
   m.querySelectorAll('[data-bi]').forEach(el=>el.onchange=()=>{const b=S.settings.brands[+el.dataset.bi];const cur=new Set(Array.isArray(b.items)?b.items:[]);
       if(el.checked)cur.add(el.dataset.it);else cur.delete(el.dataset.it);b.items=[...cur];save('cfg/settings',600);
       const td=el.closest('tr').querySelector('.pill.Q');if(td)td.remove()});
@@ -5133,7 +5130,7 @@ $('#main').addEventListener('click',async e=>{
 (()=>{const h=location.hash.slice(1);const t=Object.keys(HASH).find(k=>HASH[k]===h);if(t)S.tab=t})();
 if(SB_ON&&'serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 /* ---- update check: tell the user when a newer version is on the server ---- */
-const APP_BUILD='202611292034';
+const APP_BUILD='202611292038';
 async function checkUpdate(){if(location.protocol!=='https:'||APP_BUILD.startsWith('__'))return;try{const r=await fetch('./index.html?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const APP_BUILD='([^']+)'/);
   if(m&&m[1]!==APP_BUILD&&!document.getElementById('updBar')){const d=document.createElement('div');d.id='updBar';d.className='updbar';d.innerHTML='<span>🔄 وەشانەکا نوو یا ئەپێ هەیە</span><button class="btn pri" type="button">نووکرن</button>';d.querySelector('button').onclick=()=>{location.replace(location.pathname+'?u='+Date.now())};document.body.appendChild(d)}}catch(e){}}
 setTimeout(checkUpdate,4000);setInterval(checkUpdate,5*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
