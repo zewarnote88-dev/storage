@@ -2654,7 +2654,7 @@ function selBar(p,kind,shortKeys){ensP(p);const n=p.sel[kind].length;
 function poDefaults(p,kind){const po=getPo(p,kind);
   const ymd=(po.date||today()).replace(/-/g,'');const co=isPaintKind(kind)?kind.slice(6):tapeBrandName(p,kind.slice(5));
   const tag=((co.replace(/[^A-Za-z0-9]/g,'').toUpperCase().slice(0,6))||(isPaintKind(kind)?'P':'T'));
-  return {no:po.no||`PO-${tag}-${ymd}`,date:po.date||today(),supplier:po.supplier||co}}
+  return {no:po.no||`PO-${tag}-${ymd}`,date:po.date||today(),supplier:po.supplier||co||(kind==='tape:*'?'DURABA BANT':'')}}
 function poItems(p,kind){const r=compute(p);const po=getPo(p,kind);
   if(isPaintKind(kind)){const co=kind.slice(6);return p.sel.paint.filter(k=>paintCoOf(k)===co).map(k=>{const x=r.paintRows.find(y=>y.key===k);const d=paintDef(k);const shortT=x&&x.diff<0?-x.diff/1000:0;
     const def=Math.ceil(shortT*100-1e-9)/100;const q=po.qty[k]!==undefined?toNum(po.qty[k]):def;
@@ -2677,11 +2677,11 @@ function viewPoParts(p,only){ensP(p);
       <label>Date <input type="date" data-po="${kind}" data-f="date" value="${esc(d.date)}"></label>
       <label class="grow">To (کۆمپانی) <input class="ltr" list="${isP?'':'dlBrands'}" data-po="${kind}" data-f="supplier" value="${esc(d.supplier)}" style="width:100%;text-align:left" placeholder="${isP?'Paint supplier':'Tape supplier'}"></label></div>
     <datalist id="dlBrands">${(S.settings.brands||[]).map(b=>`<option value="${esc(b.name)}">`).join('')}</datalist>
-    <div class="tbl-scroll"><table><thead><tr><th>#</th><th>${isP?'سبغ':'پانیا لسقێ'}</th><th>جۆر</th><th class="n">کێمی</th><th class="n">داخوازی</th><th>یەکە</th>${isP?'':'<th class="n">≈ کارتۆن</th>'}<th></th></tr></thead><tbody>
+    <div class="tbl-scroll"><table><thead><tr><th>#</th><th>${isP?'سبغ':'پانیا لسقێ'}</th><th>جۆر</th><th class="n">کێمی</th><th class="n">داخوازی</th><th>یەکە</th>${isP?'':'<th class="n">≈ کارتۆن · مەتر (MT)</th>'}<th></th></tr></thead><tbody>
     ${items.map((x,i)=>`<tr><td class="muted">${i+1}</td><td class="ltr" style="text-align:right">${isP?sw(x.name):''}<b>${esc(x.name)}</b></td><td>${pill(x.type)}</td>
       <td class="n muted">${x.short?fmt(x.short,isP?3:1):'—'}</td>
       <td class="n"><input class="num" inputmode="decimal" data-poq="${kind}" data-k="${esc(x.key)}" value="${x.qty||''}"></td><td class="ltr">${isP?'ton':'m²'}</td>
-      ${isP?'':`<td class="n muted" data-pob="${esc(x.key)}">${x.boxes?fmt(x.boxes,1):''}</td>`}
+      ${isP?'':`<td class="n muted" data-pob="${esc(x.key)}">${x.qty>0?`${fmt(x.boxes,1)} <small>کارتۆن</small> · <b class="ltr">${fmt(tapeMT(x),0)}</b> <small>MT</small>`:''}</td>`}
       <td><button class="x" data-act="unsel" data-kind="${kind}" data-k="${esc(x.key)}">✕</button></td></tr>`).join('')}
     <tr><td></td><td colspan="3"><b>Total</b></td><td class="n"><b data-pot="${kind}">${fmt(tot,isP?3:1)}</b></td><td class="ltr">${isP?'ton':'m²'}</td>${isP?'':'<td></td>'}<td></td></tr>
     </tbody></table></div>
@@ -3432,7 +3432,10 @@ function zipStore(files){const enc=new TextEncoder();const parts=[],cent=[];let 
  const cs=cent.reduce((s,x)=>s+x.length,0);const e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cs,true);e.setUint32(16,off,true);
  const all=[...parts,...cent,new Uint8Array(e.buffer)];const out=new Uint8Array(all.reduce((s,x)=>s+x.length,0));let p=0;for(const x of all){out.set(x,p);p+=x.length}return out}
 const xe=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-function poDocxXml(p,kind){const isP=isPaintKind(kind);const d=poDefaults(p,kind);const items=poItems(p,kind).filter(x=>x.qty>0).sort(byNeed);
+const tapeMT=it=>Math.ceil((toNum(it.qty)*1000/Math.max(1,toNum(it.w)))/100-1e-9)*100;
+const tapeNote=it=>it.type==='P'?'PUTURLU BANT':'NORMAL';
+const poSortT=(a,b)=>(a.type==='N'?0:1)-(b.type==='N'?0:1)||String(a.brand||'').localeCompare(String(b.brand||''))||a.w-b.w;
+function poDocxXml(p,kind){const isP=isPaintKind(kind);const d=poDefaults(p,kind);const items=poItems(p,kind).filter(x=>x.qty>0).sort(isP?byNeed:poSortT);
  const F='<w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial" w:eastAsia="Arial"/>';
  const run=(t,o={})=>t===''?'':`<w:r><w:rPr>${F}${o.b?'<w:b/><w:bCs/>':''}${o.c?`<w:color w:val="${o.c}"/>`:''}<w:sz w:val="${o.sz||20}"/><w:szCs w:val="${o.sz||20}"/>${o.rtl?'<w:rtl/>':''}</w:rPr><w:t xml:space="preserve">${xe(t)}</w:t></w:r>`;
  const para=(runs,o={})=>`<w:p><w:pPr>${o.rtl?'<w:bidi/>':'<w:bidi w:val="0"/>'}<w:spacing w:before="${o.bf||0}" w:after="${o.af||0}" w:line="240" w:lineRule="auto"/><w:jc w:val="${o.jc||'left'}"/>${o.bb?`<w:pBdr><w:bottom w:val="${o.bb}" w:sz="6" w:space="1" w:color="${o.bc||'7F7F7F'}"/></w:pBdr>`:''}</w:pPr>${runs}</w:p>`;
@@ -3440,7 +3443,7 @@ function poDocxXml(p,kind){const isP=isPaintKind(kind);const d=poDefaults(p,kind
  const cell=(w,body,o={})=>`<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/>${o.span?`<w:gridSpan w:val="${o.span}"/>`:''}${o.fill?`<w:shd w:val="clear" w:color="auto" w:fill="${o.fill}"/>`:''}<w:vAlign w:val="center"/></w:tcPr>${body}</w:tc>`;
  const B='<w:tblBorders><w:top w:val="single" w:sz="18" w:color="E31E24"/><w:left w:val="single" w:sz="4" w:color="BFBFBF"/><w:bottom w:val="single" w:sz="8" w:color="8C8C8C"/><w:right w:val="single" w:sz="4" w:color="BFBFBF"/><w:insideH w:val="single" w:sz="4" w:color="D0D0D0"/><w:insideV w:val="single" w:sz="4" w:color="D0D0D0"/></w:tblBorders>';
  const hd=(ar,tr)=>para(run(ar,{sz:15,c:'6B7280',rtl:true}),{jc:'center'})+para(run(tr,{b:1,sz:17,c:'1A1A1A'}),{jc:'center'});
- const H=['ت|NO','تفاصيل|AÇIKLAMA','القياس|M.M',isP?'الكمية|TON':'الكمية|M²','كود|KOD','اسم الشركة|ŞİRKET ADI','ملاحظات|NOTE'];
+ const H=['ت|NO','تفاصيل|AÇIKLAMA','القياس|M.M',isP?'الكمية|TON':'الكمية|METRE','كود|KOD','اسم الشركة|ŞİRKET ADI','ملاحظات|NOTE'];
  let rows=`<w:tr><w:trPr><w:tblHeader/><w:trHeight w:val="620" w:hRule="atLeast"/></w:trPr>${H.map((h,i)=>{const [a,t]=h.split('|');return cell(W[i],hd(a,t),{fill:'ECEFF3'})}).join('')}</w:tr>`;
  const co=isP?String(p&&kind.slice(6)||d.supplier||'').toUpperCase():String(d.supplier||'').toUpperCase();
  const qf=q=>isP?fmt(q,3):fmt(q,1);
@@ -3448,16 +3451,16 @@ function poDocxXml(p,kind){const isP=isPaintKind(kind);const d=poDefaults(p,kind
  for(let i=0;i<N;i++){const it=items[i];const z=i%2?'F5F5F5':'FFFFFF';const c=(w,b,f)=>cell(w,b||para(''),{fill:f||z});
   if(!it){rows+=`<w:tr><w:trPr><w:trHeight w:val="440" w:hRule="atLeast"/></w:trPr>${c(W[0],para(run(i+1+'.',{b:1,sz:17,c:'7F7F7F'}),{jc:'center'}),'EDEDED')}${W.slice(1).map(w=>c(w)).join('')}</w:tr>`;continue}
   const df=isP?(paintDef(it.key)||{}):{};
-  const desc=isP?para(run(it.name,{b:1,sz:21}),{jc:'center'}):para(run('KORUMA BANDI',{b:1,sz:18}),{jc:'center'})+(it.brand||it.type?para(run([String(it.brand||'').toUpperCase(),it.type==='P'?'ROUGH':it.type==='N'?'NORMAL':''].filter(Boolean).join(' · '),{sz:15,c:'595959'}),{jc:'center'}):'');
+  const desc=isP?para(run(it.name,{b:1,sz:21}),{jc:'center'}):para(run(String(it.brand||tapeBrandName(p,tapeKeyBrand(it.key))||'KORUMA BANDI').toUpperCase(),{b:1,sz:21}),{jc:'center'});
   rows+=`<w:tr><w:trPr><w:cantSplit/><w:trHeight w:val="520" w:hRule="atLeast"/></w:trPr>`+
    c(W[0],para(run(i+1+'.',{b:1,sz:17,c:'7F7F7F'}),{jc:'center'}),'EDEDED')+c(W[1],desc)+
-   c(W[2],para(run(isP?'':String(it.w),{b:1,sz:20}),{jc:'center'}))+
-   c(W[3],para(run(qf(it.qty),{b:1,sz:22})+run(isP?' TON':' M²',{sz:16,c:'595959'}),{jc:'center'}))+
+   c(W[2],para(run(isP?'':it.w+' MM',{b:1,sz:20}),{jc:'center'}))+
+   c(W[3],para(run(isP?qf(it.qty):fmt(tapeMT(it),0),{b:1,sz:22})+run(isP?' TON':' MT',{sz:16,c:'595959'}),{jc:'center'}))+
    c(W[4],para(run(isP?(df.pul||''):'',{b:1,sz:19}),{jc:'center'}))+
    c(W[5],para(run(isP?String(df.co||co).toUpperCase():co,{b:1,sz:20,c:'E31E24'}),{jc:'center'}))+
-   c(W[6],para(run(isP?'':(it.boxes?'≈ '+fmt(Math.ceil(it.boxes-1e-9),0)+' KOLİ':''),{sz:16,c:'595959'}),{jc:'center'}))+'</w:tr>'}
+   c(W[6],para(run(isP?'':tapeNote(it),{b:1,sz:17,c:'1F4E9C'}),{jc:'center'}))+'</w:tr>'}
  const tot=items.reduce((s,x)=>s+x.qty,0);
- rows+=`<w:tr><w:trPr><w:trHeight w:val="500" w:hRule="atLeast"/></w:trPr>${cell(W[0]+W[1]+W[2],para(run('TOPLAM',{b:1,sz:19})+run('  /  ',{sz:17,c:'7F7F7F'})+run('المجموع',{b:1,sz:18,rtl:true}),{jc:'center'}),{span:3,fill:'EDEDED'})}${cell(W[3],para(run(qf(tot),{b:1,sz:22})+run(isP?' TON':' M²',{sz:16,c:'595959'}),{jc:'center'}),{fill:'EDEDED'})}${cell(W[4]+W[5]+W[6],para(run(items.length+' kalem',{sz:16,c:'595959'}),{jc:'center'}),{span:3,fill:'EDEDED'})}</w:tr>`;
+ rows+=`<w:tr><w:trPr><w:trHeight w:val="500" w:hRule="atLeast"/></w:trPr>${cell(W[0]+W[1]+W[2],para(run('TOPLAM',{b:1,sz:19})+run('  /  ',{sz:17,c:'7F7F7F'})+run('المجموع',{b:1,sz:18,rtl:true}),{jc:'center'}),{span:3,fill:'EDEDED'})}${cell(W[3],para(run(isP?qf(tot):fmt(items.reduce((a,x)=>a+tapeMT(x),0),0),{b:1,sz:22})+run(isP?' TON':' MT',{sz:16,c:'595959'}),{jc:'center'}),{fill:'EDEDED'})}${cell(W[4]+W[5]+W[6],para(run(items.length+' kalem',{sz:16,c:'595959'}),{jc:'center'}),{span:3,fill:'EDEDED'})}</w:tr>`;
  const tbl=`<w:tbl><w:tblPr><w:tblW w:w="10466" w:type="dxa"/><w:jc w:val="center"/>${B}<w:tblLayout w:type="fixed"/><w:tblCellMar><w:top w:w="40" w:type="dxa"/><w:left w:w="70" w:type="dxa"/><w:bottom w:w="40" w:type="dxa"/><w:right w:w="70" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>${W.map(w=>`<w:gridCol w:w="${w}"/>`).join('')}</w:tblGrid>${rows}</w:tbl>`;
  const now=new Date(),p2=x=>String(x).padStart(2,'0'),dt=`${now.getFullYear()}.${p2(now.getMonth()+1)}.${p2(now.getDate())}`;
  const nb='<w:tblBorders><w:top w:val="nil"/><w:left w:val="nil"/><w:bottom w:val="nil"/><w:right w:val="nil"/><w:insideH w:val="nil"/><w:insideV w:val="nil"/></w:tblBorders>';
@@ -3468,18 +3471,18 @@ function poDocxXml(p,kind){const isP=isPaintKind(kind);const d=poDefaults(p,kind
  const sect='<w:sectPr><w:headerReference w:type="default" r:id="rId8"/><w:footerReference w:type="default" r:id="rId9"/><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="720" w:right="720" w:bottom="720" w:left="720" w:header="708" w:footer="708" w:gutter="0"/><w:cols w:space="720"/></w:sectPr>';
  return PO_DOCX.t.__head+'<w:body>'+para('',{bf:420,af:0})+info+para('',{af:260})+tbl+sect+'</w:body></w:document>'}
 
-function poAlkoHtml(p,kind){const isP=isPaintKind(kind);const d=poDefaults(p,kind);const items=poItems(p,kind).filter(x=>x.qty>0).sort(byNeed);
- const qf=q=>isP?fmt(q,3):fmt(q,1),u=isP?'TON':'M²';const co=String(d.supplier||'').toUpperCase();const N=items.length;
+function poAlkoHtml(p,kind){const isP=isPaintKind(kind);const d=poDefaults(p,kind);const items=poItems(p,kind).filter(x=>x.qty>0).sort(isP?byNeed:poSortT);
+ const qf=q=>isP?fmt(q,3):fmt(q,1),u=isP?'TON':'METRE';const co=String(d.supplier||'').toUpperCase();const N=items.length;
  const now=new Date(),p2=x=>String(x).padStart(2,'0'),dt=`${now.getFullYear()}.${p2(now.getMonth()+1)}.${p2(now.getDate())}`;
  let tr='';for(let i=0;i<N;i++){const it=items[i];if(!it){tr+=`<tr class="e"><td class="no">${i+1}.</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>`;continue}
   const df=isP?(paintDef(it.key)||{}):{};
-  tr+=`<tr><td class="no">${i+1}.</td><td><b>${esc(isP?it.name:'KORUMA BANDI')}</b>${!isP&&(it.brand||it.type)?`<div style="font-size:8.5pt;color:#555">${esc([String(it.brand||'').toUpperCase(),it.type==='P'?'ROUGH':it.type==='N'?'NORMAL':''].filter(Boolean).join(' · '))}</div>`:''}</td><td><b>${isP?'':esc(String(it.w))}</b></td><td><b>${qf(it.qty)}</b> <small>${u}</small></td><td><b>${esc(isP?(df.pul||''):'')}</b></td><td class="co">${esc(isP?String(df.co||co).toUpperCase():co)}</td><td><small>${isP?'':(it.boxes?'≈ '+fmt(Math.ceil(it.boxes-1e-9),0)+' KOLİ':'')}</small></td></tr>`}
+  tr+=`<tr><td class="no">${i+1}.</td><td><b>${esc(isP?it.name:String(it.brand||tapeBrandName(p,tapeKeyBrand(it.key))||'KORUMA BANDI').toUpperCase())}</b></td><td><b>${isP?'':esc(it.w+' MM')}</b></td><td><b>${isP?qf(it.qty):fmt(tapeMT(it),0)}</b> <small>${isP?u:'MT'}</small></td><td><b>${esc(isP?(df.pul||''):'')}</b></td><td class="co">${esc(isP?String(df.co||co).toUpperCase():co)}</td><td>${isP?'':`<b style="color:#1f4e9c">${tapeNote(it)}</b>`}</td></tr>`}
  const tot=items.reduce((s,x)=>s+x.qty,0);
  const H=[['ت','NO'],['تفاصيل','AÇIKLAMA'],['القياس','M.M'],['الكمية',u],['كود','KOD'],['اسم الشركة','ŞİRKET ADI'],['ملاحظات','NOTE']];
  return `<div class="alkopo"><div class="ahd"><img src="data:image/jpeg;base64,${PO_DOCX.b['word/media/image1.jpeg']}" alt="ALKO Aluminum"><div class="acx">Industrial zone kwashi<br>Duhok-Iraq<br>Email: <u>alko.aluminum@gmail.com</u><br>Tel: <b>+964 750 227 44 44</b><br>Tel: <b>+964 773 227 44 44</b> <small>(WHATSAPP)</small></div></div>
  <div class="ainfo"><div><span>SİPARİŞ NO <i>رقم الطلب</i></span><b class="blank">&nbsp;</b></div><div><span>TARİH <i>التاريخ</i></span><b>${dt}</b></div></div>
  <table class="atb"><colgroup><col style="width:6%"><col style="width:21.4%"><col style="width:9.4%"><col style="width:12.4%"><col style="width:18.9%"><col style="width:16.2%"><col style="width:15.7%"></colgroup><thead><tr>${H.map(([a,t])=>`<th><i>${a}</i>${t}</th>`).join('')}</tr></thead><tbody>${tr}</tbody>
- <tfoot><tr><td colspan="3">TOPLAM / <i>المجموع</i></td><td><b>${qf(tot)}</b> <small>${u}</small></td><td colspan="3"><small>${items.length} kalem</small></td></tr></tfoot></table>
+ <tfoot><tr><td colspan="3">TOPLAM / <i>المجموع</i></td><td><b>${isP?qf(tot):fmt(items.reduce((a,x)=>a+tapeMT(x),0),0)}</b> <small>${isP?u:'MT'}</small></td><td colspan="3"><small>${items.length} kalem</small></td></tr></tfoot></table>
  <div class="aft">www.alkoaluminum.com</div></div>`}
 function makePoDocx(p,kind){const enc=new TextEncoder();const files=[];
  const order=['[Content_Types].xml','_rels/.rels','docProps/core.xml','docProps/app.xml','word/document.xml','word/_rels/document.xml.rels','word/styles.xml','word/settings.xml','word/fontTable.xml','word/webSettings.xml','word/numbering.xml','word/footnotes.xml','word/endnotes.xml','word/header1.xml','word/_rels/header1.xml.rels','word/footer1.xml','word/_rels/footer1.xml.rels','word/theme/theme1.xml'];
@@ -4451,7 +4454,7 @@ function bind(){
     m.querySelectorAll('[data-po]').forEach(el=>el.oninput=()=>{getPo(p,el.dataset.po)[el.dataset.f]=el.value;save('periods/'+p.id,1200)});
     m.querySelectorAll('input[data-poq]').forEach(el=>el.oninput=()=>{ensP(p);const kind=el.dataset.poq;getPo(p,kind).qty[el.dataset.k]=el.value.trim()===''?0:toNum(el.value);save('periods/'+p.id,1200);
       const its=poItems(p,kind);const tt=m.querySelector(`[data-pot="${kind}"]`);if(tt)tt.textContent=fmt(its.reduce((s,x)=>s+x.qty,0),isPaintKind(kind)?3:1);
-      if(kind==='tape'){const it=its.find(x=>x.key===el.dataset.k);const c=m.querySelector(`[data-pob="${CSS.escape(el.dataset.k)}"]`);if(c&&it)c.textContent=it.boxes?fmt(it.boxes,1):''}});
+      if(String(kind).startsWith('tape')){const it=its.find(x=>x.key===el.dataset.k);const c=m.querySelector(`[data-pob="${CSS.escape(el.dataset.k)}"]`);if(c&&it)c.innerHTML=it.qty>0?`${fmt(it.boxes,1)} <small>کارتۆن</small> · <b class="ltr">${fmt(tapeMT(it),0)}</b> <small>MT</small>`:''}});
     const note=$('#pNote');if(note)note.oninput=()=>{p.note=note.value;save('periods/'+p.id,1500)};
     m.querySelectorAll('select[data-o]').forEach(el=>el.onchange=()=>{p.orders[+el.dataset.o].unit=el.value;save('periods/'+p.id)});
     m.querySelectorAll('input[data-o]').forEach(el=>el.oninput=()=>{
@@ -5041,7 +5044,7 @@ $('#main').addEventListener('click',async e=>{
 (()=>{const h=location.hash.slice(1);const t=Object.keys(HASH).find(k=>HASH[k]===h);if(t)S.tab=t})();
 if(SB_ON&&'serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 /* ---- update check: tell the user when a newer version is on the server ---- */
-const APP_BUILD='202611291915';
+const APP_BUILD='202611291922';
 async function checkUpdate(){if(location.protocol!=='https:'||APP_BUILD.startsWith('__'))return;try{const r=await fetch('./index.html?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const APP_BUILD='([^']+)'/);
   if(m&&m[1]!==APP_BUILD&&!document.getElementById('updBar')){const d=document.createElement('div');d.id='updBar';d.className='updbar';d.innerHTML='<span>🔄 وەشانەکا نوو یا ئەپێ هەیە</span><button class="btn pri" type="button">نووکرن</button>';d.querySelector('button').onclick=()=>{location.replace(location.pathname+'?u='+Date.now())};document.body.appendChild(d)}}catch(e){}}
 setTimeout(checkUpdate,4000);setInterval(checkUpdate,5*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
