@@ -1230,6 +1230,7 @@ details.logedit{margin-top:14px}details.logedit>summary{cursor:pointer;font-weig
 .bxrl{font-size:.72rem;color:var(--muted);font-weight:700;white-space:nowrap;padding:0 2px}
 .rpcw{display:inline-flex;gap:4px;align-items:center}.mixa{padding:4px 7px!important;min-height:0!important;font-size:.85rem}.mixb{padding:6px 10px!important;font-size:.78rem!important;white-space:nowrap;border-color:var(--warn,#b45309)!important;color:var(--warn,#b45309)!important;font-weight:700}
 .pkl{font-size:.74rem;font-weight:700;color:var(--warn,#b45309);background:var(--accent-soft);border-radius:8px;padding:4px 7px;white-space:nowrap}
+#printArea .alkopo+.alkopo{break-before:page;page-break-before:always}
 </style>
 </head>
 <body>
@@ -3435,7 +3436,10 @@ const xe=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/
 const tapeMT=it=>Math.ceil((toNum(it.qty)*1000/Math.max(1,toNum(it.w)))/100-1e-9)*100;
 const tapeNote=it=>it.type==='P'?'PUTURLU BANT':'NORMAL';
 const poSortT=(a,b)=>(a.type==='N'?0:1)-(b.type==='N'?0:1)||String(a.brand||'').localeCompare(String(b.brand||''))||a.w-b.w;
-function poDocxXml(p,kind){const isP=isPaintKind(kind);const d=poDefaults(p,kind);const items=poItems(p,kind).filter(x=>x.qty>0).sort(isP?byNeed:poSortT);
+const poTapeGroups=(p,kind)=>{const all=poItems(p,kind).filter(x=>x.qty>0).sort(poSortT);return [all.filter(x=>x.type==='N'),all.filter(x=>x.type!=='N')].filter(g=>g.length)};
+function poDocxXml(p,kind,ITEMS,bodyOnly){const isP=isPaintKind(kind);if(!isP&&!ITEMS){const G=poTapeGroups(p,kind);if(G.length>1){const sect0='<w:sectPr><w:headerReference w:type="default" r:id="rId8"/><w:footerReference w:type="default" r:id="rId9"/><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="720" w:right="720" w:bottom="720" w:left="720" w:header="708" w:footer="708" w:gutter="0"/><w:cols w:space="720"/></w:sectPr>';
+   return PO_DOCX.t.__head+'<w:body>'+G.map(g=>poDocxXml(p,kind,g,true)).join('<w:p><w:r><w:br w:type="page"/></w:r></w:p>')+sect0+'</w:body></w:document>'}if(G.length===1)ITEMS=G[0]}
+ const d=poDefaults(p,kind);const items=ITEMS||poItems(p,kind).filter(x=>x.qty>0).sort(isP?byNeed:poSortT);
  const F='<w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial" w:eastAsia="Arial"/>';
  const run=(t,o={})=>t===''?'':`<w:r><w:rPr>${F}${o.b?'<w:b/><w:bCs/>':''}${o.c?`<w:color w:val="${o.c}"/>`:''}<w:sz w:val="${o.sz||20}"/><w:szCs w:val="${o.sz||20}"/>${o.rtl?'<w:rtl/>':''}</w:rPr><w:t xml:space="preserve">${xe(t)}</w:t></w:r>`;
  const para=(runs,o={})=>`<w:p><w:pPr>${o.rtl?'<w:bidi/>':'<w:bidi w:val="0"/>'}<w:spacing w:before="${o.bf||0}" w:after="${o.af||0}" w:line="240" w:lineRule="auto"/><w:jc w:val="${o.jc||'left'}"/>${o.bb?`<w:pBdr><w:bottom w:val="${o.bb}" w:sz="6" w:space="1" w:color="${o.bc||'7F7F7F'}"/></w:pBdr>`:''}</w:pPr>${runs}</w:p>`;
@@ -3469,9 +3473,11 @@ function poDocxXml(p,kind){const isP=isPaintKind(kind);const d=poDefaults(p,kind
  const title=para(run(isP?'TOZ BOYA SİPARİŞİ':'KORUMA BANDI SİPARİŞİ',{b:1,sz:30})+run('   ',{})+run(isP?'طلب صبغ بودرة':'طلب شريط حماية',{b:1,sz:24,c:'E31E24',rtl:true}),{jc:'center',bf:560,af:300});
  const sig=`<w:tbl><w:tblPr><w:tblW w:w="10466" w:type="dxa"/>${nb}<w:tblLayout w:type="fixed"/></w:tblPr><w:tblGrid><w:gridCol w:w="4200"/><w:gridCol w:w="2066"/><w:gridCol w:w="4200"/></w:tblGrid><w:tr>${cell(4200,para('',{bb:'single',bc:'7F7F7F',bf:600})+para(run('HAZIRLAYAN',{b:1,sz:17,c:'595959'})+run('  أعدّه',{sz:16,c:'8C8C8C',rtl:true}),{jc:'center',bf:60}))}${cell(2066,para(''))}${cell(4200,para('',{bb:'single',bc:'7F7F7F',bf:600})+para(run('ONAYLAYAN',{b:1,sz:17,c:'595959'})+run('  وافق عليه',{sz:16,c:'8C8C8C',rtl:true}),{jc:'center',bf:60}))}</w:tr></w:tbl>`;
  const sect='<w:sectPr><w:headerReference w:type="default" r:id="rId8"/><w:footerReference w:type="default" r:id="rId9"/><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="720" w:right="720" w:bottom="720" w:left="720" w:header="708" w:footer="708" w:gutter="0"/><w:cols w:space="720"/></w:sectPr>';
+ if(bodyOnly)return para('',{bf:0,af:420})+info+para('',{af:260})+tbl;
  return PO_DOCX.t.__head+'<w:body>'+para('',{bf:420,af:0})+info+para('',{af:260})+tbl+sect+'</w:body></w:document>'}
 
-function poAlkoHtml(p,kind){const isP=isPaintKind(kind);const d=poDefaults(p,kind);const items=poItems(p,kind).filter(x=>x.qty>0).sort(isP?byNeed:poSortT);
+function poAlkoHtml(p,kind,ITEMS){const isP=isPaintKind(kind);if(!isP&&!ITEMS){const G=poTapeGroups(p,kind);if(G.length>1)return G.map(g=>poAlkoHtml(p,kind,g)).join('');if(G.length===1)ITEMS=G[0]}
+ const d=poDefaults(p,kind);const items=ITEMS||poItems(p,kind).filter(x=>x.qty>0).sort(isP?byNeed:poSortT);
  const qf=q=>isP?fmt(q,3):fmt(q,1),u=isP?'TON':'METRE';const co=String(d.supplier||'').toUpperCase();const N=items.length;
  const now=new Date(),p2=x=>String(x).padStart(2,'0'),dt=`${now.getFullYear()}.${p2(now.getMonth()+1)}.${p2(now.getDate())}`;
  let tr='';for(let i=0;i<N;i++){const it=items[i];if(!it){tr+=`<tr class="e"><td class="no">${i+1}.</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>`;continue}
@@ -5044,7 +5050,7 @@ $('#main').addEventListener('click',async e=>{
 (()=>{const h=location.hash.slice(1);const t=Object.keys(HASH).find(k=>HASH[k]===h);if(t)S.tab=t})();
 if(SB_ON&&'serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 /* ---- update check: tell the user when a newer version is on the server ---- */
-const APP_BUILD='202611291922';
+const APP_BUILD='202611291925';
 async function checkUpdate(){if(location.protocol!=='https:'||APP_BUILD.startsWith('__'))return;try{const r=await fetch('./index.html?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const APP_BUILD='([^']+)'/);
   if(m&&m[1]!==APP_BUILD&&!document.getElementById('updBar')){const d=document.createElement('div');d.id='updBar';d.className='updbar';d.innerHTML='<span>🔄 وەشانەکا نوو یا ئەپێ هەیە</span><button class="btn pri" type="button">نووکرن</button>';d.querySelector('button').onclick=()=>{location.replace(location.pathname+'?u='+Date.now())};document.body.appendChild(d)}}catch(e){}}
 setTimeout(checkUpdate,4000);setInterval(checkUpdate,5*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
