@@ -1227,6 +1227,7 @@ details.logedit{margin-top:14px}details.logedit>summary{cursor:pointer;font-weig
 @media print{#iosPr{display:none!important}}
 .lenin{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line2,var(--line));border-radius:10px;padding:0 8px;background:var(--card);max-width:110px}.lenin input{border:0!important;background:transparent!important;width:62px;height:36px;font-size:1rem!important;padding:0!important;box-shadow:none!important;text-align:center}.lenin span{color:var(--muted);font-size:.85rem}.lenin:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
 .dlg2{gap:10px 18px!important}.dlg2>span{align-items:flex-start!important}.dlg2 .lh{display:flex;align-items:center;gap:6px}.dlg2 .lgt{display:flex;flex-direction:column;line-height:1.3}.dlg2 .lgt b{font-size:1rem}.dlg2 .lgt em{font-style:normal;font-weight:700;color:var(--muted);font-size:.9rem}.dlg2 small{font-weight:500;font-size:.72rem}
+.bxrl{font-size:.72rem;color:var(--muted);font-weight:700;white-space:nowrap;padding:0 2px}
 </style>
 </head>
 <body>
@@ -2568,7 +2569,7 @@ function viewStockTape(p){const inv=!!p.__inv;
     const lens=rollLens();const m2=cellM2(base);
     return `<div class="tcell ${t==='N'?'tn':'tp'}"><div class="thead"><span class="tlbl">${t==='N'?'Normal':'Rough'}</span><span class="tm2" data-m2="${esc(base)}">${m2?fmt(m2,1):''}</span><small class="muted">م²</small></div>
       ${es.map(k=>{const L=boxLen(k);const opts=[...new Set([...lens,L])].sort((a,b)=>a-b);const old=inv&&isOldTape(k);
-        return `<div class="bxrow${old?' isold':''}"><input class="num" inputmode="decimal" data-st="box" data-k="${esc(k)}" value="${rnd(p.stock.box[k]??'')}" placeholder="0" title="کارتۆن"><select data-len data-k="${esc(k)}" title="درێژیا ڕۆلی" ${inv?'':'disabled'}>${opts.map(x=>`<option value="${x}" ${x===L?'selected':''}>${x}m</option>`).join('')}</select>${inv&&(toNum(p.stock.box[k])>0||old)?`<label class="stkchk${old?' on':''}" title="${esc(old&&(S.settings.stockTapeInfo||{})[oldKey(k)]?'Stock: '+(S.settings.stockTapeInfo||{})[oldKey(k)].why:'Stock — ئەڤ لسقە نائێتە بکارئینان'+(isAdmin?'':' (ب تنێ بەرپرس)'))}"><input type="checkbox" data-tstk="${esc(oldKey(k))}" ${old?'checked':''} ${isAdmin?'':'disabled'}>Stock</label>`:''}</div>`}).join('')}
+        return `<div class="bxrow${old?' isold':''}"><input class="num" inputmode="decimal" data-st="box" data-k="${esc(k)}" value="${rnd(p.stock.box[k]??'')}" placeholder="0" title="کارتۆن"><select data-len data-k="${esc(k)}" title="درێژیا ڕۆلی" ${inv?'':'disabled'}>${opts.map(x=>`<option value="${x}" ${x===L?'selected':''}>${x}m</option>`).join('')}</select><span class="bxrl" data-rl="${esc(k)}">${toNum(p.stock.box[k])>0?fmt(toNum(p.stock.box[k])*rpbOf(toNum(k.split('|')[1])),0)+' ڕۆل':''}</span>${inv&&(toNum(p.stock.box[k])>0||old)?`<label class="stkchk${old?' on':''}" title="${esc(old&&(S.settings.stockTapeInfo||{})[oldKey(k)]?'Stock: '+(S.settings.stockTapeInfo||{})[oldKey(k)].why:'Stock — ئەڤ لسقە نائێتە بکارئینان'+(isAdmin?'':' (ب تنێ بەرپرس)'))}"><input type="checkbox" data-tstk="${esc(oldKey(k))}" ${old?'checked':''} ${isAdmin?'':'disabled'}>Stock</label>`:''}</div>`}).join('')}
       ${inv&&es.length<lens.length?`<button class="addlen" data-act="addLen" data-base="${esc(base)}" title="درێژیەکا دی یا ڕۆلی">+ درێژیەکا دی</button>`:''}</div>`};
   const brands=ks.map(b=>{const o=bobj(b);const rows=ws.filter(w=>!o||offers(o,w,'N')||offers(o,w,'P')||Object.keys(p.stock.box).some(k=>k.startsWith(b+'|'+w+'|')&&toNum(p.stock.box[k])>0));
     if(!rows.length)return `<div class="tbrand empty"><div class="tbh"><b class="ltr">${esc(bd[b])}</b></div><div class="muted" style="padding:8px 14px">چ لسق بۆ ڤێ کۆمپانیێ نەهاتینە دیارکرن (تابا «جۆرێن لسقێ»)</div></div>`;
@@ -2884,7 +2885,7 @@ function tapeForm(dir,f){const isIn=dir==='in';const tS=(a,b,c,d)=>tapeStock(a,b
   const lensAll=[...new Set([...rollLens().map(Number),...Object.keys(S.inv.box||{}).map(k=>toNum(k.split('|')[3])).filter(Boolean)])].sort((a,b)=>a-b);
   const lens=isIn?o.lensFor(f.w,f.t):lensAll.filter(l=>tS(bk,f.w,f.t,l)>0);if(isIn&&lens.length&&!lens.some(l=>l==f.len))f.len=lens[0];
   if(!isIn&&lens.length&&!lens.some(l=>l==f.len))f.len=lens[0];
-  const cur=tS(bk,f.w,f.t,f.len);const q=toNum(f.qty);const over=!isIn&&q>cur+1e-9;
+  const cur=tS(bk,f.w,f.t,f.len);const RPB=rpbOf(toNum(f.w));const RU=!isIn&&f.tu==='roll';const q=toNum(f.qty);const qc=RU?q/RPB:q;const over=!isIn&&qc>cur+1e-9;
   const chip=(fld,v,lbl,c,on)=>`<button type="button" class="chip${on?' on':''}${c===0&&!isIn?' zero':''}" data-act="txSet" data-dir="${dir}" data-f="${fld}" data-v="${esc(v)}">${lbl}${c!=null?`<span class="c">${fmt(c,0)}</span>`:''}</button>`;
   const avail=isIn?[]:Object.entries(S.inv.box||{}).filter(([k,v])=>toNum(v)>0&&!isOldTape(k)).map(([k,v])=>{const [b,w,t,l]=k.split('|');return {k,b,w:+w,t,l:+l,v:toNum(v)}})
     .sort((a,b)=>a.b.localeCompare(b.b)||a.w-b.w||a.t.localeCompare(b.t));
@@ -2893,16 +2894,16 @@ function tapeForm(dir,f){const isIn=dir==='in';const tS=(a,b,c,d)=>tapeStock(a,b
    <div class="tstep"><div class="lb">پانی</div><div class="chips">${o.ws.map(w=>chip('w',w,`<span class="ltr">${w} mm</span>`,isIn?null:tS(bk,w),w==f.w)).join('')}</div></div>
    <div class="tstep"><div class="lb">جۆر</div><div class="chips">${ts.map(t=>chip('t',t,t==='P'?'Rough':'Normal',isIn?null:tS(bk,f.w,t),t===f.t)).join('')}</div></div>
    <div class="tstep"><div class="lb">درێژیا ڕۆلی</div><div class="chips">${lens.length?lens.map(l=>chip('len',l,`<span class="ltr">${l}m</span>`,isIn?null:tS(bk,f.w,f.t,l),l==f.len)).join(''):'<span class="short">⚠️ ژ ڤێ لسقێ چ ل مەخزەنێ نینە</span>'}</div></div>
-   <div class="stockbox${cur<=0?' empty':''}"><span>ل مەخزەنێ نوکە<div class="muted" dir="ltr" style="font-size:.78rem;text-align:right">${esc(f.brand)} · ${f.w} mm · ${f.t==='P'?'Rough':'Normal'} · ${f.len}m</div></span><span class="v">${fmt(cur,1)} <small>کارتۆن</small></span></div>
-   <div class="tstep"><div class="lb">ژمارا کارتۆنان</div>
+   <div class="stockbox${cur<=0?' empty':''}"><span>ل مەخزەنێ نوکە<div class="muted" dir="ltr" style="font-size:.78rem;text-align:right">${esc(f.brand)} · ${f.w} mm · ${f.t==='P'?'Rough':'Normal'} · ${f.len}m</div></span><span class="v">${fmt(cur,1)} <small>کارتۆن</small><div class="muted" style="font-size:.8rem;font-weight:600">= ${fmt(cur*RPB,0)} ڕۆل <span style="font-weight:400">(${RPB} ڕۆل/کارتۆن)</span></div></span></div>
+   <div class="tstep"><div class="lb" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span>${RU?'ژمارا ڕۆلان':'ژمارا کارتۆنان'}</span>${isIn?'':`<span class="chips" style="gap:6px"><button type="button" class="chip${RU?'':' on'}" data-act="txSet" data-dir="${dir}" data-f="tu" data-v="ctn">📦 کارتۆن</button><button type="button" class="chip${RU?' on':''}" data-act="txSet" data-dir="${dir}" data-f="tu" data-v="roll">🎞 ڕۆل</button></span>`}</div>
      <div class="stepper"><button type="button" class="btn" data-act="txStep" data-dir="${dir}" data-d="-1">−</button>
        <input class="num" inputmode="decimal" data-txf="${dir}" data-f="qty" value="${esc(f.qty)}" placeholder="0">
        <button type="button" class="btn" data-act="txStep" data-dir="${dir}" data-d="1">+</button>
        <span class="chips" style="margin-inline-start:4px">${[1,2,5,10].map(n=>`<button type="button" class="chip" data-act="txSet" data-dir="${dir}" data-f="qty" data-v="${n}">${n}</button>`).join('')}</span></div>
-     ${over?`<div class="short" style="margin-top:6px">⚠️ ل مەخزەنێ تەنێ ${fmt(cur,1)} کارتۆن هەنە</div>`:''}</div>
+     ${RU&&q>0&&!over?`<div class="muted" style="margin-top:6px">= ${fmt(qc,2)} کارتۆن</div>`:''}${over?`<div class="short" style="margin-top:6px">⚠️ ل مەخزەنێ تەنێ ${fmt(cur,1)} کارتۆن (${fmt(cur*RPB,0)} ڕۆل) هەنە</div>`:''}</div>
    ${takerStep(dir,f,'👤')}
    <div class="tstep"><div class="lb">تێبینی (ئەگەر هەبیت)</div><input data-txf="${dir}" data-f="note" value="${esc(f.note)}" style="width:100%" placeholder="${isIn?'بۆ نموونە: فاتورە 123':'بۆ نموونە: بۆ خەتا 2'}"></div>
-   <button class="btn pri big" data-act="txAdd" data-dir="${dir}" ${(!isIn&&cur<=0)?'disabled':''}>${I('check','sm')} ${isIn?'تۆمارکرنا داخلکرنێ':'تۆمارکرنا دەرئێخستنێ'}${q>0?` — ${fmt(q,1)} کارتۆن`:''}</button>
+   <button class="btn pri big" data-act="txAdd" data-dir="${dir}" ${(!isIn&&cur<=0)?'disabled':''}>${I('check','sm')} ${isIn?'تۆمارکرنا داخلکرنێ':'تۆمارکرنا دەرئێخستنێ'}${q>0?` — ${fmt(q,RU?0:1)} ${RU?'ڕۆل':'کارتۆن'}`:''}</button>
   </div>`}
 /* ======================= Record on behalf of others + admin edit ======================= */
 function canProxy(){return isAdmin||can('inv_proxy')}
@@ -3341,7 +3342,8 @@ function olCols(isP,hide,print){const C=[];
   if(hide!=='item'){if(isP)C.push({h:'سبغ',v:r=>esc(r.item),ltr:1,b:1,sw:1});
     else C.push({h:'کۆمپانی',v:r=>esc(r.tp.brand),ltr:1,b:1},{h:'پانی',v:r=>r.tp.w+' mm',ltr:1,nw:1},{h:'جۆر',v:r=>r.tp.t==='P'?'Rough':'Normal',pill:1},{h:'درێژی',v:r=>r.tp.len+' m',ltr:1,nw:1})}
   if(isP)C.push({h:'کیلۆ',v:r=>fmt(r.kg,1),n:1,b:1,sum:r=>r.kg||0,sd:1});
-  C.push({h:'کارتۆن',v:r=>fmt(r.qty,isP?2:1),n:1,b:!isP,sum:r=>r.qty,sd:isP?2:1});
+  C.push({h:'کارتۆن',v:r=>r.t.ctn&&r.t.rpc?fmt(r.t.ctn,0):fmt(r.qty,isP?2:1),n:1,b:!isP,sum:r=>r.qty,sd:isP?2:1});
+  if(!isP)C.push({h:'ڕۆل',v:r=>{const R=r.t.rolls?toNum(r.t.rolls):r.t.ctn&&r.t.rpc?toNum(r.t.ctn)*toNum(r.t.rpc):toNum(r.qty)*rpbOf(toNum(r.tp.w));return fmt(R,0)+(r.t.rolls||r.t.rpc?' *':'')},n:1,sum:r=>r.t.rolls?toNum(r.t.rolls):r.t.ctn&&r.t.rpc?toNum(r.t.ctn)*toNum(r.t.rpc):toNum(r.qty)*rpbOf(toNum(r.tp.w)),sd:0});
   if(!isP)C.push({h:'م²',v:r=>fmt(r.tp.m2,1),n:1,sum:r=>r.tp.m2,sd:1});
   if(LD()==='in')C.push({h:'فاتۆرە',v:r=>esc(r.t.fat||'')+(r.t.pend&&!r.t.ok&&!print?' <span class="pill pendp">⏳</span>':''),ltr:1,nw:1});
   C.push({h:'تێبینی',v:r=>esc(r.t.note||'')+(r.t.edited&&!print?` <span title="هاتیە گوهۆڕین ژ لایێ ${esc(uName(r.t.edited.by))}">✎</span>`:''),mut:1});return C}
@@ -4508,7 +4510,7 @@ function bind(){
       el.oninput=h;el.onchange=h});
     m.querySelectorAll('[data-txf]').forEach(el=>{const h=()=>{const f=txF(el.dataset.txf);f[el.dataset.f]=el.value;if(el.dataset.f==='unit'){render();return}
       if(el.tagName==='SELECT'||el.dataset.f==='paint'){const c=$('#txCur-'+el.dataset.txf);if(c){let v='';if(f.kind==='paint'){const k=norm(f.paint);v=paintDef(k)?paintCurTxt(k):'—'}else{v=fmt(toNum(S.inv.box[brandKey(f.brand)+'|'+f.w+'|'+f.t+'|'+f.len]),1)+' کارتۆن'}c.innerHTML='ل مەخزەنێ نوکە: <b>'+v+'</b>'}}};el.oninput=h;el.onchange=h});
-    m.querySelectorAll('input[data-st]').forEach(el=>el.oninput=()=>{if(!isAdmin){toast('🔒 تەنێ بەرپرس');render();return}const kind=el.dataset.st,k=el.dataset.k;setInv(kind,k,el.value);
+    m.querySelectorAll('input[data-st]').forEach(el=>el.oninput=()=>{if(!isAdmin){toast('🔒 تەنێ بەرپرس');render();return}const kind=el.dataset.st,k=el.dataset.k;setInv(kind,k,el.value);if(kind==='box'){const rl=m.querySelector(`[data-rl="${CSS.escape(k)}"]`);if(rl)rl.textContent=toNum(el.value)>0?fmt(toNum(el.value)*rpbOf(toNum(k.split('|')[1])),0)+' ڕۆل':''}
       if(kind==='cart'&&el.value.trim()!==''&&!(toNum(S.inv.kgc[k])>0)){const d=paintDef(k);setInv('kgc',k,String((d&&d.kgc)||25))}
       if(kind==='kgc'){const d=paintDef(k);if(d&&toNum(el.value)>0&&d.kgc!==toNum(el.value)){d.kgc=toNum(el.value);save('cfg/paints',1500)}}
       const P=invPeriod();
@@ -4789,7 +4791,7 @@ $('#main').addEventListener('click',async e=>{
     if(on)doIt();else dialog(`<p>داخوازیا <b dir="ltr">${esc(k)}</b> بەتال بکە؟ ئۆردەرێن وێ ژ حیسابێ ماوەیێ (سبغ و لسق) دەردکەڤن، لێ ژێ نابن — دشێی پاشی ڤەگەڕینی.</p>`,doIt,'بەتالکرن')}
   else if(act==='olPrint'){olPdfAsk()}
   else if(act==='cntPrint'){printCntLog()}
-  else if(act==='txSet'){const f=txF(t0.dataset.dir);if(t0.dataset.f==='paint'&&t0.closest('#pfGrid'))S.goQty=1;if(t0.dataset.f==='paint'&&f.paint!==t0.dataset.v)f.qty='';if(t0.dataset.f==='unit'&&f.unit!==t0.dataset.v)f.qty='';f[t0.dataset.f]=t0.dataset.f==='w'||t0.dataset.f==='len'?toNum(t0.dataset.v):t0.dataset.v;render()}
+  else if(act==='txSet'){const f=txF(t0.dataset.dir);if(t0.dataset.f==='paint'&&t0.closest('#pfGrid'))S.goQty=1;if(t0.dataset.f==='paint'&&f.paint!==t0.dataset.v)f.qty='';if(t0.dataset.f==='unit'&&f.unit!==t0.dataset.v)f.qty='';if(t0.dataset.f==='tu'&&f.tu!==t0.dataset.v)f.qty='';f[t0.dataset.f]=t0.dataset.f==='w'||t0.dataset.f==='len'?toNum(t0.dataset.v):t0.dataset.v;render()}
   else if(act==='txPick'){const f=txF(t0.dataset.dir);const [b,w,tt,l]=t0.dataset.k.split('|');const bo=brandObj(b);f.brand=bo?bo.name:b;f.w=toNum(w);f.t=tt;f.len=toNum(l);render()}
   else if(act==='txStep'){const f=txF(t0.dataset.dir);const st=f.kind==='paint'?paintStep(f,norm(f.paint)):1;f.qty=String(+Math.max(0,toNum(f.qty)+toNum(t0.dataset.d)*st).toFixed(3));render()}
   else if(act==='olQuick'){const f=olF(),r=t0.dataset.r;if(r==='all'){f.from='';f.to=''}else{f.to=today();f.from=r==='today'?today():r==='7'?ymdLocal(new Date(Date.now()-6*86400000)):today().slice(0,8)+'01'}render()}
@@ -4837,11 +4839,11 @@ $('#main').addEventListener('click',async e=>{
     if(!(q0>0)){toast('⚠️ '+(f.kind==='paint'?'چەندیێ':'ژمارا کارتۆنان')+' بنڤیسە');return}
     let sec,key;if(f.kind==='paint'){const k=norm(f.paint);if(!paintDef(k)){toast('⚠️ ئەڤ سبغە د لیستا جۆرێن سبغێ دا نینە');return}sec='cart';key=k;
       const kgc=kgcOf({stock:S.inv},k);if(f.unit==='ctn'){kg=q0*kgc}else{kg=f.unit==='t'?q0*1000:q0;qty=+(kg/kgc).toFixed(4)}}
-    else{const bk=brandKey(f.brand);if(!f.brand){toast('⚠️ کۆمپانیەکێ هەلبژێرە');return}sec='box';key=bk+'|'+toNum(f.w)+'|'+f.t+'|'+toNum(f.len)}
+    else{const bk=brandKey(f.brand);if(!f.brand){toast('⚠️ کۆمپانیەکێ هەلبژێرە');return}sec='box';key=bk+'|'+toNum(f.w)+'|'+f.t+'|'+toNum(f.len);if(dir==='out'&&f.tu==='roll'){qty=+(q0/rpbOf(toNum(f.w))).toFixed(4);kg=null;f._rolls=q0}else f._rolls=null}
     if(dir==='out'&&sec==='box'&&isOldTape(key)){toast('⚠️ ئەڤ لسقە Stock ە (خرابە) — نائێتە دەرئێخستن');return}
     if(dir==='out'&&toNum(S.inv[sec][key])<qty-1e-4){toast(`⚠️ ل مەخزەنێ تەنێ ${sec==='cart'?paintCurTxt(key):fmt(toNum(S.inv[sec][key]),1)+' کارتۆن'} هەنە`);return}
     const meU=myUid();const tk=(dir==='out'&&canProxy()&&f.taker)?f.taker:meU;
-    const doc={at:new Date().toISOString(),u:tk,...(tk!==meU?{rec:meU}:{}),sec,key,qty,...(kg!==null?{kg:+kg.toFixed(2)}:{}),note:String(f.note||'').trim()};
+    const doc={at:new Date().toISOString(),u:tk,...(tk!==meU?{rec:meU}:{}),sec,key,qty,...(kg!==null?{kg:+kg.toFixed(2)}:{}),...(sec==='box'&&f._rolls?{rolls:f._rolls}:{}),note:String(f.note||'').trim()};
     if(!db){doc.id='l'+Date.now();S.tx[dir].push(doc);recomputeInv();localSave()}
     else{try{setStatus('تۆمارکرن...');await db.collection(dir==='in'?'invin':'invout').add(doc);setStatus('✓ هاتە تۆمارکرن')}catch(e){setStatus(e&&e.code==='invalid_argument'?'⚠️ تو دەستووری ڤی کاری نینە':'⚠️ تۆمار نەبوو: '+(e&&e.code||e),true);return}}
     f.qty='';f.note='';toast(`✓ ${dir==='in'?'داخلکرن':'دەرئێخستن'}: ${kg!==null?fmt(kg,1)+' کیلۆ':fmt(qty,1)+' کارتۆن'} ${txLabel(sec,key)}${tk!==meU?' — بۆ '+esc(uName(tk)):''}`);render()}
@@ -5005,7 +5007,7 @@ $('#main').addEventListener('click',async e=>{
 (()=>{const h=location.hash.slice(1);const t=Object.keys(HASH).find(k=>HASH[k]===h);if(t)S.tab=t})();
 if(SB_ON&&'serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 /* ---- update check: tell the user when a newer version is on the server ---- */
-const APP_BUILD='202611291524';
+const APP_BUILD='202611291621';
 async function checkUpdate(){if(location.protocol!=='https:'||APP_BUILD.startsWith('__'))return;try{const r=await fetch('./index.html?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const APP_BUILD='([^']+)'/);
   if(m&&m[1]!==APP_BUILD&&!document.getElementById('updBar')){const d=document.createElement('div');d.id='updBar';d.className='updbar';d.innerHTML='<span>🔄 وەشانەکا نوو یا ئەپێ هەیە</span><button class="btn pri" type="button">نووکرن</button>';d.querySelector('button').onclick=()=>{location.replace(location.pathname+'?u='+Date.now())};document.body.appendChild(d)}}catch(e){}}
 setTimeout(checkUpdate,4000);setInterval(checkUpdate,5*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
