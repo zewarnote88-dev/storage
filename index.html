@@ -1866,7 +1866,7 @@ function migrateStk(){if(!isAdmin||!S.inv)return;const L=S.settings.stockTape||[
   Object.keys(S.inv.box||{}).forEach(k=>{if(isStkKey(k)||!L.includes(oldKey(k)))return;const n=toNum(S.inv.box[k]);if(n>0){const sk=toStk(k);setInv('box',k,'0');setInv('box',sk,String(+(toNum(S.inv.box[sk])+n).toFixed(2)));if(I[oldKey(k)]&&!I[sk])I[sk]=I[oldKey(k)]}});
   S.settings.stockTape=[];S.settings.stockTapeInfo=I;save('cfg/settings',300);render()}
 function invSubList(){const ok=invSubs().filter(x=>x!=='|').map(x=>x[0]);return SUBORDER.filter(k=>ok.includes(k))}
-function invSubs(){if(wLog())return [['outlog','تۆمارێن دەرئێخستنێ','clock',true]];return [['stock','مەخزەن و ڕاپۆرت','box',can('inv_view')||can('inv_count')],'|',['in','داخلکرن (IN)','down',can('inv_in')],['out','دەرئێخستن (OUT)','up',can('inv_out')],['rcv','گەهشتن','file',can('inv_in')||can('inv_view')],'|',['outlog','تۆمار','clock',can('inv_view')],['tstk','مەخزەنا Stock','layers',S.invKind==='tape'&&can('inv_view')]].filter(s=>s==='|'||s[3])}
+function invSubs(){if(wLog())return [['outlog','تۆمارێن دەرئێخستنێ','clock',true]];return [['stock','مەخزەن و ڕاپۆرت','box',can('inv_view')||can('inv_count')],'|',['in','داخلکرن (IN)','down',can('inv_in')],['out','دەرئێخستن (OUT)','up',can('inv_out')],['rcv','گەهشتن','file',can('inv_in')||can('inv_view')],'|',['outlog','تۆمار','clock',can('inv_view')]].filter(s=>s==='|'||s[3])}
 function recalcAdmin(){const u=curApp();isAdmin=!!(u&&u.status==='active'&&(u.perms||{}).admin)}
 function applyRole(){recalcAdmin();showMe();loadUserAccent();
   document.querySelectorAll('#tabs button').forEach(b=>{const f=TAB_PERM[b.dataset.tab];b.style.display=(f&&f())?'':'none'});
@@ -2279,7 +2279,7 @@ function homeDash(){try{if(!(isAdmin||(canInv()&&(canKind('paint')||canKind('tap
  ${sT&&r.tapes.length?`<div class="dch"><h3>لسق ل گۆر جۆری</h3><div class="donut" style="background:conic-gradient(#2f5fd0 0 ${pN}%,#c27c0e ${pN}% ${pN+pP}%,#94a3b8 ${pN+pP}% 100%)"><span><b class="ltr">${fmt(r.totM2,0)}</b><small>م²</small><small style="font-weight:700;margin-top:2px">${fmt(r.totBoxes,0)} کارتۆن</small></span></div><div class="lg dlg2">${[['#2f5fd0','Normal',r.m2N,r.bN],['#c27c0e','Rough',r.m2P,r.bP],...(r.m2S||r.bS?[['#94a3b8','Stock',r.m2S,r.bS]]:[])].map(([c,l,m,b])=>`<span><span class="lgt"><span class="lh"><i style="background:${c}"></i>${l}</span><b class="ltr">${fmt(m,0)} <small>م²</small></b><em class="ltr">${fmt(b,0)} <small>کارتۆن</small></em></span></span>`).join('')}</div></div>`:''}</div></section>`}catch(e){return ''}}
 const ILLK={in:'in',out:'out',report:'rep',mrep:'rep',mcount:'cnt',stock:'stk',outlog:'clk',log:'clk',mlog:'clk',mday:'clk',mreq:'req',items:'stk'};
 
-const PW_ACT=[['out','دەرئێخستن','out','#c2410c'],['in','داخلکرن','in','#15803d'],['rcv','گەهشتن','stk','#7c5a12'],['stock','مەخزەن','stk','#0f766e'],['log','تۆمار','clk','#6b6f2a'],['report','ڕاپۆرت','rep','#1f5f9e'],['req','داخوازکرنا کڕینێ','req','#0e7490'],['tstk','مەخزەنا Stock (لسق)','stk','#64748b']];
+const PW_ACT=[['out','دەرئێخستن','out','#c2410c'],['in','داخلکرن','in','#15803d'],['rcv','گەهشتن','stk','#7c5a12'],['stock','مەخزەن','stk','#0f766e'],['log','تۆمار','clk','#6b6f2a'],['report','ڕاپۆرت','rep','#1f5f9e'],['req','داخوازکرنا کڕینێ','req','#0e7490']];
 const PW_KIND={invPaint:['سبغ','drop','#0e7478'],invTape:['لسق','tape','#a16207'],invChem:['کرۆمات و تێزاب','drop','#0369a1'],invRub:['لاستیک','layers','#334155'],invNyl:['نایلۆن','file','#0e7490']};
 function pwSubOf(tab,act){const crn=!!CRN_TABS[tab];return {out:'out',in:'in',rcv:crn?null:'rcv',stock:'stock',log:crn?'mlog':'outlog',report:crn?'mrep':null,req:crn?'mreq':null,tstk:tab==='invTape'?'tstk':null}[act]}
 function pwActOf(sub){return {out:'out',in:'in',rcv:'rcv',stock:'stock',outlog:'log',mlog:'log',mday:'log',report:'report',mrep:'report',mreq:'req',tstk:'tstk'}[sub]||null}
@@ -2625,7 +2625,7 @@ function viewStockTape(p){const inv=!!p.__inv;
         return `<div class="twrow"><div class="tw"><b class="ltr">${w}<small>mm</small></b><span class="muted">${fmt(rpbOf(w))} ڕۆل/کارتۆن</span>${m?`<span class="twho">${m.u?`<span data-uid="${esc(m.u)}">…</span>`:''} · <span class="ltr">${whenTxt(m.at)}</span></span>`:''}</div>${cell(b,w,'N')}${cell(b,w,'P')}</div>`}).join('')}</div>`:''}</div>`}).join('');
   if(inv&&isAdmin&&(S.settings.stockTape||[]).length&&!window.__stkMig){window.__stkMig=1;setTimeout(migrateStk,60)}
   const SK=inv?Object.keys(p.stock.box).filter(k=>isOldTape(k)&&toNum(p.stock.box[k])>0).sort((a,c)=>a.localeCompare(c)||boxLen(a)-boxLen(c)):[];
-  const stockSec=inv?`<button type="button" class="stklink" data-invsub="tstk"><span>🗄</span><span class="grow"><b>مەخزەنا Stock</b><small class="muted"> — مەخزەنەکا جودا، لسقێن نائێنە بکارئینان</small></span>${SK.length?`<span class="tsum ts">${SK.length} جۆر · <b>${fmt(SK.reduce((a,k)=>a+toNum(p.stock.box[k]),0),1)}</b> کارتۆن</span>`:''}<span>←</span></button>`:'';
+  const stockSec=inv?`<button type="button" class="stklink" data-act="stkGo"><span>🗄</span><span class="grow"><b>مەخزەنا Stock</b><small class="muted"> — مەخزەنەکا جودا، لسقێن نائێنە بکارئینان</small></span>${SK.length?`<span class="tsum ts">${SK.length} جۆر · <b>${fmt(SK.reduce((a,k)=>a+toNum(p.stock.box[k]),0),1)}</b> کارتۆن</span>`:''}<span>←</span></button>`:'';
   return `${inv?'':`<div class="info">لسقا نوکە ل مەخزەنێ هەی بنڤیسە.</div>${copyBtn(p,'tape')}`}
   <details class="thelp"><summary>ℹ️ چاوا بنڤیسم؟</summary><p class="muted">ژمارا کارتۆنان و درێژیا ڕۆلێن وان (300 / 400 / 500 مەتر) بنڤیسە. ئەگەر ژ هەمان لسقێ کارتۆنێن ب درێژیێن جودا هەبن، «+ درێژیەکا دی» بکە. م² = کارتۆن × ڕۆل بۆ کارتۆنێ × (پانی ÷ ١٠٠٠) × درێژیا ڕۆلی.</p>
   ${inv?'<p class="muted">🗄 <b>Stock</b>: مەخزەنەکا جودا یە د ناڤ مەخزەنا لسقێ دا. ب «🗄 → Stock» ژمارەکا کارتۆنان (یان هەمی) دچنە وێرێ؛ ئێدی ل دەرئێخستنێ و حیسابێ لسقێ دیار نابن، بەلێ داتایێن وان د ڕاپۆرتێ دا دمینن. لسقا نوو یا دهێت ناچیتە Stock.</p>':''}</details>
@@ -4227,21 +4227,21 @@ function printCntLog(){const K=S.invKind,f=olF();const R=cntRows(K);
   printHtml(`${arHead('ڕاستکرنێن مەخزەنا '+(K==='tape'?'لسقێ':'سبغێ'),`ماوە: <span class="ltr">${dmy(f.from)||'—'} → ${dmy(f.to)||'—'}</span>${f.u?' · ناڤێ کەسی: '+esc(uName(f.u)):''}`)}<div class="arsum"><div><span>ڕاستکرن</span><b>${R.length}</b></div><div><span>کەرەستە</span><b>${new Set(R.map(r=>r.nm)).size}</b></div></div>${cntTable(R,true)}`,`corrections-${K}-${f.from}_${f.to}`)}
 function viewInv(){
   if(!S.inv)recomputeInv();
-  const K=S.invKind;const subs=invSubs();if(!XSEC[K]){if(S.invSub==='report'){S.invSub='stock';S.stkMode=S.repMode==='m'?'m':'rep';S.repMode=''}if(S.invSub==='mrep'){S.invSub='stock';S.stkMode='m'}else if(S.invSub==='log'){S.invSub='outlog';S.logMode='cnt'}}if(S.invSub==='mcount')S.invSub='menu';const ok=XSEC[K]?miscSubList():invSubList();
+  const K=S.invKind;const subs=invSubs();if(!XSEC[K]){if(S.invSub==='tstk'){S.invSub='stock';S.stkMode='stk'}if(S.invSub==='report'){S.invSub='stock';S.stkMode=S.repMode==='m'?'m':'rep';S.repMode=''}if(S.invSub==='mrep'){S.invSub='stock';S.stkMode='m'}else if(S.invSub==='log'){S.invSub='outlog';S.logMode='cnt'}}if(S.invSub==='mcount')S.invSub='menu';const ok=XSEC[K]?miscSubList():invSubList();
   if(XSEC[K]&&isCrn()){if(S.invSub==='mrep'){S.invSub='stock';S.stkMode='m'}if(!ok.includes(S.invSub)&&!pwKindBar())S.invSub=ok[0]}
   if(ok.length===1)S.invSub=ok[0];else if(S.invSub!=='menu'&&!ok.includes(S.invSub))S.invSub='menu';
   if(S.invSub==='menu')return viewInvMenu(ok);
   const P=invPeriod();
   let body='';
   if(XSEC[K])body=viewMiscBody();
-  else if(S.invSub==='stock'){const rp=can('inv_view');const md=rp?(S.stkMode||''):'';if(S.stkMode==='stk')S.stkMode='';const md2=rp?(S.stkMode||''):'';body=(rp?segMode('stkMode',[['','📦 مەخزەن'],['rep','📄 ڕاپۆرتا مەخزەنێ'],['m','🗓 ڕاپۆرتا مەهانە']]):'')+(!isAdmin&&!md2?'<div class="info" style="margin:8px 0">🔒 تەنێ بەرپرس دشێت ژمارێن مەخزەنێ بگوهۆڕیت — تو دشێی ببینی.</div>':'')+(md2==='rep'?viewReport():md2==='m'?viewMRep():(K==='paint'?viewStockPaint(P):viewStockTape(P)))}
+  else if(S.invSub==='stock'){const rp=can('inv_view');const md=rp?(S.stkMode||''):'';if(S.stkMode==='stk'&&K!=='tape')S.stkMode='';const md2=rp?(S.stkMode||''):'';body=(rp?segMode('stkMode',[['','📦 مەخزەن'],...(K==='tape'?[['stk','🗄 مەخزەنا Stock']]:[]),['rep','📄 ڕاپۆرتا مەخزەنێ'],['m','🗓 ڕاپۆرتا مەهانە']]):'')+(!isAdmin&&!md2?'<div class="info" style="margin:8px 0">🔒 تەنێ بەرپرس دشێت ژمارێن مەخزەنێ بگوهۆڕیت — تو دشێی ببینی.</div>':'')+(md2==='rep'?viewReport():md2==='m'?viewMRep():md2==='stk'?viewTapeStockMark():(K==='paint'?viewStockPaint(P):viewStockTape(P)))}
   else if(S.invSub==='in')body=viewIn();
   else if(S.invSub==='rcv')body=viewRcv();
   else if(S.invSub==='out')body=txForm(S.invSub);
   else if(S.invSub==='outlog'&&wLog()){S.logMode='';body=viewOutLog()}
   else if(S.invSub==='outlog')body=segMode('logMode',[['','📤 دەرئێخستن'],['in','📥 داخلکرن'],...(isAdmin?[['cnt','✏️ ڕاستکرنێن مەخزەنێ']]:[])])+(isAdmin&&S.logMode==='cnt'?invLogHtml(K):viewOutLog());
   else if(S.invSub==='report')body=segMode('repMode',[['','📄 ڕاپۆرتا مەخزەنێ'],['m','🗓 ڕاپۆرتا مەهانە']])+(S.repMode==='m'?viewMRep():viewReport());
-  else if(S.invSub==='tstk')body=viewTapeStockMark();
+  else if(S.invSub==='tstk'){S.invSub='stock';S.stkMode='stk';body=viewTapeStockMark()}
   else body=invLogHtml(K);
   return `<div class="card invcard"><h2 style="display:flex;align-items:center;gap:10px"><span class="hic" style="--tc:${SUBMETA[S.invSub]?SUBMETA[S.invSub].c:'#0e7478'}">${I(SUBMETA[S.invSub]?SUBMETA[S.invSub].ic:'box')}</span>${SUBMETA[S.invSub]?SUBMETA[S.invSub].t:''} <span class="muted" style="font-size:.9rem;font-weight:400">· ${K==='paint'?'سبغ':K==='misc'?'کەرەستێن دی':K==='crn'?(({chem:'کرۆمات و تێزاب',rub:'لاستیک',nyl:'نایلۆن'})[S.crnGrp||'chem']||(CRN_G[S.crnGrp]||{}).t||''):'لسق'}</span></h2>
   <p class="muted" style="display:none">مەخزەنا هەڤپشک و زیندی — هەمی ماوە ب ڤێ مەخزەنێ حیساب دکەن.${me&&me.name?` تو وەکی <b>${esc(me.name)}</b> هاتیە ژوور${isAdmin?' (بەرپرس)':''}.`:''}</p>
@@ -5071,6 +5071,7 @@ $('#main').addEventListener('click',async e=>{
   else if(act==='mrepGrpPdf'){const g=t0.dataset.g;const ks=(g==='stock'?['paint','tape','misc']:['crn_chem','crn_rub','crn_nyl']).filter(k=>{const t=CNT_KINDS[k][3];return TAB_PERM[t]?TAB_PERM[t]():true});const go=()=>mrepPdf(ks,S.mrepYm||ymNow());if(g!=='stock')pickPL('PDF یا ڕاپۆرتێ',go);else go()}
   else if(act==='segMode'){S[t0.dataset.k]=t0.dataset.v;render()}
   else if(act==='pwAct'){pwPick(t0.dataset.a)}
+  else if(act==='stkGo'){S.stkMode='stk';render();window.scrollTo({top:0})}
   else if(act==='pwKindGo'){pwGo(t0.dataset.t,'log')}
   else if(act==='pwKind'){pwGo(t0.dataset.t,S.fromPwh)}
   else if(act==='secTog'){const t=t0.dataset.t;const o={...(S.settings.secOff||{})};if(o[t])delete o[t];else o[t]=true;S.settings.secOff=o;save('cfg/settings',0);render();toast(o[t]?'🔒 بەش هاتە گرتن':'✓ بەش هاتە ڤەکرن')}
@@ -5118,7 +5119,7 @@ $('#main').addEventListener('click',async e=>{
 (()=>{const h=location.hash.slice(1);const t=Object.keys(HASH).find(k=>HASH[k]===h);if(t)S.tab=t})();
 if(SB_ON&&'serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 /* ---- update check: tell the user when a newer version is on the server ---- */
-const APP_BUILD='202611292006';
+const APP_BUILD='202611292009';
 async function checkUpdate(){if(location.protocol!=='https:'||APP_BUILD.startsWith('__'))return;try{const r=await fetch('./index.html?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const APP_BUILD='([^']+)'/);
   if(m&&m[1]!==APP_BUILD&&!document.getElementById('updBar')){const d=document.createElement('div');d.id='updBar';d.className='updbar';d.innerHTML='<span>🔄 وەشانەکا نوو یا ئەپێ هەیە</span><button class="btn pri" type="button">نووکرن</button>';d.querySelector('button').onclick=()=>{location.replace(location.pathname+'?u='+Date.now())};document.body.appendChild(d)}}catch(e){}}
 setTimeout(checkUpdate,4000);setInterval(checkUpdate,5*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
