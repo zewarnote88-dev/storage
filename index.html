@@ -1222,6 +1222,9 @@ details.logedit{margin-top:14px}details.logedit>summary{cursor:pointer;font-weig
  .daynav{flex-wrap:wrap;justify-content:center}
  .mi-head{grid-template-columns:1fr!important}
 }
+#iosPr{position:fixed;inset:0;z-index:10000;background:rgba(15,23,42,.45);display:flex;align-items:flex-end;justify-content:center;padding:12px}
+#iosPr .iosbox{background:var(--card);color:var(--ink);width:100%;max-width:420px;border-radius:18px;padding:16px;box-shadow:0 10px 40px rgba(0,0,0,.3);text-align:center}
+@media print{#iosPr{display:none!important}}
 </style>
 </head>
 <body>
@@ -1455,7 +1458,13 @@ const SB_ON=!!(SB_URL&&SB_KEY);
 let sb=null;
 function loadSbLib(){if(window.supabase&&window.supabase.createClient)return Promise.resolve();
   return new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js';s.onload=()=>res();s.onerror=()=>rej(new Error('supabase-js'));document.head.appendChild(s)})}
-function fileDownloads(){return {save:async({filename,data})=>{const u=URL.createObjectURL(new Blob([data],/\.docx$/i.test(filename)?{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'}:/\.pdf$/i.test(filename)?{type:'application/pdf'}:{}));const a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000)}}}
+function iosFileSheet(filename,blob){return new Promise(res=>{let ov=document.getElementById('iosPr');if(ov)ov.remove();ov=document.createElement('div');ov.id='iosPr';
+  ov.innerHTML=`<div class="iosbox"><b style="font-size:1.05rem">${/\.docx$/i.test(filename)?'📝 Word':'📄 PDF'} ئامادەیە</b><div class="muted ltr" style="font-size:.82rem;margin:4px 0 12px">${esc(filename)}</div><button type="button" class="btn pri big" id="iosFGo" style="width:100%">⬇️ ڤەکرن / پاشەکەفتکرن</button><button type="button" class="btn" id="iosFX" style="width:100%;margin-top:10px">✕ داخستن</button></div>`;
+  document.body.appendChild(ov);const close=()=>{ov.remove();res()};
+  ov.querySelector('#iosFX').onclick=close;
+  ov.querySelector('#iosFGo').onclick=()=>{const f=new File([blob],filename,{type:blob.type});if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:filename}).catch(()=>{}).finally(close);return}
+    const u=URL.createObjectURL(blob);const a=document.createElement('a');a.href=u;a.download=filename;a.target='_blank';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);close()}})}
+function fileDownloads(){return {save:async({filename,data})=>{if(isIOS()){const t=/\.docx$/i.test(filename)?'application/vnd.openxmlformats-officedocument.wordprocessingml.document':/\.pdf$/i.test(filename)?'application/pdf':'application/octet-stream';return iosFileSheet(filename,new Blob([data],{type:t}))}const u=URL.createObjectURL(new Blob([data],/\.docx$/i.test(filename)?{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'}:/\.pdf$/i.test(filename)?{type:'application/pdf'}:{}));const a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000)}}}
 /* ---- Login token (instead of company e-mail) ---- */
 const TOKK='bandorder-sbtoken';
 function getTok(){try{return localStorage.getItem(TOKK)||sessionStorage.getItem(TOKK)||''}catch(e){return ''}}
@@ -2704,6 +2713,7 @@ const ascii=s=>String(s??'').replace(/[^\x20-\x7E]/g,'').trim();
 async function saveFile(fn,data,mimeType){
   if(!downloads&&window.claude&&window.claude.use){try{downloads=await Promise.race([window.claude.use('downloads'),new Promise(r=>setTimeout(()=>r(null),4000))])}catch(e){}}
   if(downloads){try{await downloads.save({filename:fn,data});toast('✓ هاتە داگرتن: '+fn);return true}catch(err){if(err&&err.code==='declined')return false;toast('⚠️ داگرتن نەبوو'+(err&&err.code?' ('+err.code+')':''));return false}}
+  if(isIOS()){await iosFileSheet(fn,new Blob([data],{type:mimeType||'application/octet-stream'}));return true}
   try{const u=URL.createObjectURL(new Blob([data],{type:mimeType||'application/octet-stream'}));const a=document.createElement('a');a.href=u;a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000)}catch(e){}
   if(OFFLINE)return true;toast('ئەگەر فایل نەهاتە داگرتن، Claude داگرتنێ ل ڤێرە نادەت — Tracking prevention یا Edge بۆ claude.ai بکە Off و Refresh بکە.');return false}
 function profileList(onlyMissing){return [...S.profiles].filter(p=>p.code&&(!onlyMissing||!(p.w>0))).sort((a,b)=>a.code.localeCompare(b.code,undefined,{numeric:true}))}
@@ -3485,10 +3495,24 @@ function arPoHtml(p,kind){const isP=isPaintKind(kind);const po=getPo(p,kind);con
   ${po.note?`<h2>ملاحظات</h2><p>${esc(po.note)}</p>`:''}
   <div class="arsig"><div>أعدّه</div><div>وافق عليه</div></div>`}
 const LOGO_SVG='<svg class="lgm" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 5.5C24 5.5 14.5 16.6 14.5 23a9.5 9.5 0 0 0 19 0C33.5 16.6 24 5.5 24 5.5z" fill="#1F2A33"/><path d="M28.6 19.2c1.6 1.9 2.3 4 1.7 6.1" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round" opacity=".75"/><rect x="9" y="35" width="30" height="3.6" rx="1.8" fill="#1F2A33"/><rect x="13" y="40.4" width="22" height="3.2" rx="1.6" fill="#1F2A33" opacity=".5"/></svg>';
+const isIOS=()=>/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+/* iPhone/iPad: Safari ignores window.print() unless it runs straight from a tap, so the PDF waits for one more tap here */
+function iosPrintSheet(pa,title,done){let ov=$('#iosPr');if(ov)ov.remove();ov=document.createElement('div');ov.id='iosPr';
+  ov.innerHTML=`<div class="iosbox"><b style="font-size:1.05rem">📄 PDF ئامادەیە</b><div class="muted" style="font-size:.82rem;margin:4px 0 12px">${esc(title||'')}</div>
+   <button type="button" class="btn pri big" id="iosPrGo" style="width:100%">🖨 ڤەکرنا PDF</button>
+   <button type="button" class="btn" id="iosPrWin" style="width:100%;margin-top:8px">↗ ڤەکرن د پەڕەکا نوو دا</button>
+   <div class="muted" style="font-size:.75rem;margin-top:8px;line-height:1.5">ل پەڕا چاپێ: دوگمەیا هنارتنێ (⬆) بکە دا PDF پاشەکەفت بکەی یان بهنێری.</div>
+   <button type="button" class="btn" id="iosPrX" style="width:100%;margin-top:10px">✕ داخستن</button></div>`;
+  document.body.appendChild(ov);
+  $('#iosPrGo').onclick=()=>{try{window.print()}catch(e){toast('⚠️ چاپ نەبوو — «ڤەکرن د پەڕەکا نوو دا» تاقی بکە')}};
+  $('#iosPrX').onclick=()=>done();
+  $('#iosPrWin').onclick=()=>{const css=[...document.querySelectorAll('style')].map(x=>x.textContent).join('\n');const w=window.open('','_blank');if(!w){toast('⚠️ پەڕا نوو نەهاتە ڤەکرن');return}
+    w.document.open();w.document.write(`<!DOCTYPE html><html lang="ckb" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title||'PDF')}</title><style>${css}\nbody>*:not(#printArea){display:none!important}#printArea{display:block!important}body{background:#fff;margin:0;padding:12px}.iosbar{position:sticky;top:0;background:#fff;padding:8px 0;display:flex;gap:8px;z-index:5}@media print{.iosbar{display:none!important}}</style></head><body><div class="iosbar" style="display:flex!important"><button onclick="print()" style="flex:1;font-size:17px;padding:12px;border-radius:12px;border:0;background:#0e7478;color:#fff">🖨 PDF / چاپ</button></div>${pa.outerHTML}</body></html>`);w.document.close();done()}}
 function printHtml(inner,title){let pa=$('#printArea');if(!pa){pa=document.createElement('div');pa.id='printArea';document.body.appendChild(pa)}
   pa.setAttribute('dir',PL==='en'?'ltr':'rtl');pa.dataset.pl=PL;const tt=String(title||'')+' '+(S.invKind||'');pa.dataset.k=/tape|box|inc|Tape|لسق|شريط/.test(tt)?'tape':/paint|cart|kgc|Paint|سبغ|صبغ/.test(tt)?'paint':'gen';const co=(S.settings.co||{}).name||'';
   pa.innerHTML=(/class="arhd"|class="mrqpdf"|class="alkopo"/.test(inner)?'':`<div class="rpbrand"><span class="rplg">${LOGO_SVG}</span><div><b>${esc(co||'حیسابێ سبغ و لسقێ')}</b><small>${co?'حیسابێ سبغ و لسقێ · ':''}<span dir="ltr">${arDate()}</span></small></div><span class="rpbar"></span></div>`)+inner;pa.querySelectorAll('table').forEach(t=>{if(t.tHead)return;const r=t.rows[0];if(r&&r.cells.length&&[...r.cells].every(c=>c.tagName==='TH')){const th=t.createTHead();th.appendChild(r)}});const old=document.title;if(title)document.title=title;
-  const done=()=>{document.title=old;pa.innerHTML='';pa.removeAttribute('dir');window.removeEventListener('afterprint',done)};window.addEventListener('afterprint',done);
+  const done=()=>{document.title=old;pa.innerHTML='';pa.removeAttribute('dir');window.removeEventListener('afterprint',done);const ov=$('#iosPr');if(ov)ov.remove()};window.addEventListener('afterprint',done);
+  if(isIOS()){iosPrintSheet(pa,title,done);return}
   const go=()=>setTimeout(()=>window.print(),60);try{(document.fonts&&document.fonts.ready?Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,1500))]):Promise.resolve()).then(go)}catch(e){go()}}
 function invMiniStats(K){if(!can('inv_view')&&!can('inv_count'))return '';if(K==='misc'||K==='crn'){const L=MIv();const td=today();const nOut=(S.tx.out||[]).filter(t=>t.sec===MX().sec&&t.at&&ymdLocal(new Date(t.at))===td).length,nIn=(S.tx.in||[]).filter(t=>t.sec===MX().sec&&t.at&&ymdLocal(new Date(t.at))===td).length,nLow=L.filter(miLow).length;return `<div class="mstats m4"><div><b>${L.length}</b><span>کەرەستە</span></div><div><b style="color:${nLow?'var(--bad)':''}">${nLow}</b><span>کێمن</span></div><div><b style="color:var(--good)">${nIn}</b><span>هاتن ئەڤرۆ</span></div><div><b style="color:#c2410c">${nOut}</b><span>چوون ئەڤرۆ</span></div></div>${miMenuExtra()}${crnMenuPanel()}`}const r=reportData();
   return K==='paint'?`<div class="mstats"><div><b>${fmt(r.totKg,0)}</b><span>کیلۆ</span></div><div><b>${fmt(r.totCart,1)}</b><span>کارتۆن</span></div><div><b>${r.paints.length}</b><span>جۆر</span></div></div>`
@@ -4946,7 +4970,7 @@ $('#main').addEventListener('click',async e=>{
 (()=>{const h=location.hash.slice(1);const t=Object.keys(HASH).find(k=>HASH[k]===h);if(t)S.tab=t})();
 if(SB_ON&&'serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 /* ---- update check: tell the user when a newer version is on the server ---- */
-const APP_BUILD='202611291127';
+const APP_BUILD='202611291132';
 async function checkUpdate(){if(location.protocol!=='https:'||APP_BUILD.startsWith('__'))return;try{const r=await fetch('./index.html?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const APP_BUILD='([^']+)'/);
   if(m&&m[1]!==APP_BUILD&&!document.getElementById('updBar')){const d=document.createElement('div');d.id='updBar';d.className='updbar';d.innerHTML='<span>🔄 وەشانەکا نوو یا ئەپێ هەیە</span><button class="btn pri" type="button">نووکرن</button>';d.querySelector('button').onclick=()=>{location.replace(location.pathname+'?u='+Date.now())};document.body.appendChild(d)}}catch(e){}}
 setTimeout(checkUpdate,4000);setInterval(checkUpdate,5*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
