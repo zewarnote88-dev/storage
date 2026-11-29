@@ -3090,7 +3090,7 @@ function batchIn(){const f=binF();const isP=S.invKind==='paint';const brands=S.s
      :`<td><select data-bin="${i}" data-f="brand">${brands.filter(b=>brandOptsIn(b.name).ws.length).map(b=>`<option ${b.name===r.brand?'selected':''}>${esc(b.name)}</option>`).join('')}</select></td>
        <td><select data-bin="${i}" data-f="w">${r._o.ws.map(w=>`<option value="${w}" ${w==r.w?'selected':''}>${w} mm</option>`).join('')}</select></td>
        <td><select data-bin="${i}" data-f="t">${r._o.ts.map(t=>`<option value="${t}" ${r.t===t?'selected':''}>${t==='P'?'Rough':'Normal'}</option>`).join('')}</select></td>
-       <td><span class="lenin"><input class="num" inputmode="numeric" data-bin="${i}" data-f="len" list="dlLens" value="${esc(r.len)}"><span>m</span></span>${i===0?`<datalist id="dlLens">${[...new Set([...rollLens(),300,500])].sort((a,b)=>a-b).map(l=>`<option value="${l}">`).join('')}</datalist>`:''}</td>`}
+       <td><span class="lenin"><input class="num" inputmode="numeric" data-bin="${i}" data-f="len" value="${esc(r.len)}" autocomplete="off" onfocus="this.select()"><span>m</span></span></td>`}
      <td class="n"><input class="num" inputmode="decimal" data-bin="${i}" data-f="qty" value="${esc(r.qty)}"></td>${isP?'':`<td class="n muted" data-binm2="${i}">${toNum(r.qty)>0?fmt(binM2(r),0):''}</td>`}<td class="n muted" data-bincur="${i}">${binCur(r)}</td>
      <td><button class="x" data-act="binDel" data-i="${i}" title="ژێبرن">✕</button></td></tr>`};
      if(isP)return f.rows.map(rowH).join('');
@@ -4172,7 +4172,7 @@ function viewInv(){
   const P=invPeriod();
   let body='';
   if(XSEC[K])body=viewMiscBody();
-  else if(S.invSub==='stock'){const rp=can('inv_view');const md=rp?(S.stkMode||''):'';const md2=K==='tape'&&S.stkMode==='stk'?'stk':md;body=(rp||K==='tape'?segMode('stkMode',[['','📦 مەخزەن'],...(rp?[['rep','📄 ڕاپۆرتا مەخزەنێ'],['m','🗓 ڕاپۆرتا مەهانە']]:[]),...(K==='tape'?[['stk','🗄 لسقێن Stock']]:[])]):'')+(md2==='stk'?viewTapeStockMark():md2==='rep'?viewReport():md2==='m'?viewMRep():(K==='paint'?viewStockPaint(P):viewStockTape(P)))}
+  else if(S.invSub==='stock'){const rp=can('inv_view');const md=rp?(S.stkMode||''):'';if(S.stkMode==='stk')S.stkMode='';const md2=rp?(S.stkMode||''):'';body=(rp?segMode('stkMode',[['','📦 مەخزەن'],['rep','📄 ڕاپۆرتا مەخزەنێ'],['m','🗓 ڕاپۆرتا مەهانە']]):'')+(!isAdmin&&!md2?'<div class="info" style="margin:8px 0">🔒 تەنێ بەرپرس دشێت ژمارێن مەخزەنێ بگوهۆڕیت — تو دشێی ببینی.</div>':'')+(md2==='rep'?viewReport():md2==='m'?viewMRep():(K==='paint'?viewStockPaint(P):viewStockTape(P)))}
   else if(S.invSub==='in')body=viewIn();
   else if(S.invSub==='rcv')body=viewRcv();
   else if(S.invSub==='out')body=txForm(S.invSub);
@@ -4466,7 +4466,7 @@ function bind(){
     m.querySelectorAll('[data-cnt]').forEach(el=>{el.oninput=()=>cntLive(el);el.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();const A=[...m.querySelectorAll('[data-cnt]')];const n=A[A.indexOf(el)+1];if(n){n.focus();n.select&&n.select()}}}});
     {const q=m.querySelector('#cntQ');if(q){const ap=()=>{const v=normQ(q.value);S.cntQ=q.value;m.querySelectorAll('.cntrow').forEach(r=>r.style.display=!v||r.dataset.s.includes(v)?'':'none')};q.oninput=ap;ap()}}
     m.querySelectorAll('[data-invsub]').forEach(b=>b.onclick=()=>{S.invSub=b.dataset.invsub;render();window.scrollTo({top:0})});
-    if(!can('inv_count')){m.querySelectorAll('input[data-st],select[data-len]').forEach(el=>el.disabled=true);m.querySelectorAll('[data-act=addLen]').forEach(el=>el.remove())}
+    if(!isAdmin){m.querySelectorAll('input[data-st],select[data-len]').forEach(el=>{el.disabled=true;el.readOnly=true});m.querySelectorAll('[data-act=addLen]').forEach(el=>el.remove())}
     m.querySelectorAll('[data-txk]').forEach(b=>b.onclick=()=>{const [dir,k]=b.dataset.txk.split(':');txF(dir).kind=k;render()});
     m.querySelectorAll('input[data-rcv]').forEach(el=>el.oninput=()=>{const id=el.dataset.rcv,k=el.dataset.k;const f=rcvF(id);f.q[k]=el.value;
       const o=openPos().find(x=>x.p.id+'~'+x.kind===id);const it=o&&o.items.find(i=>i.key===k);const c=m.querySelector(`[data-rcvc="${CSS.escape(id+'#'+k)}"]`);
@@ -4506,14 +4506,14 @@ function bind(){
       el.oninput=h;el.onchange=h});
     m.querySelectorAll('[data-txf]').forEach(el=>{const h=()=>{const f=txF(el.dataset.txf);f[el.dataset.f]=el.value;if(el.dataset.f==='unit'){render();return}
       if(el.tagName==='SELECT'||el.dataset.f==='paint'){const c=$('#txCur-'+el.dataset.txf);if(c){let v='';if(f.kind==='paint'){const k=norm(f.paint);v=paintDef(k)?paintCurTxt(k):'—'}else{v=fmt(toNum(S.inv.box[brandKey(f.brand)+'|'+f.w+'|'+f.t+'|'+f.len]),1)+' کارتۆن'}c.innerHTML='ل مەخزەنێ نوکە: <b>'+v+'</b>'}}};el.oninput=h;el.onchange=h});
-    m.querySelectorAll('input[data-st]').forEach(el=>el.oninput=()=>{const kind=el.dataset.st,k=el.dataset.k;setInv(kind,k,el.value);
+    m.querySelectorAll('input[data-st]').forEach(el=>el.oninput=()=>{if(!isAdmin){toast('🔒 تەنێ بەرپرس');render();return}const kind=el.dataset.st,k=el.dataset.k;setInv(kind,k,el.value);
       if(kind==='cart'&&el.value.trim()!==''&&!(toNum(S.inv.kgc[k])>0)){const d=paintDef(k);setInv('kgc',k,String((d&&d.kgc)||25))}
       if(kind==='kgc'){const d=paintDef(k);if(d&&toNum(el.value)>0&&d.kgc!==toNum(el.value)){d.kgc=toNum(el.value);save('cfg/paints',1500)}}
       const P=invPeriod();
       if(kind==='box'){const base=k.split('|').slice(0,3).join('|');const c=m.querySelector(`[data-m2="${CSS.escape(base)}"]`);if(c){const s=Object.keys(S.inv.box).filter(x=>x===base||x.startsWith(base+'|')).reduce((a,x)=>a+boxM2(P,x),0);c.textContent=s?fmt(s,1):''}
         const [bb,,tt]=base.split('|');const bs=m.querySelector(`[data-bsum="${CSS.escape(bb+'|'+tt)}"]`);if(bs){bs.textContent=fmt(Object.keys(S.inv.box).filter(x=>x.startsWith(bb+'|')&&x.split('|')[2]===tt&&!isOldTape(x)).reduce((a,x)=>a+boxM2(P,x),0),0)}}
       if(kind==='cart'||kind==='kgc'){const c=m.querySelector(`[data-kg="${CSS.escape(k)}"]`);if(c){const v=stockKg(P,k);c.textContent=v?fmt(v,1):''}}});
-    m.querySelectorAll('select[data-len]').forEach(el=>el.onchange=()=>{const k=el.dataset.k;const base=k.split('|').slice(0,3).join('|');const nk=base+'|'+el.value;if(nk===k)return;
+    m.querySelectorAll('select[data-len]').forEach(el=>el.onchange=()=>{if(!isAdmin){render();return}const k=el.dataset.k;const base=k.split('|').slice(0,3).join('|');const nk=base+'|'+el.value;if(nk===k)return;
       const v=S.inv.box[k];extraLen.delete(k);
       if(v!==undefined){setInv('box',k,'');setInv('box',nk,String(toNum(S.inv.box[nk])+toNum(v)))}else extraLen.add(nk);
       render()});
@@ -4730,7 +4730,7 @@ $('#main').addEventListener('click',async e=>{
   else if(act==='copyStock'&&p){const src=S.periods[t.dataset.from];if(src){const c=normStock(JSON.parse(JSON.stringify(src.stock)));if(t.dataset.what==='tape'){p.stock.box=c.box;p.stock.tape=c.tape}else{p.stock.cart=c.cart;p.stock.kgc=c.kgc;p.stock.inc=c.inc;p.stock.paint=c.paint}save('periods/'+p.id,100);render();toast('✓ مەخزەن هاتە کۆپیکرن — ژمارێن نوو بنڤیسە')}}
   else if(act==='addBrand'){const v=$('#newBrand').value.trim();if(v&&!S.settings.brands.some(b=>norm(b.name)===norm(v))){S.settings.brands.push({name:v,items:[]});save('cfg/settings',200)}render()}
   else if(act==='delBrand'){const b=S.settings.brands[+t0.dataset.i].name;dialog(`<p>کۆمپانیا <b class="ltr">${esc(b)}</b> ژ لیستێ ژێببە؟ ئەو کارتۆنێن بەری نوکە بۆ وێ هاتینە نڤیسین دێ د ماوێن کەڤندا مینن.</p>`,()=>{S.settings.brands.splice(+t0.dataset.i,1);save('cfg/settings',100);render()},'ژێببە')}
-  else if(act==='addLen'){const base=t.dataset.base;const used=new Set(Object.keys((S.inv||{}).box||{}).filter(k=>k.startsWith(base+'|')).map(boxLen));extraLen.forEach(k=>{if(k.startsWith(base+'|'))used.add(boxLen(k))});
+  else if(act==='addLen'){if(!isAdmin){toast('🔒 تەنێ بەرپرس');return}const base=t.dataset.base;const used=new Set(Object.keys((S.inv||{}).box||{}).filter(k=>k.startsWith(base+'|')).map(boxLen));extraLen.forEach(k=>{if(k.startsWith(base+'|'))used.add(boxLen(k))});
     if(!used.size)used.add(S.settings.rollLen||300);const L=rollLens().find(x=>!used.has(x));if(L){extraLen.add(base+'|'+(S.settings.rollLen||300));extraLen.add(base+'|'+L)}render()}
   else if(act==='uOpen'){S.openUser=S.openUser===t0.dataset.id?null:t0.dataset.id;render()}
   else if(act==='addAppUser'){const name=$('#nuName').value.trim(),un=$('#nuUser').value.trim(),pw=$('#nuPass').value;
@@ -5003,7 +5003,7 @@ $('#main').addEventListener('click',async e=>{
 (()=>{const h=location.hash.slice(1);const t=Object.keys(HASH).find(k=>HASH[k]===h);if(t)S.tab=t})();
 if(SB_ON&&'serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 /* ---- update check: tell the user when a newer version is on the server ---- */
-const APP_BUILD='202611291457';
+const APP_BUILD='202611291500';
 async function checkUpdate(){if(location.protocol!=='https:'||APP_BUILD.startsWith('__'))return;try{const r=await fetch('./index.html?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const APP_BUILD='([^']+)'/);
   if(m&&m[1]!==APP_BUILD&&!document.getElementById('updBar')){const d=document.createElement('div');d.id='updBar';d.className='updbar';d.innerHTML='<span>🔄 وەشانەکا نوو یا ئەپێ هەیە</span><button class="btn pri" type="button">نووکرن</button>';d.querySelector('button').onclick=()=>{location.replace(location.pathname+'?u='+Date.now())};document.body.appendChild(d)}}catch(e){}}
 setTimeout(checkUpdate,4000);setInterval(checkUpdate,5*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
