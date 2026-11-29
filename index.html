@@ -1232,6 +1232,8 @@ details.logedit{margin-top:14px}details.logedit>summary{cursor:pointer;font-weig
 .pkl{font-size:.74rem;font-weight:700;color:var(--warn,#b45309);background:var(--accent-soft);border-radius:8px;padding:4px 7px;white-space:nowrap}
 #printArea .alkopo+.alkopo{break-before:page;page-break-before:always}
 .bxrow .rpcin{flex:0 0 auto!important;width:auto!important;max-width:none;padding:0 6px}.bxrow .rpcin input{width:30px!important;flex:0 0 auto!important;min-width:0!important}.rpcin span{font-size:.68rem}.rpcin.odd{border-color:var(--warn,#b45309)}.rpcin.odd input{color:var(--warn,#b45309);font-weight:800}
+.tbrand.shut .tbh{border-bottom:0}.tbcar{font-size:.9rem;color:var(--muted);width:14px}.tbrand .tbh .tsum small{font-weight:500;opacity:.8}.stkwh summary::-webkit-details-marker{display:none}
+.apg{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:8px;align-items:end}.apg label{display:flex;flex-direction:column;gap:6px;font-size:.8rem;color:var(--muted);font-weight:700}.apg input{width:100%;height:46px;font-size:1.15rem!important;text-align:center}.apx{padding-bottom:12px;color:var(--muted)}.aps{margin-top:12px}.apt{display:flex;gap:8px;flex-wrap:wrap}.apt span{flex:1;text-align:center;background:var(--accent-soft);border-radius:10px;padding:8px 6px;font-size:.82rem}.apt b{display:block;font-size:1.05rem}.apw{margin-top:8px;padding:8px 10px;border-radius:10px;background:rgba(180,83,9,.12);color:var(--warn,#b45309);font-size:.85rem}
 </style>
 </head>
 <body>
@@ -2579,7 +2581,7 @@ function copyBtn(p,what){const prev=prevPeriod(p);return prev?`<div class="row" 
 function viewStockTape(p){const inv=!!p.__inv;
   const bd=periodBrands(p);const ws=tapeWidths(p);const ks=Object.keys(bd);
   const bobj=k=>(S.settings.brands||[]).find(x=>brandKey(x.name)===k);
-  const entries=(base)=>{const ks=Object.keys(p.stock.box).filter(k=>(k===base||k.startsWith(base+'|'))&&p.stock.box[k]!==undefined);extraLen.forEach(k=>{if(k.startsWith(base+'|')&&!ks.includes(k))ks.push(k)});if(!ks.length)ks.push(base+'|'+(S.settings.rollLen||300));return ks.sort((a,b)=>boxLen(a)-boxLen(b))};
+  const entries=(base)=>{const ks=Object.keys(p.stock.box).filter(k=>(k===base||k.startsWith(base+'|'))&&p.stock.box[k]!==undefined&&!(inv&&isOldTape(k)));extraLen.forEach(k=>{if(k.startsWith(base+'|')&&!ks.includes(k))ks.push(k)});if(!ks.length)ks.push(base+'|'+tDefLen(base.split('|')[2]));return ks.sort((a,b)=>boxLen(a)-boxLen(b))};
   const cellM2=(base)=>entries(base).reduce((s,k)=>s+boxM2(p,k),0);
   const sumB=(b,t,old)=>Object.keys(p.stock.box).filter(k=>k.startsWith(b+'|')&&k.split('|')[2]===t&&toNum(p.stock.box[k])>0&&(old==null||(inv&&isOldTape(k))===old)).reduce((a,k)=>a+boxM2(p,k),0);
   const cell=(b,w,t)=>{const base=b+'|'+w+'|'+t;const o=bobj(b);const es=entries(base);const ok=!o||offers(o,w,t)||es.some(k=>toNum(p.stock.box[k])>0);
@@ -2592,14 +2594,19 @@ function viewStockTape(p){const inv=!!p.__inv;
   const brands=ks.map(b=>{const o=bobj(b);const rows=ws.filter(w=>!o||offers(o,w,'N')||offers(o,w,'P')||Object.keys(p.stock.box).some(k=>k.startsWith(b+'|'+w+'|')&&toNum(p.stock.box[k])>0));
     if(!rows.length)return `<div class="tbrand empty"><div class="tbh"><b class="ltr">${esc(bd[b])}</b></div><div class="muted" style="padding:8px 14px">چ لسق بۆ ڤێ کۆمپانیێ نەهاتینە دیارکرن (تابا «جۆرێن لسقێ»)</div></div>`;
     const n=sumB(b,'N',inv?false:null),pp=sumB(b,'P',inv?false:null),st=inv?sumB(b,'N',true)+sumB(b,'P',true):0;
-    return `<div class="tbrand"><div class="tbh"><b class="ltr">${esc(bd[b])}</b><span class="grow"></span>
-      <span class="tsum tn">Normal <b data-bsum="${esc(b)}|N">${fmt(n,0)}</b></span><span class="tsum tp">Rough <b data-bsum="${esc(b)}|P">${fmt(pp,0)}</b></span>${st?`<span class="tsum ts">Stock <b>${fmt(st,0)}</b></span>`:''}<small class="muted">م²</small></div>
-      <div class="twrows">${rows.map(w=>{const mk=inv?(Object.keys(S.invMeta).filter(x=>x.startsWith('box:'+b+'|'+w+'|')).sort((x,y)=>S.invMeta[y].at.localeCompare(S.invMeta[x].at))[0]||''):'';const m=mk&&S.invMeta[mk];
-        return `<div class="twrow"><div class="tw"><b class="ltr">${w}<small>mm</small></b><span class="muted">${fmt(rpbOf(w))} ڕۆل/کارتۆن</span>${m?`<span class="twho">${m.u?`<span data-uid="${esc(m.u)}">…</span>`:''} · <span class="ltr">${whenTxt(m.at)}</span></span>`:''}</div>${cell(b,w,'N')}${cell(b,w,'P')}</div>`}).join('')}</div></div>`}).join('');
+    const cB=(t,old)=>Object.keys(p.stock.box).filter(k=>k.startsWith(b+'|')&&k.split('|')[2]===t&&toNum(p.stock.box[k])>0&&(old==null||(inv&&isOldTape(k))===old)).reduce((a,k)=>a+toNum(p.stock.box[k]),0);
+    const op=!inv||(S.tbOpen||{})[b];const nB=cB('N',inv?false:null),pB=cB('P',inv?false:null);
+    return `<div class="tbrand${op?' open':' shut'}"><div class="tbh"${inv?` data-act="tbOpen" data-b="${esc(b)}" role="button" tabindex="0" style="cursor:pointer"`:''}>${inv?`<span class="tbcar">${op?'▾':'◂'}</span>`:''}<b class="ltr">${esc(bd[b])}</b><span class="grow"></span>
+      <span class="tsum tn">Normal <b data-bsum="${esc(b)}|N">${fmt(n,0)}</b> <small>م²</small> · <b>${fmt(nB,0)}</b> <small>کارتۆن</small></span><span class="tsum tp">Rough <b data-bsum="${esc(b)}|P">${fmt(pp,0)}</b> <small>م²</small> · <b>${fmt(pB,0)}</b> <small>کارتۆن</small></span>${st?`<span class="tsum ts">Stock <b>${fmt(st,0)}</b> <small>م²</small></span>`:''}</div>
+      ${op?`<div class="twrows">${rows.map(w=>{const mk=inv?(Object.keys(S.invMeta).filter(x=>x.startsWith('box:'+b+'|'+w+'|')).sort((x,y)=>S.invMeta[y].at.localeCompare(S.invMeta[x].at))[0]||''):'';const m=mk&&S.invMeta[mk];
+        return `<div class="twrow"><div class="tw"><b class="ltr">${w}<small>mm</small></b><span class="muted">${fmt(rpbOf(w))} ڕۆل/کارتۆن</span>${m?`<span class="twho">${m.u?`<span data-uid="${esc(m.u)}">…</span>`:''} · <span class="ltr">${whenTxt(m.at)}</span></span>`:''}</div>${cell(b,w,'N')}${cell(b,w,'P')}</div>`}).join('')}</div>`:''}</div>`}).join('');
+  const SK=inv?Object.keys(p.stock.box).filter(k=>isOldTape(k)&&toNum(p.stock.box[k])>0).sort((a,c)=>a.localeCompare(c)||boxLen(a)-boxLen(c)):[];
+  const stockSec=SK.length?`<details class="card stkwh" style="margin-top:14px"${S.tbStk?' open':''} ontoggle="S.tbStk=this.open"><summary style="cursor:pointer;display:flex;align-items:center;gap:10px;flex-wrap:wrap"><b>🗄 مەخزەنا Stock</b><span class="muted">ئەو لسقێن نائێنە بکارئینان</span><span class="grow"></span><span class="tsum ts">${SK.length} جۆر · <b>${fmt(SK.reduce((a,k)=>a+toNum(p.stock.box[k]),0),1)}</b> کارتۆن · <b>${fmt(SK.reduce((a,k)=>a+boxM2(p,k),0),0)}</b> م²</span></summary>
+   <div class="tbl-scroll" style="margin-top:10px"><table><thead><tr><th>کۆمپانی</th><th>پانی</th><th>جۆر</th><th>درێژی / ڕۆل</th><th class="n">کارتۆن</th><th class="n">م²</th><th>ئەگەر</th><th></th></tr></thead><tbody>${SK.map(k=>{const [bb,w,t]=k.split('|');const info=(S.settings.stockTapeInfo||{})[oldKey(k)]||{};return `<tr><td class="ltr"><b>${esc(bd[bb]||(brandObj(bb)||{}).name||bb)}</b></td><td class="ltr">${w} mm</td><td>${t==='P'?'Rough':'Normal'}</td><td>${isStdPack(k)?`<bdi dir="ltr">${boxLen(k)}m</bdi> · ${boxRolls(k)} ڕۆل`:packHtml(k)}</td><td class="n"><input class="num" inputmode="decimal" data-st="box" data-k="${esc(k)}" value="${rnd(p.stock.box[k])}" style="width:80px"></td><td class="n">${fmt(boxM2(p,k),0)}</td><td class="muted" style="font-size:.8rem">${esc(info.why||'')}</td><td><label class="stkchk on"><input type="checkbox" data-tstk="${esc(oldKey(k))}" checked ${isAdmin?'':'disabled'}>Stock</label></td></tr>`}).join('')}</tbody></table></div></details>`:'';
   return `${inv?'':`<div class="info">لسقا نوکە ل مەخزەنێ هەی بنڤیسە.</div>${copyBtn(p,'tape')}`}
   <details class="thelp"><summary>ℹ️ چاوا بنڤیسم؟</summary><p class="muted">ژمارا کارتۆنان و درێژیا ڕۆلێن وان (300 / 400 / 500 مەتر) بنڤیسە. ئەگەر ژ هەمان لسقێ کارتۆنێن ب درێژیێن جودا هەبن، «+ درێژیەکا دی» بکە. م² = کارتۆن × ڕۆل بۆ کارتۆنێ × (پانی ÷ ١٠٠٠) × درێژیا ڕۆلی.</p>
   ${inv?'<p class="muted">🏷 <b>Stock</b>: ئەو لسقێن ل مەخزەنێ هەین بەلێ نائێنە بکارئینان — ل دەرئێخستنێ دیار نابن، د ڕاپۆرتێ دا ل دوماهیێ دیار دبن و د ئەنجاما لسقێ دا ناهێنە حیسابکرن.</p>':''}</details>
-  ${ks.length?`<div class="tbrands">${brands}</div>`:'<p class="muted">هێشتا چ کۆمپانیێن لسقێ نینن. ل تابا «جۆرێن لسقێ» زێدە بکە.</p>'}
+  ${ks.length?`${inv?`<div class="row" style="gap:8px;margin:6px 0"><button class="btn" data-act="tbAll" data-v="1">▾ هەمیان ڤەکە</button><button class="btn" data-act="tbAll" data-v="0">◂ هەمیان بگرە</button></div>`:''}<div class="tbrands">${brands}</div>${stockSec}`:'<p class="muted">هێشتا چ کۆمپانیێن لسقێ نینن. ل تابا «جۆرێن لسقێ» زێدە بکە.</p>'}
   <p class="muted">بۆ زێدەکرنا کۆمپانیەکا نوو یا لسقێ، بچە تابا «جۆرێن لسقێ».</p>`;
 }
 function viewStockPaint(p){const inv=!!p.__inv;const poInc=inv?poIncoming():{};
@@ -4767,17 +4774,18 @@ $('#main').addEventListener('click',async e=>{
   else if(act==='copyStock'&&p){const src=S.periods[t.dataset.from];if(src){const c=normStock(JSON.parse(JSON.stringify(src.stock)));if(t.dataset.what==='tape'){p.stock.box=c.box;p.stock.tape=c.tape}else{p.stock.cart=c.cart;p.stock.kgc=c.kgc;p.stock.inc=c.inc;p.stock.paint=c.paint}save('periods/'+p.id,100);render();toast('✓ مەخزەن هاتە کۆپیکرن — ژمارێن نوو بنڤیسە')}}
   else if(act==='addBrand'){const v=$('#newBrand').value.trim();if(v&&!S.settings.brands.some(b=>norm(b.name)===norm(v))){S.settings.brands.push({name:v,items:[]});save('cfg/settings',200)}render()}
   else if(act==='delBrand'){const b=S.settings.brands[+t0.dataset.i].name;dialog(`<p>کۆمپانیا <b class="ltr">${esc(b)}</b> ژ لیستێ ژێببە؟ ئەو کارتۆنێن بەری نوکە بۆ وێ هاتینە نڤیسین دێ د ماوێن کەڤندا مینن.</p>`,()=>{S.settings.brands.splice(+t0.dataset.i,1);save('cfg/settings',100);render()},'ژێببە')}
+  else if(act==='tbOpen'){S.tbOpen=S.tbOpen||{};S.tbOpen[t0.dataset.b]=!S.tbOpen[t0.dataset.b];render()}
+  else if(act==='tbAll'){S.tbOpen={};if(t0.dataset.v==='1')(S.settings.brands||[]).forEach(b=>S.tbOpen[brandKey(b.name)]=true);Object.keys((S.inv||{}).box||{}).forEach(k=>{if(t0.dataset.v==='1')S.tbOpen[k.split('|')[0]]=true});render()}
   else if(act==='addPack'){if(!isAdmin){toast('🔒 تەنێ بەرپرس');return}const base=t.dataset.base;const [,w,tt]=base.split('|');const W=toNum(w);
     dialog(`<h3 style="margin-top:0">📦 زێدەکرنا کارتۆنان ل مەخزەنێ</h3><p class="muted" style="margin-top:0">${esc(tapeBrandName(null,base.split('|')[0])||base.split('|')[0])} · ${W} mm · ${tt==='P'?'Rough':'Normal'}</p>
-     <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px">
-      <label>ژمارا کارتۆنان<input id="apN" class="num" inputmode="decimal" placeholder="30" style="width:100%"></label>
-      <label>ڕۆل د هەر کارتۆنەکێ دا<input id="apR" class="num" inputmode="numeric" value="${rpbOf(W)}" style="width:100%"></label>
-      <label>درێژیا هەر ڕۆلەکێ (m)<input id="apL" class="num" inputmode="numeric" value="${tDefLen(tt)}" style="width:100%"></label></div>
-     <div class="muted" id="apS" style="margin-top:10px"></div><div id="apE" style="color:var(--bad)"></div>`,
+     <div class="apg"><label><span>📦 کارتۆن</span><input id="apN" class="num" inputmode="decimal" placeholder="0"></label><b class="apx">×</b>
+      <label><span>🎞 ڕۆل / کارتۆن</span><input id="apR" class="num" inputmode="numeric" value="${rpbOf(W)}"></label><b class="apx">×</b>
+      <label><span>📏 مەتر / ڕۆل</span><input id="apL" class="num" inputmode="numeric" value="${tDefLen(tt)}"></label></div>
+     <div class="aps" id="apS"></div><div id="apE" style="color:var(--bad)"></div>`,
      ()=>{const n=toNum($('#apN').value),r=toNum($('#apR').value),l=toNum($('#apL').value);if(!(n>=0)||!(r>0)||!(l>0)||$('#apN').value===''){$('#apE').textContent='⚠️ هەر سێ خانان بنڤیسە';return false}
        const pk=packCode(r,l,null,W);const key=base+'|'+l+(pk?'|'+pk:'');setInv('box',key,n);extraLen.delete(key);toast(`✓ ${fmt(n,0)} کارتۆن · ${r} ڕۆل × ${l}m`);render()},'زێدەکرن');
     const up=()=>{const n=toNum($('#apN').value),r=toNum($('#apR').value),l=toNum($('#apL').value);const pk=packCode(r,l,null,W);const key=base+'|'+l+(pk?'|'+pk:'');const ex=toNum(((S.inv||{}).box||{})[key]);
-      $('#apS').innerHTML=(n>0&&r>0&&l>0?`= <b>${fmt(n*r,0)}</b> ڕۆل · <b>${fmt(n*r*l,0)}</b> مەتر · <b>${fmt(n*r*l*W/1000,1)}</b> م²`:'')+(ex?`<div style="color:var(--warn,#b45309);margin-top:4px">⚠️ ئەڤ جۆرە کارتۆنە نوکە ${fmt(ex,2)} کارتۆنە ل مەخزەنێ — ژمارا نوو دێ ل جهێ وێ بیت.</div>`:'')};
+      $('#apS').innerHTML=(n>0&&r>0&&l>0?`<div class="apt"><span><b>${fmt(n*r,0)}</b> ڕۆل</span><span><b>${fmt(n*r*l,0)}</b> مەتر</span><span><b>${fmt(n*r*l*W/1000,1)}</b> م²</span></div>`:'')+(ex?`<div class="apw">⚠️ نوکە <b>${fmt(ex,2)}</b> کارتۆن ژ ڤی جۆری ل مەخزەنێ هەنە — ژمارا نوو دێ ل جهێ وێ بیت.</div>`:'')};
     ['#apN','#apR','#apL'].forEach(q=>$(q).oninput=up);up();setTimeout(()=>$('#apN').focus(),50)}
   else if(act==='addLen'){if(!isAdmin){toast('🔒 تەنێ بەرپرس');return}const base=t.dataset.base;const used=new Set(Object.keys((S.inv||{}).box||{}).filter(k=>k.startsWith(base+'|')).map(boxLen));extraLen.forEach(k=>{if(k.startsWith(base+'|'))used.add(boxLen(k))});
     if(!used.size)used.add(S.settings.rollLen||300);const L=rollLens().find(x=>!used.has(x));if(L){extraLen.add(base+'|'+(S.settings.rollLen||300));extraLen.add(base+'|'+L)}render()}
@@ -5071,7 +5079,7 @@ $('#main').addEventListener('click',async e=>{
 (()=>{const h=location.hash.slice(1);const t=Object.keys(HASH).find(k=>HASH[k]===h);if(t)S.tab=t})();
 if(SB_ON&&'serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 /* ---- update check: tell the user when a newer version is on the server ---- */
-const APP_BUILD='202611291941';
+const APP_BUILD='202611291944';
 async function checkUpdate(){if(location.protocol!=='https:'||APP_BUILD.startsWith('__'))return;try{const r=await fetch('./index.html?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const APP_BUILD='([^']+)'/);
   if(m&&m[1]!==APP_BUILD&&!document.getElementById('updBar')){const d=document.createElement('div');d.id='updBar';d.className='updbar';d.innerHTML='<span>🔄 وەشانەکا نوو یا ئەپێ هەیە</span><button class="btn pri" type="button">نووکرن</button>';d.querySelector('button').onclick=()=>{location.replace(location.pathname+'?u='+Date.now())};document.body.appendChild(d)}}catch(e){}}
 setTimeout(checkUpdate,4000);setInterval(checkUpdate,5*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
