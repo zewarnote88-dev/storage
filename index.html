@@ -2586,7 +2586,7 @@ function viewStockTape(p){const inv=!!p.__inv;
     return `<div class="tcell ${t==='N'?'tn':'tp'}"><div class="thead"><span class="tlbl">${t==='N'?'Normal':'Rough'}</span><span class="tm2" data-m2="${esc(base)}">${m2?fmt(m2,1):''}</span><small class="muted">م²</small></div>
       ${es.map(k=>{const L=boxLen(k);const opts=[...new Set([...lens,L])].sort((a,b)=>a-b);const old=inv&&isOldTape(k);
         return `<div class="bxrow${old?' isold':''}"><input class="num" inputmode="decimal" data-st="box" data-k="${esc(k)}" value="${rnd(p.stock.box[k]??'')}" placeholder="0" title="کارتۆن">${isStdPack(k)?`<select data-len data-k="${esc(k)}" title="درێژیا ڕۆلی" ${inv?'':'disabled'}>${opts.map(x=>`<option value="${x}" ${x===L?'selected':''}>${x}m</option>`).join('')}</select>`:`<span class="pkl" title="کارتۆنێن جودا">🧩 ${packHtml(k)}</span>`}<span class="bxrl" data-rl="${esc(k)}">${toNum(p.stock.box[k])>0?fmt(toNum(p.stock.box[k])*boxRolls(k),0)+' ڕۆل':''}</span>${inv&&(toNum(p.stock.box[k])>0||old)?`<label class="stkchk${old?' on':''}" title="${esc(old&&(S.settings.stockTapeInfo||{})[oldKey(k)]?'Stock: '+(S.settings.stockTapeInfo||{})[oldKey(k)].why:'Stock — ئەڤ لسقە نائێتە بکارئینان'+(isAdmin?'':' (ب تنێ بەرپرس)'))}"><input type="checkbox" data-tstk="${esc(oldKey(k))}" ${old?'checked':''} ${isAdmin?'':'disabled'}>Stock</label>`:''}</div>`}).join('')}
-      ${inv&&es.length<lens.length?`<button class="addlen" data-act="addLen" data-base="${esc(base)}" title="درێژیەکا دی یا ڕۆلی">+ درێژیەکا دی</button>`:''}</div>`};
+      ${inv&&isAdmin?`<button class="addlen" data-act="addPack" data-base="${esc(base)}" title="کارتۆن ب ژمارەکا دی یا ڕۆلان یان درێژیەکا دی">+ جۆرەکێ کارتۆنێ</button>`:''}</div>`};
   const brands=ks.map(b=>{const o=bobj(b);const rows=ws.filter(w=>!o||offers(o,w,'N')||offers(o,w,'P')||Object.keys(p.stock.box).some(k=>k.startsWith(b+'|'+w+'|')&&toNum(p.stock.box[k])>0));
     if(!rows.length)return `<div class="tbrand empty"><div class="tbh"><b class="ltr">${esc(bd[b])}</b></div><div class="muted" style="padding:8px 14px">چ لسق بۆ ڤێ کۆمپانیێ نەهاتینە دیارکرن (تابا «جۆرێن لسقێ»)</div></div>`;
     const n=sumB(b,'N',inv?false:null),pp=sumB(b,'P',inv?false:null),st=inv?sumB(b,'N',true)+sumB(b,'P',true):0;
@@ -4762,6 +4762,18 @@ $('#main').addEventListener('click',async e=>{
   else if(act==='copyStock'&&p){const src=S.periods[t.dataset.from];if(src){const c=normStock(JSON.parse(JSON.stringify(src.stock)));if(t.dataset.what==='tape'){p.stock.box=c.box;p.stock.tape=c.tape}else{p.stock.cart=c.cart;p.stock.kgc=c.kgc;p.stock.inc=c.inc;p.stock.paint=c.paint}save('periods/'+p.id,100);render();toast('✓ مەخزەن هاتە کۆپیکرن — ژمارێن نوو بنڤیسە')}}
   else if(act==='addBrand'){const v=$('#newBrand').value.trim();if(v&&!S.settings.brands.some(b=>norm(b.name)===norm(v))){S.settings.brands.push({name:v,items:[]});save('cfg/settings',200)}render()}
   else if(act==='delBrand'){const b=S.settings.brands[+t0.dataset.i].name;dialog(`<p>کۆمپانیا <b class="ltr">${esc(b)}</b> ژ لیستێ ژێببە؟ ئەو کارتۆنێن بەری نوکە بۆ وێ هاتینە نڤیسین دێ د ماوێن کەڤندا مینن.</p>`,()=>{S.settings.brands.splice(+t0.dataset.i,1);save('cfg/settings',100);render()},'ژێببە')}
+  else if(act==='addPack'){if(!isAdmin){toast('🔒 تەنێ بەرپرس');return}const base=t.dataset.base;const [,w,tt]=base.split('|');const W=toNum(w);
+    dialog(`<h3 style="margin-top:0">📦 زێدەکرنا کارتۆنان ل مەخزەنێ</h3><p class="muted" style="margin-top:0">${esc(tapeBrandName(null,base.split('|')[0])||base.split('|')[0])} · ${W} mm · ${tt==='P'?'Rough':'Normal'}</p>
+     <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px">
+      <label>ژمارا کارتۆنان<input id="apN" class="num" inputmode="decimal" placeholder="30" style="width:100%"></label>
+      <label>ڕۆل د هەر کارتۆنەکێ دا<input id="apR" class="num" inputmode="numeric" value="${rpbOf(W)}" style="width:100%"></label>
+      <label>درێژیا هەر ڕۆلەکێ (m)<input id="apL" class="num" inputmode="numeric" value="${tDefLen(tt)}" style="width:100%"></label></div>
+     <div class="muted" id="apS" style="margin-top:10px"></div><div id="apE" style="color:var(--bad)"></div>`,
+     ()=>{const n=toNum($('#apN').value),r=toNum($('#apR').value),l=toNum($('#apL').value);if(!(n>=0)||!(r>0)||!(l>0)||$('#apN').value===''){$('#apE').textContent='⚠️ هەر سێ خانان بنڤیسە';return false}
+       const pk=packCode(r,l,null,W);const key=base+'|'+l+(pk?'|'+pk:'');setInv('box',key,n);extraLen.delete(key);toast(`✓ ${fmt(n,0)} کارتۆن · ${r} ڕۆل × ${l}m`);render()},'زێدەکرن');
+    const up=()=>{const n=toNum($('#apN').value),r=toNum($('#apR').value),l=toNum($('#apL').value);const pk=packCode(r,l,null,W);const key=base+'|'+l+(pk?'|'+pk:'');const ex=toNum(((S.inv||{}).box||{})[key]);
+      $('#apS').innerHTML=(n>0&&r>0&&l>0?`= <b>${fmt(n*r,0)}</b> ڕۆل · <b>${fmt(n*r*l,0)}</b> مەتر · <b>${fmt(n*r*l*W/1000,1)}</b> م²`:'')+(ex?`<div style="color:var(--warn,#b45309);margin-top:4px">⚠️ ئەڤ جۆرە کارتۆنە نوکە ${fmt(ex,2)} کارتۆنە ل مەخزەنێ — ژمارا نوو دێ ل جهێ وێ بیت.</div>`:'')};
+    ['#apN','#apR','#apL'].forEach(q=>$(q).oninput=up);up();setTimeout(()=>$('#apN').focus(),50)}
   else if(act==='addLen'){if(!isAdmin){toast('🔒 تەنێ بەرپرس');return}const base=t.dataset.base;const used=new Set(Object.keys((S.inv||{}).box||{}).filter(k=>k.startsWith(base+'|')).map(boxLen));extraLen.forEach(k=>{if(k.startsWith(base+'|'))used.add(boxLen(k))});
     if(!used.size)used.add(S.settings.rollLen||300);const L=rollLens().find(x=>!used.has(x));if(L){extraLen.add(base+'|'+(S.settings.rollLen||300));extraLen.add(base+'|'+L)}render()}
   else if(act==='uOpen'){S.openUser=S.openUser===t0.dataset.id?null:t0.dataset.id;render()}
@@ -5050,7 +5062,7 @@ $('#main').addEventListener('click',async e=>{
 (()=>{const h=location.hash.slice(1);const t=Object.keys(HASH).find(k=>HASH[k]===h);if(t)S.tab=t})();
 if(SB_ON&&'serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 /* ---- update check: tell the user when a newer version is on the server ---- */
-const APP_BUILD='202611291925';
+const APP_BUILD='202611291927';
 async function checkUpdate(){if(location.protocol!=='https:'||APP_BUILD.startsWith('__'))return;try{const r=await fetch('./index.html?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const APP_BUILD='([^']+)'/);
   if(m&&m[1]!==APP_BUILD&&!document.getElementById('updBar')){const d=document.createElement('div');d.id='updBar';d.className='updbar';d.innerHTML='<span>🔄 وەشانەکا نوو یا ئەپێ هەیە</span><button class="btn pri" type="button">نووکرن</button>';d.querySelector('button').onclick=()=>{location.replace(location.pathname+'?u='+Date.now())};document.body.appendChild(d)}}catch(e){}}
 setTimeout(checkUpdate,4000);setInterval(checkUpdate,5*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
