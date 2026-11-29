@@ -1225,6 +1225,7 @@ details.logedit{margin-top:14px}details.logedit>summary{cursor:pointer;font-weig
 #iosPr{position:fixed;inset:0;z-index:10000;background:rgba(15,23,42,.45);display:flex;align-items:flex-end;justify-content:center;padding:12px}
 #iosPr .iosbox{background:var(--card);color:var(--ink);width:100%;max-width:420px;border-radius:18px;padding:16px;box-shadow:0 10px 40px rgba(0,0,0,.3);text-align:center}
 @media print{#iosPr{display:none!important}}
+.lenin{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line2,var(--line));border-radius:10px;padding:0 8px;background:var(--card);max-width:110px}.lenin input{border:0!important;background:transparent!important;width:62px;height:36px;font-size:1rem!important;padding:0!important;box-shadow:none!important;text-align:center}.lenin span{color:var(--muted);font-size:.85rem}.lenin:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
 </style>
 </head>
 <body>
@@ -1629,6 +1630,7 @@ function m2PerRoll(w){return (w/1000)*(S.settings.rollLen||300)}
 function m2PerBox(w){return m2PerRoll(w)*rpbOf(w)}
 function boxLen(k){const s=k.split('|');return toNum(s[3])||S.settings.rollLen||300}
 function boxM2(period,k){const w=toNum(k.split('|')[1]);return toNum(period.stock.box[k])*(w/1000)*boxLen(k)*rpbOf(w)}
+const tDefLen=t=>t==='P'?300:500;
 function rollLens(){const l=(S.settings.rollLens||[300,400,500]).map(toNum).filter(x=>x>0);return l.length?l:[300]}
 const extraLen=new Set();
 function periodBrands(period){
@@ -3020,7 +3022,7 @@ function poRcvCard(o){const id=o.p.id+'~'+o.kind;const f=rcvF(id);const isP=isPa
      ${o.p.__man&&isAdmin&&!o.items.some(i=>i.rcv>0)?`<button class="btn danger" data-act="manDel" data-id="${esc(id)}">${I('trash','sm')}</button>`:''}
      ${o.po.closed?`<button class="btn" data-act="poReopen" data-id="${esc(id)}">ڤەکرنەڤە</button>`:(o.done?'':`<button class="btn" data-act="poClose" data-id="${esc(id)}" title="ئەگەر یێ مایی نائێت">داخستن (یێ مایی نائێت)</button>`)}</div>
   </details>`}
-function binNew(bx){if(S.invKind==='paint')return {paint:'',qty:''};const b=(S.settings.brands||[]).find(b=>brandOptsIn(b.name).ws.length)||(S.settings.brands||[])[0]||{};const o=b.name?brandOptsIn(b.name):{ws:[],tsFor:()=>[],lensFor:()=>[]};const w=o.ws[0]||tapeWidths()[0]||40,t=(o.tsFor(w)[0])||'N';return {brand:b.name||'',w,t,len:(o.lensFor(w,t)[0])||S.settings.rollLen||300,qty:'',bx:bx||1}}
+function binNew(bx){if(S.invKind==='paint')return {paint:'',qty:''};const b=(S.settings.brands||[]).find(b=>brandOptsIn(b.name).ws.length)||(S.settings.brands||[])[0]||{};const o=b.name?brandOptsIn(b.name):{ws:[],tsFor:()=>[],lensFor:()=>[]};const w=o.ws[0]||tapeWidths()[0]||40,t=(o.tsFor(w)[0])||'N';return {brand:b.name||'',w,t,len:tDefLen(t),qty:'',bx:bx||1}}
 function binM2(r){const W=toNum(r.w);return toNum(r.qty)*(W/1000)*toNum(r.len)*rpbOf(W)}
 function binUnitLbl(f){return S.invKind!=='paint'||f.unit==='ctn'?'کارتۆن':f.unit==='t'?'تۆن':'کیلۆ'}
 function binF(){S.bin=S.bin||{};const K=S.invKind;if(!S.bin[K])S.bin[K]={date:today(),note:'',fat:'',unit:K==='paint'?'kg':'ctn',rows:[binNew(),binNew(),binNew()]};return S.bin[K]}
@@ -3083,12 +3085,12 @@ function batchIn(){const f=binF();const isP=S.invKind==='paint';const brands=S.s
    <p class="muted" style="margin-top:-4px">${isP?'سبغ و کیلۆ':'لسق و کارتۆن'} بنڤیسە — هەر ڕیزەک ئێک تشتە. ${secCfg(curSecTab()).pend?'پشتی تۆمارکرنێ ل «گەهشتن» OK بکە دا بچنە سەر مەخزەنێ.':''}</p>
    ${isP?`<datalist id="dlPaintsInv">${S.paints.map(x=>`<option value="${esc(x.name)}"${x.pul?` label="${esc(x.pul)}"`:''}>`).join('')}</datalist>`:''}
    <div class="tbl-scroll" data-nosrch style="max-height:none"><table><thead><tr><th>#</th>${isP?'<th>سبغ</th>':'<th>کۆمپانی</th><th>پانی</th><th>جۆر</th><th>درێژیا ڕۆلی</th>'}<th class="n">${UL}</th>${isP?'':'<th class="n">م²</th>'}<th class="n">ل مەخزەنێ نوکە${isP?' (کارتۆن)':''}</th><th></th></tr></thead><tbody>
-   ${(()=>{const rowH=(r,i)=>{if(!isP){const o=brandOptsIn(r.brand);if(o.ws.length&&!o.ws.some(w=>w==r.w))r.w=o.ws[0];const ts=o.tsFor(r.w);if(ts.length&&!ts.includes(r.t))r.t=ts[0];const ls=o.lensFor(r.w,r.t);if(ls.length&&!ls.some(l=>l==r.len))r.len=ls[0];r._o={ws:o.ws,ts,ls}}
+   ${(()=>{const rowH=(r,i)=>{if(!isP){const o=brandOptsIn(r.brand);if(o.ws.length&&!o.ws.some(w=>w==r.w))r.w=o.ws[0];const ts=o.tsFor(r.w);if(ts.length&&!ts.includes(r.t))r.t=ts[0];const ls=o.lensFor(r.w,r.t);if(!(toNum(r.len)>0))r.len=tDefLen(r.t);r._o={ws:o.ws,ts,ls}}
      return `<tr><td class="muted">${i+1}</td>${isP?`<td><input class="paint" data-pick="in" data-bin="${i}" data-f="paint" value="${esc(r.paint)}" style="width:190px;${r.paint&&!paintDef(norm(r.paint))?'border-color:var(--bad)':''}"></td>`
      :`<td><select data-bin="${i}" data-f="brand">${brands.filter(b=>brandOptsIn(b.name).ws.length).map(b=>`<option ${b.name===r.brand?'selected':''}>${esc(b.name)}</option>`).join('')}</select></td>
        <td><select data-bin="${i}" data-f="w">${r._o.ws.map(w=>`<option value="${w}" ${w==r.w?'selected':''}>${w} mm</option>`).join('')}</select></td>
        <td><select data-bin="${i}" data-f="t">${r._o.ts.map(t=>`<option value="${t}" ${r.t===t?'selected':''}>${t==='P'?'Rough':'Normal'}</option>`).join('')}</select></td>
-       <td><select data-bin="${i}" data-f="len">${r._o.ls.map(l=>`<option value="${l}" ${l==r.len?'selected':''}>${l}m</option>`).join('')}</select></td>`}
+       <td><span class="lenin"><input class="num" inputmode="numeric" data-bin="${i}" data-f="len" list="dlLens" value="${esc(r.len)}"><span>m</span></span>${i===0?`<datalist id="dlLens">${[...new Set([...rollLens(),300,500])].sort((a,b)=>a-b).map(l=>`<option value="${l}">`).join('')}</datalist>`:''}</td>`}
      <td class="n"><input class="num" inputmode="decimal" data-bin="${i}" data-f="qty" value="${esc(r.qty)}"></td>${isP?'':`<td class="n muted" data-binm2="${i}">${toNum(r.qty)>0?fmt(binM2(r),0):''}</td>`}<td class="n muted" data-bincur="${i}">${binCur(r)}</td>
      <td><button class="x" data-act="binDel" data-i="${i}" title="ژێبرن">✕</button></td></tr>`};
      if(isP)return f.rows.map(rowH).join('');
@@ -4496,7 +4498,7 @@ function bind(){
     m.querySelectorAll('[data-olf]').forEach(el=>el.onchange=()=>{olF()[el.dataset.olf]=el.value;render()});
     m.querySelectorAll('[data-binf]').forEach(el=>el.oninput=()=>{binF()[el.dataset.binf]=el.value});
     m.querySelectorAll('[data-bin]').forEach(el=>{const h=()=>{const f=binF();const r=f.rows[+el.dataset.bin];if(!r)return;r[el.dataset.f]=el.value;
-      if(S.invKind!=='paint'&&['brand','w','t'].includes(el.dataset.f)&&el.tagName==='SELECT'){render();return}
+      if(S.invKind!=='paint'&&['brand','w','t'].includes(el.dataset.f)&&el.tagName==='SELECT'){if(el.dataset.f==='t')r.len=tDefLen(el.value);render();return}
       const m2c=m.querySelector(`[data-binm2="${el.dataset.bin}"]`);if(m2c)m2c.textContent=toNum(r.qty)>0?fmt(binM2(r),0):'';
       const c=m.querySelector(`[data-bincur="${el.dataset.bin}"]`);if(c)c.textContent=binCur(r);
       if(el.dataset.f==='paint')el.style.borderColor=el.value&&!paintDef(norm(el.value))?'var(--bad)':'';
@@ -5001,7 +5003,7 @@ $('#main').addEventListener('click',async e=>{
 (()=>{const h=location.hash.slice(1);const t=Object.keys(HASH).find(k=>HASH[k]===h);if(t)S.tab=t})();
 if(SB_ON&&'serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 /* ---- update check: tell the user when a newer version is on the server ---- */
-const APP_BUILD='202611291142';
+const APP_BUILD='202611291457';
 async function checkUpdate(){if(location.protocol!=='https:'||APP_BUILD.startsWith('__'))return;try{const r=await fetch('./index.html?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const APP_BUILD='([^']+)'/);
   if(m&&m[1]!==APP_BUILD&&!document.getElementById('updBar')){const d=document.createElement('div');d.id='updBar';d.className='updbar';d.innerHTML='<span>🔄 وەشانەکا نوو یا ئەپێ هەیە</span><button class="btn pri" type="button">نووکرن</button>';d.querySelector('button').onclick=()=>{location.replace(location.pathname+'?u='+Date.now())};document.body.appendChild(d)}}catch(e){}}
 setTimeout(checkUpdate,4000);setInterval(checkUpdate,5*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
