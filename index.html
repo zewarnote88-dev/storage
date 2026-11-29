@@ -3527,17 +3527,18 @@ function iosPrintSheet(pa,title,done){let ov=$('#iosPr');if(ov)ov.remove();ov=do
   const fn=((title||'report').replace(/[\\/:*?"<>|]+/g,' ').trim()||'report')+'.pdf';
   ov.innerHTML=`<div class="iosbox"><b style="font-size:1.05rem" id="iosPrT">⏳ PDF ئامادە دبیت…</b><div class="muted" style="font-size:.82rem;margin:4px 0 12px">${esc(title||'')}</div>
    <button type="button" class="btn pri big" id="iosPrGo" style="width:100%" disabled>⬇️ ڤەکرن / هنارتن</button>
-   <button type="button" class="btn" id="iosPrPrint" style="width:100%;margin-top:8px">🖨 چاپ</button>
+   ${navigator.standalone||matchMedia('(display-mode: standalone)').matches?'':'<button type="button" class="btn" id="iosPrPrint" style="width:100%;margin-top:8px">🖨 چاپ</button>'}
+   <div class="muted" style="font-size:.76rem;margin-top:8px;line-height:1.5">بۆ چاپێ: PDF ڤەکە ← دوگمەیا هنارتنێ (⬆) ← <b>Print</b>.</div>
    <div class="muted" id="iosPrE" style="font-size:.78rem;margin-top:8px;color:var(--bad)"></div>
    <button type="button" class="btn" id="iosPrX" style="width:100%;margin-top:10px">✕ داخستن</button></div>`;
   document.body.appendChild(ov);let blob=null;
   $('#iosPrX').onclick=()=>done();
-  $('#iosPrPrint').onclick=()=>{try{window.print()}catch(e){}};
+  if($('#iosPrPrint'))$('#iosPrPrint').onclick=()=>{try{window.print()}catch(e){}};
   $('#iosPrGo').onclick=()=>{if(!blob)return;const f=new File([blob],fn,{type:'application/pdf'});
     if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:fn}).catch(()=>{});return}
     const u=URL.createObjectURL(blob);const a=document.createElement('a');a.href=u;a.download=fn;a.target='_blank';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)};
   paToPdf(pa).then(b=>{blob=b;const t=$('#iosPrT');if(t)t.textContent='📄 PDF ئامادەیە';const g=$('#iosPrGo');if(g)g.disabled=false})
-   .catch(()=>{const t=$('#iosPrT');if(t)t.textContent='⚠️ PDF دروست نەبوو';const e=$('#iosPrE');if(e)e.textContent='ئینتەرنێت پشکنە و دیسا تاقی بکە، یان «🖨 چاپ» بکاربینە.'})}
+   .catch(()=>{const t=$('#iosPrT');if(t)t.textContent='⚠️ PDF دروست نەبوو';const e=$('#iosPrE');if(e)e.textContent='ئینتەرنێت پشکنە و دیسا تاقی بکە.'})}
 function printHtml(inner,title){let pa=$('#printArea');if(!pa){pa=document.createElement('div');pa.id='printArea';document.body.appendChild(pa)}
   pa.setAttribute('dir',PL==='en'?'ltr':'rtl');pa.dataset.pl=PL;const tt=String(title||'')+' '+(S.invKind||'');pa.dataset.k=/tape|box|inc|Tape|لسق|شريط/.test(tt)?'tape':/paint|cart|kgc|Paint|سبغ|صبغ/.test(tt)?'paint':'gen';const co=(S.settings.co||{}).name||'';
   pa.innerHTML=(/class="arhd"|class="mrqpdf"|class="alkopo"/.test(inner)?'':`<div class="rpbrand"><span class="rplg">${LOGO_SVG}</span><div><b>${esc(co||'حیسابێ سبغ و لسقێ')}</b><small>${co?'حیسابێ سبغ و لسقێ · ':''}<span dir="ltr">${arDate()}</span></small></div><span class="rpbar"></span></div>`)+inner;pa.querySelectorAll('table').forEach(t=>{if(t.tHead)return;const r=t.rows[0];if(r&&r.cells.length&&[...r.cells].every(c=>c.tagName==='TH')){const th=t.createTHead();th.appendChild(r)}});const old=document.title;if(title)document.title=title;
@@ -5000,7 +5001,7 @@ $('#main').addEventListener('click',async e=>{
 (()=>{const h=location.hash.slice(1);const t=Object.keys(HASH).find(k=>HASH[k]===h);if(t)S.tab=t})();
 if(SB_ON&&'serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 /* ---- update check: tell the user when a newer version is on the server ---- */
-const APP_BUILD='202611291140';
+const APP_BUILD='202611291142';
 async function checkUpdate(){if(location.protocol!=='https:'||APP_BUILD.startsWith('__'))return;try{const r=await fetch('./index.html?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const APP_BUILD='([^']+)'/);
   if(m&&m[1]!==APP_BUILD&&!document.getElementById('updBar')){const d=document.createElement('div');d.id='updBar';d.className='updbar';d.innerHTML='<span>🔄 وەشانەکا نوو یا ئەپێ هەیە</span><button class="btn pri" type="button">نووکرن</button>';d.querySelector('button').onclick=()=>{location.replace(location.pathname+'?u='+Date.now())};document.body.appendChild(d)}}catch(e){}}
 setTimeout(checkUpdate,4000);setInterval(checkUpdate,5*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
