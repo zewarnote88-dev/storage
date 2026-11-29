@@ -3285,6 +3285,23 @@ function openPick(inp){closePick();if(!document.body.contains(inp))return;const 
   const stop=e=>e.preventDefault();d.addEventListener('mousedown',stop);d.addEventListener('pointerdown',stop);
   d.addEventListener('click',e=>{const it=e.target.closest('.pickitem');if(!it)return;inp.value=it.dataset.v;inp.dispatchEvent(new Event('input',{bubbles:true}));inp.dispatchEvent(new Event('change',{bubbles:true}));closePick();inp.blur()});
   document.body.appendChild(d);pickEl=d}
+/* Generic replacement for <datalist> (iPhone Safari does not show datalist suggestions as a list) */
+function dlOpts(inp){const dl=document.getElementById(inp.dataset.dl||'');if(!dl)return [];const seen=new Set();return [...dl.querySelectorAll('option')].map(o=>({v:o.value,l:(o.getAttribute('label')||o.textContent||'').trim()})).filter(o=>o.v&&!seen.has(o.v)&&seen.add(o.v))}
+function openDl(inp,typing){closePick();if(!document.body.contains(inp))return;const q=normQ(inp.value).trim();let L=dlOpts(inp);if(!L.length)return;
+  const ex=q&&L.some(o=>normQ(o.v)===q);if(q&&(typing||!ex)){L=L.filter(o=>normQ(o.v+' '+o.l).includes(q));if(ex&&L.length===1)return}
+  const d=document.createElement('div');d.className='pickpanel';
+  d.innerHTML=L.length?L.slice(0,300).map(o=>`<div class="pickitem" data-v="${esc(o.v)}"><b${/[a-z0-9]/i.test(o.v)&&!/[\u0600-\u06FF]/.test(o.v)?' class="ltr"':''}>${esc(o.v)}</b>${o.l&&o.l!==o.v?`<span class="grow"></span><span class="muted" style="font-size:.8rem">${esc(o.l)}</span>`:''}</div>`).join(''):'<div class="muted" style="padding:10px">چ تشت نەهاتە دیتن</div>';
+  const r=inp.getBoundingClientRect();const vw=document.documentElement.clientWidth;const w=Math.min(Math.max(r.width,240),vw-8);
+  d.style.minWidth=w+'px';d.style.maxWidth=(vw-8)+'px';d.style.top=(r.bottom+window.scrollY+3)+'px';d.style.left=(Math.max(4,Math.min(r.right-w,vw-w-4))+window.scrollX)+'px';
+  const stop=e=>e.preventDefault();d.addEventListener('mousedown',stop);d.addEventListener('pointerdown',stop);
+  d.addEventListener('click',e=>{const it=e.target.closest('.pickitem');if(!it)return;inp.value=it.dataset.v;inp.dispatchEvent(new Event('input',{bubbles:true}));inp.dispatchEvent(new Event('change',{bubbles:true}));closePick();inp.blur()});
+  document.body.appendChild(d);pickEl=d}
+function dlPrep(inp){if(inp.dataset.pick)return false;if(inp.hasAttribute('list')){const id=inp.getAttribute('list');if(!id)return false;inp.dataset.dl=id;inp.removeAttribute('list');inp.setAttribute('autocomplete','off')}return !!inp.dataset.dl}
+document.addEventListener('focusin',e=>{const t=e.target;if(t&&t.tagName==='INPUT'&&dlPrep(t))openDl(t)});
+document.addEventListener('click',e=>{const t=e.target;if(t&&t.tagName==='INPUT'&&t.dataset.dl&&document.activeElement===t&&!pickEl)openDl(t)});
+document.addEventListener('input',e=>{const t=e.target;if(t&&t.tagName==='INPUT'&&t.dataset.dl&&document.activeElement===t)openDl(t,1)});
+document.addEventListener('focusout',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.dl)setTimeout(()=>{if(document.activeElement!==t)closePick()},200)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&pickEl)closePick()});
 function attachPick(inp){inp.setAttribute('autocomplete','off');inp.removeAttribute('list');
   const show=()=>openPick(inp);inp.addEventListener('focus',show);inp.addEventListener('click',show);inp.addEventListener('input',()=>{if(pickEl||document.activeElement===inp)show()});
   inp.addEventListener('blur',()=>setTimeout(()=>{if(document.activeElement!==inp)closePick()},200));inp.addEventListener('keydown',e=>{if(e.key==='Escape')closePick()})}
@@ -3858,7 +3875,7 @@ function miTxEdit(dir,id){const t=(S.tx[dir]||[]).find(x=>x.id===id);if(!t||!miM
 /* --- purchase requests (داخوازکرنا کەرەستەیان) --- */
 function mrqList(){return [...MR()].filter(r=>!isCrn()||(r.grp||'chem')===S.crnGrp).sort((a,b)=>(b.no||0)-(a.no||0))}
 function mrqNew(){const no=Math.max(0,...MR().map(r=>toNum(r.no)))+1;const u=curApp();return {id:'r'+Date.now().toString(36),...(isCrn()?{grp:S.crnGrp}:{}),no,date:today(),by:(u&&(u.name||u.username))||'',to:'',note:'',status:'draft',rows:[mrqRow(),mrqRow(),mrqRow()]}}
-function mrqRow(x,q){return {item:x?x.id:'',name:x?x.name:'',code:x?x.code:'',unit:x?x.unit:'دانە',qty:q?String(q):'',note:''}}
+function mrqRow(x,q){return {item:x?x.id:'',name:x?x.name:'',code:x?x.code:'',unit:x?x.unit:(isCrn()&&(S.crnGrp||'chem')==='chem'?'کیلۆ':'دانە'),qty:q?String(q):'',note:''}}
 const MRQ_ST={draft:['ڕەشنڤیس','#6b7280'],sent:['هاتیە هنارتن','#1f5f9e'],partial:['هندەک گەهشتن','#b45309'],received:['گەهشت','#15803d']};
 function mrqSugg(x){const m=toNum(x.min),q=miQty(x.id);return Math.max(1,Math.ceil(m*2-q))}
 function viewMiscReq(){const ed=S.mrqEdit;if(ed)return viewMrqEdit(ed);const L=mrqList();const can_=miCanEdit();
@@ -4876,7 +4893,7 @@ $('#main').addEventListener('click',async e=>{
 (()=>{const h=location.hash.slice(1);const t=Object.keys(HASH).find(k=>HASH[k]===h);if(t)S.tab=t})();
 if(SB_ON&&'serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 /* ---- update check: tell the user when a newer version is on the server ---- */
-const APP_BUILD='202611282015';
+const APP_BUILD='202611290842';
 async function checkUpdate(){if(location.protocol!=='https:'||APP_BUILD.startsWith('__'))return;try{const r=await fetch('./index.html?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const APP_BUILD='([^']+)'/);
   if(m&&m[1]!==APP_BUILD&&!document.getElementById('updBar')){const d=document.createElement('div');d.id='updBar';d.className='updbar';d.innerHTML='<span>🔄 وەشانەکا نوو یا ئەپێ هەیە</span><button class="btn pri" type="button">نووکرن</button>';d.querySelector('button').onclick=()=>{location.replace(location.pathname+'?u='+Date.now())};document.body.appendChild(d)}}catch(e){}}
 setTimeout(checkUpdate,4000);setInterval(checkUpdate,5*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
