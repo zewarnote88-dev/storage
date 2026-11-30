@@ -1722,26 +1722,26 @@ function manOwner(m){return {id:'m-'+m.id,name:'ب دەستی',__man:m,orders:[]
 function savePoOwner(o){if(o.p.__man)save('inv/incoming',100);else save('periods/'+o.p.id,100)}
 function manIncDialog(){const K=S.invKind,isP=K==='paint';const brands=S.settings.brands||[];const cos=S.settings.paintCos||[];
   let rid=0;const rowHtml=()=>{const i=rid++;return isP?`<tr data-mr="${i}"><td><input data-f="paint" list="dlPaintsMan" placeholder="ناڤێ سبغێ"></td><td><input class="num" data-f="kg" inputmode="decimal" placeholder="kg"></td><td class="m2 muted">—</td><td><button type="button" class="x" data-mx title="ژێبرن">×</button></td></tr>`
-    :`<tr data-mr="${i}"><td><select data-f="w">${tapeWidths().map(w=>`<option value="${w}">${w} mm</option>`).join('')}</select></td><td><select data-f="t"><option value="N">⬜ Normal</option><option value="P">⬛ Rough</option></select></td>
+    :`<tr data-mr="${i}"><td><select data-f="b">${brands.map(b=>`<option value="${esc(b.name)}">${esc(b.name)}</option>`).join('')}</select></td><td><select data-f="w">${tapeWidths().map(w=>`<option value="${w}">${w} mm</option>`).join('')}</select></td><td><select data-f="t"><option value="N">⬜ Normal</option><option value="P">⬛ Rough</option></select></td>
       <td><input class="num" data-f="ctn" inputmode="decimal" placeholder="کارتۆن"></td><td><select data-f="len">${rollLens().map(l=>`<option value="${l}">${l} m</option>`).join('')}</select></td><td class="m2 muted">—</td><td><button type="button" class="x" data-mx title="ژێبرن">×</button></td></tr>`};
   dialog(`<h3 style="margin-top:0;font-size:1.2rem">➕ ${isP?'سبغا':'لسقا'} ل ڕێیە (ب دەستی)</h3>
    <p class="muted" style="margin:0">بۆ تشتێن بەری نوکە هاتینە داخوازکرن و ل ڕێنە. دێ ل «داخلکرن» و د ئەنجامان دا وەک «ل ڕێیە» دیار بن.</p>
    ${isP?`<datalist id="dlPaintsMan">${S.paints.map(x=>`<option value="${esc(x.name)}">`).join('')}</datalist>`:''}
    <div class="mi-head">
-    <label>${isP?'کۆمپانی':'براند'}<select id="miCo">${(isP?cos:brands.map(b=>b.name)).map(x=>`<option>${esc(x)}</option>`).join('')}</select></label>
+    ${isP?`<label>کۆمپانی<select id="miCo">${cos.map(x=>`<option>${esc(x)}</option>`).join('')}</select></label>`:`<label>کۆمپانیا فرۆشیاری<input id="miCo" class="ltr" value="DURABA BANT" style="text-align:left"></label>`}
     <label>ژمارا داخوازیێ<input id="miNo" class="ltr" placeholder="PO-..." style="text-align:left"></label>
     <label>ڕۆژا هنارتنێ<input id="miDate" type="date" value="${today()}"></label></div>
-   <div data-nosrch><table class="mitbl"><thead><tr>${isP?'<th>سبغ</th><th style="width:22%">کیلۆ</th><th style="width:16%">تۆن</th><th style="width:44px"></th>':'<th>پانی</th><th>جۆر</th><th>کارتۆن</th><th>درێژیا ڕۆلی</th><th>م²</th><th style="width:44px"></th>'}</tr></thead><tbody id="miRows">${[0,1,2,3,4,5].map(rowHtml).join('')}</tbody></table></div>
+   <div data-nosrch><table class="mitbl"><thead><tr>${isP?'<th>سبغ</th><th style="width:22%">کیلۆ</th><th style="width:16%">تۆن</th><th style="width:44px"></th>':'<th>براند</th><th>پانی</th><th>جۆر</th><th>کارتۆن</th><th>درێژیا ڕۆلی</th><th>م²</th><th style="width:44px"></th>'}</tr></thead><tbody id="miRows">${[0,1,2,3,4,5].map(rowHtml).join('')}</tbody></table></div>
    <div class="mi-foot"><button type="button" class="btn" id="miAdd">➕ ڕیزەکا دی</button><span class="mi-tot" id="miTot"></span></div>
    <div id="miErr" class="short"></div>`,
   ()=>{const co=$('#miCo').value;if(!co){$('#miErr').textContent='⚠️ کۆمپانیێ هەلبژێرە';return false}const items=[];let bad='';
     document.querySelectorAll('#miRows [data-mr]').forEach(tr=>{const g=f=>tr.querySelector(`[data-f="${f}"]`);
       if(isP){const kg=toNum(g('kg').value);const nm=g('paint').value.trim();if(!(kg>0)||!nm)return;const d=paintDef(norm(nm));if(!d){bad=nm;return}items.push({key:norm(nm),name:d.name,type:d.type,w:0,qty:+(kg/1000).toFixed(4),unit:'ton'})}
-      else{const c=toNum(g('ctn').value);if(!(c>0))return;const w=toNum(g('w').value),t=g('t').value,l=toNum(g('len').value);const m2=c*(w/1000)*l*rpbOf(w);const key=brandKey(co)+'|'+w+'|'+t;
-        const ex=items.find(x=>x.key===key);if(ex)ex.qty=+(ex.qty+m2).toFixed(2);else items.push({key,name:w+' mm',type:t,w,qty:+m2.toFixed(2),unit:'m²'})}});
+      else{const c=toNum(g('ctn').value);if(!(c>0))return;const w=toNum(g('w').value),t=g('t').value,l=toNum(g('len').value);const m2=c*(w/1000)*l*rpbOf(w);const bn=g('b').value;const key=brandKey(bn)+'|'+w+'|'+t;
+        const ex=items.find(x=>x.key===key);if(ex)ex.qty=+(ex.qty+m2).toFixed(2);else items.push({key,name:bn+' · '+w+' mm',brand:bn,type:t,w,qty:+m2.toFixed(2),unit:'m²'})}});
     if(bad){$('#miErr').textContent='⚠️ ئەڤ سبغە د لیستێ دا نینە: '+bad;return false}if(!items.length){$('#miErr').textContent='⚠️ چەندیێ بنڤیسە';return false}
     const d=$('#miDate').value||today();S.manInc=S.manInc||[];
-    S.manInc.push({id:rndHex(6),kind:(isP?'paint:'+co:'tape:'+brandKey(co)),no:$('#miNo').value.trim()||('M-'+d.replace(/-/g,'')),date:d,supplier:co,note:'',qty:{},sent:new Date(d+'T12:00:00').toISOString(),closed:'',early:false,items});
+    S.manInc.push({id:rndHex(6),kind:(isP?'paint:'+co:'tape:*'),no:$('#miNo').value.trim()||('M-'+d.replace(/-/g,'')),date:d,supplier:co,note:'',qty:{},sent:new Date(d+'T12:00:00').toISOString(),closed:'',early:false,items});
     save('inv/incoming',100);render();toast('✓ هاتە تۆمارکرن وەک «ل ڕێیە»')},'پاشەکەفتکرن','wide');
   const calc=()=>{let tot=0;document.querySelectorAll('#miRows [data-mr]').forEach(tr=>{const g=f=>tr.querySelector(`[data-f="${f}"]`),c=tr.querySelector('.m2');
       if(isP){const kg=toNum(g('kg').value);c.textContent=kg>0?fmt(kg/1000,3)+' t':'—';if(kg>0)tot+=kg}
@@ -5170,7 +5170,7 @@ $('#main').addEventListener('click',async e=>{
 (()=>{const h=location.hash.slice(1);const t=Object.keys(HASH).find(k=>HASH[k]===h);if(t)S.tab=t})();
 if(SB_ON&&'serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 /* ---- update check: tell the user when a newer version is on the server ---- */
-const APP_BUILD='202611301139';
+const APP_BUILD='202611301144';
 async function checkUpdate(){if(location.protocol!=='https:'||APP_BUILD.startsWith('__'))return;try{const r=await fetch('./index.html?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const APP_BUILD='([^']+)'/);
   if(m&&m[1]!==APP_BUILD&&!document.getElementById('updBar')){const d=document.createElement('div');d.id='updBar';d.className='updbar';d.innerHTML='<span>🔄 وەشانەکا نوو یا ئەپێ هەیە</span><button class="btn pri" type="button">نووکرن</button>';d.querySelector('button').onclick=()=>{location.replace(location.pathname+'?u='+Date.now())};document.body.appendChild(d)}}catch(e){}}
 setTimeout(checkUpdate,4000);setInterval(checkUpdate,5*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
