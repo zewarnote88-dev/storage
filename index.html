@@ -1970,7 +1970,7 @@ function compute0(period){
   const tape={}; const pnt={}; const missProf={}, missPaint={}, missW={}, missPer={}, missWidth={}, subUsed={}, noSupply={}, tapeB={}, bandDisp={};
   let totalBars=0,totalMeters=0,totalProfKg=0;const unkType={};
   const st=S.settings;
-  period.orders.forEach(o=>{
+  const tapeDet=[];let oIx=0;period.orders.forEach(o=>{oIx++;
     const q0=toNum(o.qty); if(!o.code&&!o.paint)return; if(q0<=0)return; if(o.cno&&(period.cancel||[]).includes(cnoKey(o)))return;
     const meters=o.unit==='m'?q0:q0*(lenM(o)||bar); const qty=meters/bar;
     totalBars+=qty; totalMeters+=meters;
@@ -1989,7 +1989,7 @@ function compute0(period){
     const bk=noB?brandKey(nb.name):brandKey(o.ord);bandDisp[bk]=bandDisp[bk]||(noB?String(nb.name).trim():(String(o.ord||'').trim()||bk));
     const tt=noB&&nb.normal!==false?'N':t;const fct=noB?(toNum(nb.factor)>0?toNum(nb.factor):1):1;
     const addT=(w,L)=>{const W=effWB(w,tt,bk);if(!tapeDef(w))missWidth[w]=1;else if(!availB(W,tt,bk))noSupply[W+'|'+tt]=1;if(W!==w)subUsed[w+'→'+W]=(subUsed[w+'→'+W]||0)+meters;
-      const a=(W/1000)*L*fct;const k=W+'|'+tt;tape[k]=(tape[k]||0)+a;const kb=bk+'|'+k;tapeB[kb]=(tapeB[kb]||0)+a};
+      const a=(W/1000)*L*fct;tapeDet.push({n:oIx,cno:o.cno||'',code:o.code||'',paint:o.paint||'',t:tt,band:bandDisp[bk],unit:o.unit==='m'?'m':'bar',q:q0,meters,wrap:!!p.wrap,w,W,L,fct,a,per:p.per,s:p.wrap?null:(w===p.b1?(p.s1||1):(p.s2||1))});const k=W+'|'+tt;tape[k]=(tape[k]||0)+a;const kb=bk+'|'+k;tapeB[kb]=(tapeB[kb]||0)+a};
     if(p.wrap){
       if(p.per>0)addT(st.wWidth,(p.per/1000)*st.wTurns*st.wSpots*qty);
       else missPer[norm(p.code)]=(missPer[norm(p.code)]||0)+qty;
@@ -2017,7 +2017,7 @@ function compute0(period){
   const paintRows=Object.entries(allP).map(([k,v])=>{const needRaw=v.profKg/ratio;const need=needRaw*(S.settings.sfP||1);const st=stockKg(period,k);const inc=toNum(period.stock.inc[k]);const diff=st+inc-need;const kc=kgcOf(period,k);return {key:k,...v,need,needRaw,stock:st,inc,cart:toNum(period.stock.cart[k]),diff,kgc:kc,orderCart:diff<-0.0005?Math.ceil(-diff/kc-1e-9):0}})
     .sort((a,b)=>b.need-a.need||a.name.localeCompare(b.name));
   const sum=(arr,f)=>arr.reduce((s,r)=>s+f(r),0);
-  return {unkType,tapeRows,brandRows,paintRows,missWidth,subUsed,noSupply,missProf,missPaint,missW,missPer,totalBars,totalMeters,totalProfKg,
+  return {tapeDet,unkType,tapeRows,brandRows,paintRows,missWidth,subUsed,noSupply,missProf,missPaint,missW,missPer,totalBars,totalMeters,totalProfKg,
     tapeNeed:sum(tapeRows,r=>r.need),tapeShort:sum(tapeRows,r=>Math.max(0,-r.diff)),
     paintNeed:sum(paintRows,r=>r.need),paintShort:sum(paintRows,r=>Math.max(0,-r.diff)),paintShortN:paintRows.filter(r=>r.need>0&&r.diff<-0.0005).length,paintUsedN:paintRows.filter(r=>r.need>0).length,
     tapeShortN:tapeRows.filter(r=>r.need>0&&r.diff<-0.0005).length,tapeUsedN:tapeRows.filter(r=>r.need>0).length,
@@ -2689,7 +2689,7 @@ function resPrintHtml(p,what){const r=compute(p);const isP=what==='paint';const 
   ${sect('N')}${sect('P')}
   <h2>کۆما هەمی براندان</h2><table><tr><th>پانی</th><th>جۆر</th><th>پێتڤی (م²)</th><th>ل مەخزەنێ (م²)</th><th>ل ڕێیە (م²)</th><th>ئەنجام (م²)</th><th>کارتۆن</th></tr>
   ${[...r.tapeRows].sort((a,b)=>((a.t==='P')-(b.t==='P'))||a.w-b.w).map(x=>`<tr class="${x.diff<-0.0005?'shr':''}"><td class="ltr">${x.w} mm</td><td>${x.t==='P'?'Rough':'Normal'}</td><td><b>${fmt(x.need,1)}</b></td><td>${fmt(x.stock,1)}</td><td>${x.inc?fmt(x.inc,1):'—'}</td><td class="ltr" style="text-align:right"><b>${Math.abs(x.diff)<0.0005?'0':(x.diff<0?'−':'+')+fmt(Math.abs(x.diff),1)}</b></td><td>${x.orderBoxes||''}</td></tr>`).join('')}</table>`}
-function resTools(what){return `<button class="btn pri" data-act="resPdf" data-what="${what}">${I('file','sm')} PDF بۆ چاپێ</button>${downloads?`<button class="btn" data-act="export">${I('down','sm')} Excel</button>`:''}<button class="btn" data-act="copyRes" data-what="${what}">${I('copy','sm')} کۆپیکرن</button>`}
+function resTools(what){return `<button class="btn pri" data-act="resPdf" data-what="${what}">${I('file','sm')} PDF بۆ چاپێ</button>${what==='tape'?`<button class="btn" data-act="tapeXls" title="بۆ هەر ئۆردەرەکێ: چەند لسق و چاوا هاتیە حیسابکرن">📊 Excel — حیسابێ هەر پڕۆفایلەکێ</button>`:''}${downloads?`<button class="btn" data-act="export">${I('down','sm')} Excel</button>`:''}<button class="btn" data-act="copyRes" data-what="${what}">${I('copy','sm')} کۆپیکرن</button>`}
 function noteBox(p){return `<h3>تێبینی بۆ ڤێ ماوەیێ</h3>
   <textarea id="pNote" style="direction:rtl;text-align:right;font-family:inherit;min-height:80px" placeholder="بۆ نموونە: ٢ تۆن سبغا 7016 Mat هاتە کڕین، ٥٠٠ م² لسقا ٤٠mm ...">${esc(p.note)}</textarea>`}
 function selBar(p,kind,shortKeys){ensP(p);const n=p.sel[kind].length;
@@ -5116,6 +5116,26 @@ $('#main').addEventListener('click',async e=>{
     const w=t.dataset.what;const txt=[`${p.name} (${p.start} - ${p.end})`,'',...(w==='paint'?['PAINT',...paint.map(r=>r.join('\t'))]:['TAPE',...tape.map(r=>r.join('\t'))])].join('\n');
     try{await navigator.clipboard.writeText(txt);toast('✓ هاتە کۆپیکرن — دشێی د ئێکسلێ دا پەیست بکەی')}catch(err){toast('⚠️ کۆپیکرن نەبوو')}
   }
+  else if(act==='tapeXls'&&p){
+    try{const X=await loadXLSX();const r=compute(p);const sf=S.settings.sfT||1;const D=r.tapeDet||[];const st=S.settings;
+      const H=['#','No. ئۆردەر','کۆد / Profile','سبغ / Paint','جۆر','Band','بڕ','یەکە','مەتر پڕۆفایل','چاوا','پانیا لسقێ (mm)','پانیا هاتیە بکارئینان (mm)','ڕوو / زڤڕ','درێژیا لسقێ (m)','فاکتەر','لسق م²','لسق م² × '+sf];
+      const rows=D.map(d=>[d.n,d.cno,d.code,d.paint,d.t==='P'?'Rough':'Normal',d.band,+d.q,d.unit==='m'?'مەتر':'قەد',+d.meters.toFixed(2),d.wrap?`Wrap: ${d.per}mm × ${st.wTurns} × ${st.wSpots}`:`${d.s} ڕوو`,d.w,d.W,d.wrap?st.wTurns*st.wSpots:d.s,+d.L.toFixed(2),d.fct,+d.a.toFixed(4),+(d.a*sf).toFixed(4)]);
+      const tot=['','','','','','','','',+D.reduce((a,d)=>a+0,0)||'','','','','','',+'','',''];
+      const sumA=D.reduce((a,d)=>a+d.a,0);
+      const ws1=X.utils.aoa_to_sheet([H,...rows,[],['کۆم','','','','','','','','','','','','',+D.reduce((a,d)=>a+d.L,0).toFixed(2),'',+sumA.toFixed(4),+(sumA*sf).toFixed(4)]]);ws1['!cols']=H.map((h,i)=>({wch:[4,12,16,16,8,12,8,6,12,22,12,14,9,12,7,11,13][i]}));
+      const G={};D.forEach(d=>{const k=[d.code,d.paint,d.t,d.band,d.W].join('|');const g=G[k]=G[k]||{code:d.code,paint:d.paint,t:d.t,band:d.band,W:d.W,orders:new Set(),meters:0,L:0,a:0};g.orders.add(d.n);g.meters+=d.meters;g.L+=d.L;g.a+=d.a});
+      const H2=['کۆد / Profile','سبغ / Paint','جۆر','Band','پانیا لسقێ (mm)','ئۆردەر','مەتر پڕۆفایل','درێژیا لسقێ (m)','لسق م²','لسق م² × '+sf];
+      const R2=Object.values(G).sort((a,b)=>String(a.code).localeCompare(String(b.code),undefined,{numeric:true})||a.W-b.W).map(g=>[g.code,g.paint,g.t==='P'?'Rough':'Normal',g.band,g.W,g.orders.size,+g.meters.toFixed(2),+g.L.toFixed(2),+g.a.toFixed(4),+(g.a*sf).toFixed(4)]);
+      const ws2=X.utils.aoa_to_sheet([H2,...R2,[],['کۆم','','','','','','','',+sumA.toFixed(4),+(sumA*sf).toFixed(4)]]);ws2['!cols']=H2.map((h,i)=>({wch:[16,16,8,12,12,8,12,13,11,13][i]}));
+      const T={};D.forEach(d=>{const k=d.W+'|'+d.t;T[k]=(T[k]||0)+d.a});
+      const H3=['پانی (mm)','جۆر','لسق م²','لسق م² × '+sf];const R3=Object.entries(T).sort((a,b)=>a[0].localeCompare(b[0],undefined,{numeric:true})).map(([k,a])=>{const [w,t]=k.split('|');return [+w,t==='P'?'Rough':'Normal',+a.toFixed(4),+(a*sf).toFixed(4)]});
+      const ws3=X.utils.aoa_to_sheet([['چاوا دهێتە حیسابکرن:'],['لسق م² = (پانیا لسقێ ÷ 1000) × درێژیا لسقێ × فاکتەر'],['ئاسایی: درێژیا لسقێ = مەترێن پڕۆفایلی × ژمارا ڕووان'],['Wrap: درێژیا لسقێ = (Per ÷ 1000) × '+st.wTurns+' زڤڕ × '+st.wSpots+' جه × ژمارا قەدان'],['پاشی × '+sf+' (ڕێژا زێدە یا لسقێ ل ڕێکخستنان)'],[],H3,...R3]);ws3['!cols']=[{wch:14},{wch:10},{wch:12},{wch:14}];
+      const wb=X.utils.book_new();[ws1,ws2,ws3].forEach(w=>{w['!views']=[{RTL:true}]});wb.Workbook={Views:[{RTL:true}]};
+      X.utils.book_append_sheet(wb,ws1,'هەر ئۆردەرەک');X.utils.book_append_sheet(wb,ws2,'هەر پڕۆفایلەک');X.utils.book_append_sheet(wb,ws3,'کۆم و یاسا');
+      const buf=X.write(wb,{bookType:'xlsx',type:'array'});const fn=('tape-calc '+(p.start||'')+' '+(p.end||'')).trim().replace(/[^\w\- ]/g,'')+'.xlsx';
+      if(downloads)await downloads.save({filename:fn,data:new Uint8Array(buf)});else{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));a.download=fn;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}
+      toast('✓ Excel ئامادە بوو — '+D.length+' ڕیز')}catch(err){if(!err||err.code!=='declined')toast('⚠️ Excel نەهاتە دروستکرن'+(err&&err.message?' ('+err.message+')':''))}
+  }
   else if(act==='export'&&p&&downloads){
     try{
       const X=await loadXLSX();const {tape,paint,orders}=resultTables(p);
@@ -5133,7 +5153,7 @@ $('#main').addEventListener('click',async e=>{
 (()=>{const h=location.hash.slice(1);const t=Object.keys(HASH).find(k=>HASH[k]===h);if(t)S.tab=t})();
 if(SB_ON&&'serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 /* ---- update check: tell the user when a newer version is on the server ---- */
-const APP_BUILD='202611300823';
+const APP_BUILD='202611300835';
 async function checkUpdate(){if(location.protocol!=='https:'||APP_BUILD.startsWith('__'))return;try{const r=await fetch('./index.html?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const APP_BUILD='([^']+)'/);
   if(m&&m[1]!==APP_BUILD&&!document.getElementById('updBar')){const d=document.createElement('div');d.id='updBar';d.className='updbar';d.innerHTML='<span>🔄 وەشانەکا نوو یا ئەپێ هەیە</span><button class="btn pri" type="button">نووکرن</button>';d.querySelector('button').onclick=()=>{location.replace(location.pathname+'?u='+Date.now())};document.body.appendChild(d)}}catch(e){}}
 setTimeout(checkUpdate,4000);setInterval(checkUpdate,5*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
