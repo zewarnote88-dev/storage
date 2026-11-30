@@ -360,6 +360,7 @@ tr.oldrow td{background:color-mix(in srgb,#64748b 12%,transparent)}
 .bxdel{border:none;background:transparent;color:var(--bad,#dc2626);opacity:.55;cursor:pointer;font-size:.85rem;padding:2px 4px;border-radius:6px}.bxdel:hover{opacity:1;background:color-mix(in srgb,var(--bad,#dc2626) 12%,transparent)}
 .bcell{display:inline-flex;align-items:center;gap:2px;padding:2px 4px;border-radius:8px;margin:0 2px}.bcell.isstk{background:color-mix(in srgb,#64748b 18%,transparent)}.bstk{display:inline-flex;align-items:center;gap:1px;font-size:.72rem;opacity:.75;cursor:pointer}.bstk input{width:13px;height:13px;accent-color:#64748b;margin:0}.bcell.isstk .bstk{opacity:1}
 .cpflash{outline:2px solid var(--good,#16a34a)!important;outline-offset:1px;transition:outline-color .4s}
+.dupchip{display:inline-block;padding:1px 8px;border-radius:8px;background:color-mix(in srgb,var(--bad) 14%,transparent);margin:2px;font-weight:600;white-space:nowrap}.duptag{font-size:.7rem;color:var(--bad);margin-top:2px}tr.duprow td{background:color-mix(in srgb,var(--bad) 6%,transparent)}
 .stkmv{font-size:.72rem;padding:2px 7px;border:1px dashed #94a3b8;border-radius:8px;background:transparent;color:#475569;cursor:pointer;white-space:nowrap}.stkmv:hover{background:#f1f5f9}
 .stkchk{display:inline-flex;align-items:center;gap:4px;font-size:.78rem;font-weight:700;color:var(--muted);padding:4px 8px;border:1px solid var(--line);border-radius:10px;cursor:pointer;white-space:nowrap;user-select:none}
 .stkchk input{width:18px;height:18px;margin:0;accent-color:#64748b;cursor:pointer}
@@ -1347,8 +1348,10 @@ const ymdLocal=x=>`${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}-
 const today=()=>ymdLocal(new Date());
 const addDays=(iso,d)=>{const x=new Date(iso+'T12:00:00');x.setDate(x.getDate()+d);return ymdLocal(x)};
 function maps(){
-  const prof={},paint={};
-  S.profiles.forEach(p=>prof[norm(p.code)]=p);
+  const prof0={},alias={},paint={};
+  S.profiles.forEach(p=>{prof0[norm(p.code)]=p;const a=profDupKey(p.code);if(a&&!(a in alias))alias[a]=p});
+  /* G141 finds G0141 (leading zeros / dashes ignored) when there is no exact match */
+  const prof=new Proxy(prof0,{get:(t,k)=>typeof k!=='string'||k in t?t[k]:alias[profDupKey(k)]});
   S.paints.forEach(p=>paint[norm(p.name)]=p);
   (S.crnItems||[]).forEach(x=>{if(x.grp==='nyl'&&x.code&&x.paint){const k=norm(x.code),d=paint[norm(x.paint)];if(d&&!paint[k])paint[k]=d}});
   return {prof,paint};
@@ -4355,10 +4358,14 @@ function rubPdf(p,g){pickPL('PDF یا ئەنجامێ',()=>rubPdf0(p,g))}
 function rubPdf0(p,g){g=g||'rub';const {rows}=crnRows(p);const IM=rows.some(r=>r.x.grp===g&&r.x.img);const R=rows.filter(r=>r.x.grp===g).map(r=>`<tr>${IM?`<td>${pImg(r.x)}</td>`:''}<td>${nc(r.x)}</td><td>${fmt(r.need,0)} ${esc(uT(r.u==='m'?'مەتر':r.u))}</td><td>${fmt(r.stock,0)}</td><td>${r.inc?fmt(r.inc,0):''}</td><td><b>${r.diff<0?'−':'+'}${fmt(Math.abs(r.diff),0)}</b></td><td><b>${r.rolls?r.rolls+' '+uT(r.x.plen?'دانە':'ڕۆل'):'✓'}</b></td></tr>`).join('');
   const H=(IM?`<tr><th>${tr('وێنە','صورة','Photo')}</th>`:'<tr>')+`<th>${NCH()}</th><th>${tr('پێتڤی','المطلوب','Needed')}</th><th>${tr('مەخزەن','المخزن','Stock')}</th><th>${tr('ل ڕێ','في الطريق','On the way')}</th><th>${tr('زێدە / کێم','زيادة / نقص','Surplus / Short')}</th><th>${tr('بۆ کڕینێ','للشراء','To buy')}</th></tr>`;
   printHtml(`<h1>${tr('ئەنجاما ','نتيجة ','Result — ')}${esc(gT(g))}</h1><div class="sub">${esc(p.name)} · <span dir="ltr">${esc(p.start)} → ${esc(p.end)}</span></div><table class="${IM?'wimg':''}"><thead>${H}</thead><tbody>${R||'<tr><td colspan="7">—</td></tr>'}</tbody></table>`,g==='nyl'?'Nylon':'Rubber')}
-let profFilter='';
+let profFilter='',profDupOnly=false;
+/* same code even if written differently: G0141 = G141 = g-141 */
+function profDupKey(c){return String(c||'').toUpperCase().replace(/[\s\-_.\/]/g,'').replace(/\d+/g,n=>String(+n))}
+function profDups(){const G={};S.profiles.forEach((p,i)=>{const k=profDupKey(p.code);if(!k)return;(G[k]=G[k]||[]).push(i)});return Object.values(G).filter(a=>a.length>1)}
 function viewProfiles(){
-  const f=norm(profFilter);
-  const list=S.profiles.map((p,i)=>({p,i})).filter(x=>!f||norm(x.p.code).includes(f));
+  const f=norm(profFilter);const DG=profDups();const DI=new Map();DG.forEach(a=>a.forEach(i=>DI.set(i,a)));
+  const list=S.profiles.map((p,i)=>({p,i})).filter(x=>(!f||norm(x.p.code).includes(f))&&(!profDupOnly||DI.has(x.i)))
+    .sort((a,b)=>{const ca=String(a.p.code||'').trim(),cb=String(b.p.code||'').trim();if(!ca!==!cb)return ca?1:-1;return profDupKey(ca).localeCompare(profDupKey(cb),undefined,{numeric:true})||ca.localeCompare(cb)});
   const noW=S.profiles.filter(p=>!(p.w>0)).length;const noPer=S.profiles.filter(p=>p.wrap&&!(p.per>0)).length;
   return `<div class="card"><h2>${I('layers')} پڕۆفایل (${fmt(S.profiles.length,0)})</h2>
   <div class="info">بۆ هەر پڕۆفایلەکی: پانیا لسقا ئێکێ و یا دووێ (mm)، و کێشا پڕۆفایلی ب <b>کیلۆ بۆ هەر مەترەکی (kg/m)</b>. کێش بۆ حیسابێ سبغێ پێتڤییە و تەنێ جارەکێ دهێتە نڤیسین. ئەگەر د ستوینا Wight یا ئۆردەرێدا بنڤیسی، ب خۆ دێ ل ڤێرە هێتە پاشەکەفتکرن.<br>
@@ -4366,6 +4373,8 @@ function viewProfiles(){
   <b>ب پێچان:</b> بۆ پڕۆفایلێن بچووک یێن لسق ب درێژیا وان ناکەڤیت. لسقا ${fmt(S.settings.wWidth)}mm ل ${fmt(S.settings.wSpots)} جهان، هەر جهەک ${fmt(S.settings.wTurns)} جاران ل دەوری دهێتە پێچان. «دەور» درێژیا دەورێ پڕۆفایلییە ب mm (ئەگەر بەنەکی ل دەوری بزڤرینی).</div>
   ${noW?`<div class="note">⚠️ ${fmt(noW,0)} پڕۆفایل کێشا وان نەهاتیە نڤیسین. هەتا کێش نەهێتە نڤیسین، سبغا وان نائێتە حیسابکرن.</div>`:''}
   ${noPer?`<div class="note">⚠️ ${fmt(noPer,0)} پڕۆفایلێن ب پێچان دەورێ وان نەهاتیە نڤیسین.</div>`:''}
+  ${DG.length?`<div class="note" style="border-color:var(--bad);background:color-mix(in srgb,var(--bad) 10%,transparent)">⚠️ <b>${DG.length}</b> کۆد دوو جاران (یان پتر) هاتینە نڤیسین — ب سفرێن پێشیێ ژی (بۆ نموونە <span class="ltr">G0141 = G141</span>):<div class="ltr" style="text-align:left;margin:6px 0;line-height:1.9">${DG.slice(0,30).map(a=>`<span class="dupchip">${a.map(i=>esc(S.profiles[i].code)).join(' = ')}</span>`).join(' ')}${DG.length>30?' …':''}</div>
+   <button class="btn" data-act="profDupOnly">${profDupOnly?'↩ هەمیان نیشان بدە':'🔍 تەنێ یێن دووبارە نیشان بدە'}</button> <span class="muted" style="font-size:.82rem">ئێک ژ وان ب ✕ ژێببە یان کۆدی ڕاست بکە.</span></div>`:profDupOnly?(profDupOnly=false,''):''}
   <details ${S.profiles.length?'':'open'}><summary>بارکرن ژ ئێکسلێ</summary>
    <p class="muted">فایلێ ئێکسلێ بار بکە یان ستوینان کۆپی و پەیست بکە. ستوینێن <span class="ltr">Code · First band · Second band · Weight (kg/m)</span> ب خۆ دهێنە ناسین. بۆ هەردوو ڕەخان ستوینا <span class="ltr">Both</span> (یان <span class="ltr">Both 2</span> بۆ لسقا دووێ) زێدە بکە و <span class="ltr">yes</span> یان <span class="ltr">2</span> تێدا بنڤیسە. ئەگەر کۆد بەری نوکە هەبیت، دێ هێتە نووکرن. ئەگەر ستوینا Weight نەبیت، کێشا کەڤن دمینیت.</p>
    <textarea id="profPaste" placeholder="Code	First band	Second band	Weight&#10;A0004	40	56	1.25"></textarea>
@@ -4379,7 +4388,7 @@ function viewProfiles(){
   </div>
   <div class="row" style="margin:6px 0 10px"><input id="profFilter" placeholder="لێگەڕیان ب کۆدی..." value="${esc(profFilter)}" class="grow ltr" style="text-align:left"><button class="btn" data-act="addProf">+ پڕۆفایلەک</button></div>
   <div class="tbl-scroll" data-nosrch><table><thead><tr><th>کۆد</th><th class="n">لسقا ئێکێ (mm)</th><th title="هەردوو ڕەخ">×٢</th><th class="n">لسقا دووێ (mm)</th><th title="هەردوو ڕەخ">×٢</th><th class="n">کێش (kg/m)</th><th>ب پێچان</th><th class="n">دەور (mm)</th><th class="n">م² لسق بۆ قەدەکێ</th><th>لاستیک / نایلۆن</th><th></th></tr></thead><tbody>
-  ${list.slice(0,600).map(({p,i})=>`<tr><td><input class="code" data-p="${i}" data-f="code" value="${esc(p.code)}"></td>
+  ${list.slice(0,600).map(({p,i})=>`<tr${DI.has(i)?' class="duprow"':''}><td><input class="code" data-p="${i}" data-f="code" value="${esc(p.code)}"${DI.has(i)?` style="border-color:var(--bad)" title="دووبارە: ${esc(DI.get(i).map(j=>S.profiles[j].code).join(' = '))}"`:''}>${DI.has(i)?'<div class="duptag">⚠️ دووبارە</div>':''}</td>
     <td class="n"><input class="num" inputmode="decimal" data-p="${i}" data-f="b1" value="${p.b1||''}" ${p.wrap?'disabled':''} style="width:80px"></td>
     <td style="text-align:center"><input type="checkbox" data-p="${i}" data-f="s1" title="هەردوو ڕەخ" ${p.s1===2?'checked':''} ${p.wrap?'disabled':''}></td>
     <td class="n"><input class="num" inputmode="decimal" data-p="${i}" data-f="b2" value="${p.b2||''}" ${p.wrap?'disabled':''} style="width:80px"></td>
@@ -4617,6 +4626,7 @@ function bind(){
   }
   m.querySelectorAll('[data-tab-go]').forEach(b=>b.onclick=()=>go(b.dataset.tabGo));
   // profiles
+  m.querySelectorAll('input[data-p][data-f=code]').forEach(el=>el.addEventListener('change',()=>setTimeout(()=>{if(!document.activeElement||!document.activeElement.matches('input[data-p][data-f=code]'))render()},0)));
   m.querySelectorAll('input[type=checkbox][data-p]').forEach(el=>el.onchange=()=>{const x=S.profiles[+el.dataset.p];const f=el.dataset.f;if(f==='wrap')x.wrap=el.checked;else x[f]=el.checked?2:1;save('cfg/profiles',600);render()});
   m.querySelectorAll('input[data-p]:not([type=checkbox])').forEach(el=>el.oninput=()=>{const i=+el.dataset.p;const x=S.profiles[i];const f=el.dataset.f;x[f]=f==='code'?el.value.trim():toNum(el.value);
     if(f==='w')el.style.borderColor=x.w>0?'':'var(--warn)';
@@ -5095,6 +5105,7 @@ $('#main').addEventListener('click',async e=>{
   else if(act==='addTape'){const w=toNum($('#newTapeW').value),r=toNum($('#newTapeR').value)||1;if(w>0&&!tapeDef(w)){S.settings.tapes.push({w,rpb:r,on:true,sub:0});S.settings.tapes.sort((a,b)=>a.w-b.w);save('cfg/settings',200)}render()}
   else if(act==='delTape'){const t=S.settings.tapes[+t0.dataset.i];dialog(`<p>پانیا <b class="ltr">${t.w} mm</b> ژێببە؟</p>`,()=>{S.settings.tapes.splice(+t0.dataset.i,1);S.settings.tapes.forEach(x=>{if(x.sub===t.w)x.sub=0});save('cfg/settings',100);render()},'ژێببە')}
   else if(act==='profPaste'){importProfiles(parseProfiles(parseText($('#profPaste').value)))}
+  else if(act==='profDupOnly'){profDupOnly=!profDupOnly;render()}
   else if(act==='addProf'){S.profiles.unshift({code:'',b1:0,b2:0,s1:1,s2:1,w:0});profFilter='';save('cfg/profiles');render();const i=$('#main').querySelector('input[data-p="0"]');if(i)i.focus()}
   else if(act==='poPick'){S.poSel=S.poSel===t.dataset.k?'':t.dataset.k;render();if(S.poSel)setTimeout(()=>{const d=document.getElementById('poDet');if(d)d.scrollIntoView({behavior:'smooth',block:'start'})},60)}
   else if(act==='profCrn'){profCrnDialog(+t.dataset.i)}
@@ -5189,7 +5200,7 @@ $('#main').addEventListener('click',async e=>{
 (()=>{const h=location.hash.slice(1);const t=Object.keys(HASH).find(k=>HASH[k]===h);if(t)S.tab=t})();
 if(SB_ON&&'serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 /* ---- update check: tell the user when a newer version is on the server ---- */
-const APP_BUILD='202611301233';
+const APP_BUILD='202611301613';
 async function checkUpdate(){if(location.protocol!=='https:'||APP_BUILD.startsWith('__'))return;try{const r=await fetch('./index.html?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const APP_BUILD='([^']+)'/);
   if(m&&m[1]!==APP_BUILD&&!document.getElementById('updBar')){const d=document.createElement('div');d.id='updBar';d.className='updbar';d.innerHTML='<span>🔄 وەشانەکا نوو یا ئەپێ هەیە</span><button class="btn pri" type="button">نووکرن</button>';d.querySelector('button').onclick=()=>{location.replace(location.pathname+'?u='+Date.now())};document.body.appendChild(d)}}catch(e){}}
 setTimeout(checkUpdate,4000);setInterval(checkUpdate,5*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
