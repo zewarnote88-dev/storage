@@ -359,6 +359,7 @@ tr.oldrow td{background:color-mix(in srgb,#64748b 12%,transparent)}
 .stkwhy{font-size:.72rem;color:var(--muted,#64748b);max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .bxdel{border:none;background:transparent;color:var(--bad,#dc2626);opacity:.55;cursor:pointer;font-size:.85rem;padding:2px 4px;border-radius:6px}.bxdel:hover{opacity:1;background:color-mix(in srgb,var(--bad,#dc2626) 12%,transparent)}
 .bcell{display:inline-flex;align-items:center;gap:2px;padding:2px 4px;border-radius:8px;margin:0 2px}.bcell.isstk{background:color-mix(in srgb,#64748b 18%,transparent)}.bstk{display:inline-flex;align-items:center;gap:1px;font-size:.72rem;opacity:.75;cursor:pointer}.bstk input{width:13px;height:13px;accent-color:#64748b;margin:0}.bcell.isstk .bstk{opacity:1}
+.cpflash{outline:2px solid var(--good,#16a34a)!important;outline-offset:1px;transition:outline-color .4s}
 .stkmv{font-size:.72rem;padding:2px 7px;border:1px dashed #94a3b8;border-radius:8px;background:transparent;color:#475569;cursor:pointer;white-space:nowrap}.stkmv:hover{background:#f1f5f9}
 .stkchk{display:inline-flex;align-items:center;gap:4px;font-size:.78rem;font-weight:700;color:var(--muted);padding:4px 8px;border:1px solid var(--line);border-radius:10px;cursor:pointer;white-space:nowrap;user-select:none}
 .stkchk input{width:18px;height:18px;margin:0;accent-color:#64748b;cursor:pointer}
@@ -3378,6 +3379,18 @@ document.addEventListener('click',e=>{const t=e.target;if(t&&t.tagName==='INPUT'
 document.addEventListener('input',e=>{const t=e.target;if(t&&t.tagName==='INPUT'&&t.dataset.dl&&document.activeElement===t)openDl(t,1)});
 document.addEventListener('focusout',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.dl)setTimeout(()=>{if(document.activeElement!==t)closePick()},200)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&pickEl)closePick()});
+/* Ctrl+A in a table row = copy the same field from the row above (like Excel fill-down). If nothing to copy, normal select-all. */
+document.addEventListener('keydown',e=>{if(!(e.ctrlKey||e.metaKey)||e.altKey||e.shiftKey||e.code!=='KeyA')return;const el=e.target;if(!el||!el.matches||!el.matches('input,select,textarea'))return;
+  if(el.matches('input[type=checkbox],input[type=radio],input[type=file],input[type=button],input[type=submit]'))return;const tr=el.closest('tr');if(!tr)return;
+  let prev=tr.previousElementSibling;while(prev&&(prev.tagName!=='TR'||prev.offsetParent===null||!prev.querySelector('input,select,textarea')))prev=prev.previousElementSibling;if(!prev)return;
+  let src=null;const f=el.dataset&&(el.dataset.f||el.dataset.bf);
+  if(f){src=prev.querySelector(`${el.tagName.toLowerCase()}[data-f="${CSS.escape(f)}"]`)}
+  if(!src){const td=el.closest('td,th');if(!td||td.parentElement!==tr)return;const ci=[...tr.children].indexOf(td);const ptd=prev.children[ci];if(!ptd)return;const same=[...td.querySelectorAll('input,select,textarea')].indexOf(el);src=[...ptd.querySelectorAll('input,select,textarea')][same]||null}
+  if(!src||src.tagName!==el.tagName)return;const v=src.value;if(v===''||v===el.value)return;
+  if(el.tagName==='SELECT'&&![...el.options].some(o=>o.value===v))return;
+  e.preventDefault();el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));
+  try{if(el.tagName!=='SELECT'&&el.setSelectionRange&&/^(text|search|tel|url)$/.test(el.type||'text'))el.setSelectionRange(v.length,v.length)}catch(x){}
+  el.classList.add('cpflash');setTimeout(()=>{try{el.classList.remove('cpflash')}catch(x){}},500)},true);
 function attachPick(inp){inp.setAttribute('autocomplete','off');inp.removeAttribute('list');
   const show=()=>openPick(inp);inp.addEventListener('focus',show);inp.addEventListener('click',show);inp.addEventListener('input',()=>{if(pickEl||document.activeElement===inp)show()});
   inp.addEventListener('blur',()=>setTimeout(()=>{if(document.activeElement!==inp)closePick()},200));inp.addEventListener('keydown',e=>{if(e.key==='Escape')closePick()})}
@@ -5176,7 +5189,7 @@ $('#main').addEventListener('click',async e=>{
 (()=>{const h=location.hash.slice(1);const t=Object.keys(HASH).find(k=>HASH[k]===h);if(t)S.tab=t})();
 if(SB_ON&&'serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 /* ---- update check: tell the user when a newer version is on the server ---- */
-const APP_BUILD='202611301227';
+const APP_BUILD='202611301233';
 async function checkUpdate(){if(location.protocol!=='https:'||APP_BUILD.startsWith('__'))return;try{const r=await fetch('./index.html?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const APP_BUILD='([^']+)'/);
   if(m&&m[1]!==APP_BUILD&&!document.getElementById('updBar')){const d=document.createElement('div');d.id='updBar';d.className='updbar';d.innerHTML='<span>🔄 وەشانەکا نوو یا ئەپێ هەیە</span><button class="btn pri" type="button">نووکرن</button>';d.querySelector('button').onclick=()=>{location.replace(location.pathname+'?u='+Date.now())};document.body.appendChild(d)}}catch(e){}}
 setTimeout(checkUpdate,4000);setInterval(checkUpdate,5*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
