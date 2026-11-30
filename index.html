@@ -3177,7 +3177,7 @@ function leadOf(o){return toNum((S.settings.lead||{})[norm(poCoName(o))])}
 function etaOf(o){const t=Date.parse(o.po.sent||'');return isNaN(t)?0:t+leadOf(o)*86400000}
 function poDue(o){return o.po.early||!leadOf(o)||Date.now()>=etaOf(o)-12*3600000}
 function viewIn(){const K=S.invKind;const ops=openPos(K);const open0=ops.filter(o=>!o.done),done=ops.filter(o=>o.done);const open=open0.filter(poDue),wait=open0.filter(o=>!poDue(o));const ss=rcvSecs();const np=(S.tx.in||[]).filter(t=>t.pend&&!t.ok&&(!ss||ss.includes(t.sec))).length;
-  const ord=`<div class="card onwaycard"><div class="onwayh"><h3 style="margin:0">📋 ئەوێن من داخواز کرین ${open0.length?`<span class="badge">${open0.length}</span>`:''}</h3><span class="muted">دەمێ دگەهن، ل ڤێرە چەندا هاتی بنڤیسە</span></div>
+  const ord=`<div class="card onwaycard"><div class="onwayh"><h3 style="margin:0">📋 ئەوێن من داخواز کرین ${open0.length?`<span class="badge">${open0.length}</span>`:''}</h3><span class="muted">دەمێ دگەهن، ل ڤێرە چەندا هاتی بنڤیسە</span>${can('inv_in')?`<button class="btn" data-act="manInc" title="تشتەکێ ژ دەرڤەی پڕۆگرامی هاتیە داخوازکرن و ل ڕێیە">➕ ${K==='paint'?'سبغا':'لسقا'} ل ڕێیە زێدە بکە</button>`:''}</div>
    ${open0.length?open0.map(poRcvCard).join(''):`<p class="muted" style="margin:6px 0 0">چ داخوازی ل هیڤیێ نینن. ل «کار ← ماوە ← داخوازی» دهێنە دروستکرن.</p>`}
    ${done.length?`<details class="onway"><summary>✓ داخوازیێن تەمام بووین (${done.length})</summary>${done.map(poRcvCard).join('')}</details>`:''}</div>`;
   return `${np?`<div class="info pendbar"><span>⏳ <b>${np}</b> ڕیز ل «گەهشتن» ل هیڤیا OK نە — هێشتا نەچوونە سەر مەخزەنێ.</span><button class="btn pri" data-invsub="rcv">بچە «گەهشتن»</button></div>`:''}
@@ -5170,7 +5170,7 @@ $('#main').addEventListener('click',async e=>{
 (()=>{const h=location.hash.slice(1);const t=Object.keys(HASH).find(k=>HASH[k]===h);if(t)S.tab=t})();
 if(SB_ON&&'serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 /* ---- update check: tell the user when a newer version is on the server ---- */
-const APP_BUILD='202611300858';
+const APP_BUILD='202611301139';
 async function checkUpdate(){if(location.protocol!=='https:'||APP_BUILD.startsWith('__'))return;try{const r=await fetch('./index.html?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const APP_BUILD='([^']+)'/);
   if(m&&m[1]!==APP_BUILD&&!document.getElementById('updBar')){const d=document.createElement('div');d.id='updBar';d.className='updbar';d.innerHTML='<span>🔄 وەشانەکا نوو یا ئەپێ هەیە</span><button class="btn pri" type="button">نووکرن</button>';d.querySelector('button').onclick=()=>{location.replace(location.pathname+'?u='+Date.now())};document.body.appendChild(d)}}catch(e){}}
 setTimeout(checkUpdate,4000);setInterval(checkUpdate,5*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
