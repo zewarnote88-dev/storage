@@ -362,6 +362,7 @@ tr.oldrow td{background:color-mix(in srgb,#64748b 12%,transparent)}
 .cpflash{outline:2px solid var(--good,#16a34a)!important;outline-offset:1px;transition:outline-color .4s}
 .dupchip{display:inline-block;padding:1px 8px;border-radius:8px;background:color-mix(in srgb,var(--bad) 14%,transparent);margin:2px;font-weight:600;white-space:nowrap}.duptag{font-size:.7rem;color:var(--bad);margin-top:2px}tr.duprow td{background:color-mix(in srgb,var(--bad) 6%,transparent)}
 tr.nowrow td{background:color-mix(in srgb,var(--warn) 9%,transparent)}
+button,a,[data-tab],[data-go],[data-act],label,select,input{touch-action:manipulation}
 .stkmv{font-size:.72rem;padding:2px 7px;border:1px dashed #94a3b8;border-radius:8px;background:transparent;color:#475569;cursor:pointer;white-space:nowrap}.stkmv:hover{background:#f1f5f9}
 .stkchk{display:inline-flex;align-items:center;gap:4px;font-size:.78rem;font-weight:700;color:var(--muted);padding:4px 8px;border:1px solid var(--line);border-radius:10px;cursor:pointer;white-space:nowrap;user-select:none}
 .stkchk input{width:18px;height:18px;margin:0;accent-color:#64748b;cursor:pointer}
@@ -1453,7 +1454,10 @@ function delPeriod(id){
 }
 
 let pendingRender=false;
+/* a background (sync) re-render between finger-down and the click moves the cards, so the tap lands on another card (iPhone). Wait until the tap is finished. */
+let ptrAt=0,softT=0;document.addEventListener('pointerdown',()=>{ptrAt=Date.now()},true);document.addEventListener('touchstart',()=>{ptrAt=Date.now()},{capture:true,passive:true});
 function softRender(){
+  const dt=Date.now()-ptrAt;if(dt<800){if(!softT)softT=setTimeout(()=>{softT=0;softRender()},820-dt);return}
   const a=document.activeElement;
   if(a&&$('#main').contains(a)&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)){pendingRender=true;return}
   render();
@@ -5201,7 +5205,7 @@ $('#main').addEventListener('click',async e=>{
 (()=>{const h=location.hash.slice(1);const t=Object.keys(HASH).find(k=>HASH[k]===h);if(t)S.tab=t})();
 if(SB_ON&&'serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 /* ---- update check: tell the user when a newer version is on the server ---- */
-const APP_BUILD='202611301617';
+const APP_BUILD='202612011354';
 async function checkUpdate(){if(location.protocol!=='https:'||APP_BUILD.startsWith('__'))return;try{const r=await fetch('./index.html?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const APP_BUILD='([^']+)'/);
   if(m&&m[1]!==APP_BUILD&&!document.getElementById('updBar')){const d=document.createElement('div');d.id='updBar';d.className='updbar';d.innerHTML='<span>🔄 وەشانەکا نوو یا ئەپێ هەیە</span><button class="btn pri" type="button">نووکرن</button>';d.querySelector('button').onclick=()=>{location.replace(location.pathname+'?u='+Date.now())};document.body.appendChild(d)}}catch(e){}}
 setTimeout(checkUpdate,4000);setInterval(checkUpdate,5*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
