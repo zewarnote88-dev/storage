@@ -2128,7 +2128,7 @@ function dialog(html,onOk,okLabel='بەلێ',cls=''){
 function toast(msg){const b=$('#banner');b.innerHTML=`<div class="${String(msg).startsWith('⚠️')?'note':'info'}">${msg}</div>`;clearTimeout(toast.t);toast.t=setTimeout(()=>b.innerHTML='',5000)}
 
 /* ======================= Render ======================= */
-function render(){if(typeof wLog==='function'&&wLog()&&(String(S.tab||'').startsWith('g_')||!S.tab)){S.tab='home'}if(typeof wLog==='function'&&wLog()&&S.invSub==='outlog'||(wLog&&wLog()&&S.invSub==='mlog'))S.fromPwh='log';RCC=new WeakMap();RCR=new WeakMap();try{render0()}finally{RCC=null;RCR=null}fillLazy()}
+function render(){if(!window.__wLand&&S.loaded&&typeof wMode==='function'){const w=wMode();if(w){window.__wLand=1;S.tab=w[0];S.invSub='out';if(CRN_TABS[w[0]])S.crnGrp=CRN_TABS[w[0]];try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}}if(typeof wLog==='function'&&wLog()&&(String(S.tab||'').startsWith('g_')||!S.tab)){S.tab='home'}if(typeof wLog==='function'&&wLog()&&S.invSub==='outlog'||(wLog&&wLog()&&S.invSub==='mlog'))S.fromPwh='log';RCC=new WeakMap();RCR=new WeakMap();try{render0()}finally{RCC=null;RCR=null}fillLazy()}
 function render0(){
   regCustom();applyLayout();
   {const f=TAB_PERM[S.tab];if(!(f&&f())){const t=firstTab();if(t)S.tab=t}}
@@ -5228,7 +5228,7 @@ $('#main').addEventListener('click',async e=>{
 (()=>{const h=location.hash.slice(1);const t=Object.keys(HASH).find(k=>HASH[k]===h);if(t)S.tab=t})();
 if(SB_ON&&'serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 /* ---- update check: tell the user when a newer version is on the server ---- */
-const APP_BUILD='202612021502';
+const APP_BUILD='202612021506';
 async function checkUpdate(){if(location.protocol!=='https:'||APP_BUILD.startsWith('__'))return;try{const r=await fetch('./index.html?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const APP_BUILD='([^']+)'/);
   if(m&&m[1]!==APP_BUILD&&!document.getElementById('updBar')){const d=document.createElement('div');d.id='updBar';d.className='updbar';d.innerHTML='<span>🔄 وەشانەکا نوو یا ئەپێ هەیە</span><button class="btn pri" type="button">نووکرن</button>';d.querySelector('button').onclick=()=>{location.replace(location.pathname+'?u='+Date.now())};document.body.appendChild(d)}}catch(e){}}
 setTimeout(checkUpdate,4000);setInterval(checkUpdate,5*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
