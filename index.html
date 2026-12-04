@@ -1248,6 +1248,53 @@ html[data-sys=plant][data-accent=signal] .crnbar .cbs{border-color:rgba(238,240,
 html[data-sys=plant][data-accent=signal] .crnbar .cbs span,html[data-sys=plant][data-accent=signal] .crnbar .cbs small,html[data-sys=plant][data-accent=signal] .crnbar .cbs em{color:#C9D0CC}
 html[data-sys=plant][data-accent=signal] .crnbar .cbs b{color:#EEF0EC;font-variant-numeric:tabular-nums}
 html[data-sys=plant][data-accent=signal] .crnbar .cbc{background:rgba(238,240,236,.1);border:1px solid rgba(238,240,236,.22);color:#EEF0EC;border-radius:12px;min-height:40px}
+.ntree,.bnav .ncar{display:none}
+@media (min-width:1001px){
+html[data-sys=plant][data-accent=signal] body.hasnav .ntree{display:flex;flex-direction:column;gap:2px;margin:2px 0 6px}
+html[data-sys=plant][data-accent=signal] body.hasnav .bnav .ncar{display:block;margin-inline-start:auto;width:8px;height:8px;border-inline-end:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-135deg);opacity:.55;transition:transform .15s}
+html[data-sys=plant][data-accent=signal] body.hasnav .bnav [aria-expanded=true]>.ncar{transform:rotate(-45deg)}
+html[data-sys=plant][data-accent=signal] body.hasnav .bnav .nrow{padding:8px 12px 8px 12px;padding-inline-start:calc(14px + var(--d,1) * 16px);font-size:.86rem;min-height:38px;gap:10px;color:var(--ink)}
+html[data-sys=plant][data-accent=signal] body.hasnav .bnav .nrow .ico{width:17px;height:17px;color:var(--muted)}
+html[data-sys=plant][data-accent=signal] body.hasnav .bnav .nrow.nact{font-size:.82rem;color:var(--muted);min-height:34px}
+html[data-sys=plant][data-accent=signal] body.hasnav .bnav .nrow.nact .ico{width:15px;height:15px}
+html[data-sys=plant][data-accent=signal] body.hasnav .bnav .nrow:hover{background:var(--card2);color:var(--ink);font-size:.86rem}
+html[data-sys=plant][data-accent=signal] body.hasnav .bnav .nrow.nact:hover{font-size:.82rem}
+html[data-sys=plant][data-accent=signal] body.hasnav .bnav .nrow.on{background:color-mix(in srgb,#C2410C 12%,var(--card));color:#C2410C;font-weight:700}
+html[data-sys=plant][data-accent=signal] body.hasnav .bnav .nrow.on .ico{color:#C2410C}
+html[data-sys=plant][data-accent=signal] body.hasnav .bnav .nrow.cur{font-weight:700}
+html[data-sys=plant][data-accent=signal] body.hasnav .bnav .bemo{font-size:1rem;display:inline-flex;align-items:center;justify-content:center}
+html[data-sys=plant][data-accent=signal] body.hasnav .bnav button.on.hastr{background:var(--ink);color:var(--bg)}
+}
+/* ===== compact OUT form: selected item + qty + who + save fit one screen ===== */
+html[data-sys=plant][data-accent=signal] .tapeform .selpaint{padding:10px 12px;gap:12px;margin:4px 0 0;border-radius:18px 18px 0 0}
+html[data-sys=plant][data-accent=signal] .tapeform .selpaint .sw.big,html[data-sys=plant][data-accent=signal] .tapeform .selpaint .spsw .sw.big{width:46px!important;height:46px!important}
+html[data-sys=plant][data-accent=signal] .tapeform .selpaint b{font-size:1.2rem}
+html[data-sys=plant][data-accent=signal] .tapeform .selpaint .splb{font-size:.72rem}
+html[data-sys=plant][data-accent=signal] .tapeform .selpaint .spinfo .muted{font-size:.76rem}
+html[data-sys=plant][data-accent=signal] .tapeform .selpaint+.stockbox{background:#1F2B36;color:#C9D0CC;border-radius:0 0 18px 18px;padding:8px 14px;margin:0 0 4px;gap:6px}
+html[data-sys=plant][data-accent=signal] .tapeform .selpaint+.stockbox>span:first-child{font-size:.8rem}
+html[data-sys=plant][data-accent=signal] .tapeform .selpaint+.stockbox .v{font-size:1.2rem;color:#5CC4B8}
+html[data-sys=plant][data-accent=signal] .tapeform .selpaint+.stockbox .muted{color:#AEB8C0;font-size:.72rem}
+html[data-sys=plant][data-accent=signal] .tapeform .selpaint+.stockbox.empty .v{color:#FF9B8F}
+html[data-sys=plant][data-accent=signal][data-theme=dark] .tapeform .selpaint+.stockbox{background:#24303A}
+html[data-sys=plant][data-accent=signal] .tapeform .tstep{padding:10px 2px}
+html[data-sys=plant][data-accent=signal] .tapeform .tstep .lb{font-size:.86rem;margin:0 2px 7px}
+html[data-sys=plant][data-accent=signal] .tapeform .useg .chip{min-height:40px}
+html[data-sys=plant][data-accent=signal] .qbox{gap:8px}
+html[data-sys=plant][data-accent=signal] .qstep{grid-template-columns:52px 1fr 52px}
+html[data-sys=plant][data-accent=signal] .qstep>.btn{height:52px}
+html[data-sys=plant][data-accent=signal] .qin input{height:52px!important;font-size:1.45rem!important}
+html[data-sys=plant][data-accent=signal] .qgrid .chip{min-height:38px}
+html[data-sys=plant][data-accent=signal] .tapeform:has(.selpaint){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:10px}
+html[data-sys=plant][data-accent=signal] .tapeform:has(.selpaint)>*{grid-column:1/-1}
+html[data-sys=plant][data-accent=signal] .tapeform:has(.selpaint)>.tstep:has(>select.bigsel),html[data-sys=plant][data-accent=signal] .tapeform:has(.selpaint)>.tstep:has(>select.bigsel)+.tstep:has(>input){grid-column:auto;min-width:0}
+html[data-sys=plant][data-accent=signal] .tapeform .tstep:has(>select.bigsel) .lb .muted{display:none}
+html[data-sys=plant][data-accent=signal] .tapeform .tstep:has(>select.bigsel) .lb,html[data-sys=plant][data-accent=signal] .tapeform .tstep:has(>select.bigsel)+.tstep .lb{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html[data-sys=plant][data-accent=signal] .tapeform .tstep:has(>select.bigsel) .bigsel,html[data-sys=plant][data-accent=signal] .tapeform .tstep:has(>select.bigsel)+.tstep>input{min-height:46px;font-size:.92rem;padding:8px 10px;width:100%}
+html[data-sys=plant][data-accent=signal] .tapeform .btn.pri.big{min-height:52px;margin-top:4px}
+@media (max-width:1000px){
+html[data-sys=plant][data-accent=signal] body:not(:has(#main .home)) .topbar #themeSeg,html[data-sys=plant][data-accent=signal] body:not(:has(#main .home)) .topbar .seg:has(#accBtn),html[data-sys=plant][data-accent=signal] body:not(:has(#main .home)) .topbar .in>.grow{display:none}
+}
 /* ===== artboard home (signal) ===== */
 .sgh{max-width:1180px}
 .sgh-hero{position:relative;overflow:hidden;background:#15202B;color:#EEF0EC;border-radius:24px;padding:20px 20px 16px;margin:4px 0 14px}
@@ -2320,7 +2367,7 @@ function render0(){
   if(!S.loaded){m.innerHTML='<div class="card muted">ل بارکرنێ...</div>';return}
   const v={home:viewHome,g_stock:()=>viewGroup('stock'),g_pwh:()=>viewGroup('pwh'),g_hall:()=>viewGroup('hall'),g_work:()=>viewGroup('work'),g_data:()=>viewGroup('data'),g_admin:()=>viewGroup('admin'),period:viewPeriods,invPaint:()=>{S.invKind='paint';return viewInv()},invTape:()=>{S.invKind='tape';return viewInv()},invMisc:()=>{S.invKind='misc';return viewInv()},invCrn:()=>{S.tab='invChem';S.invKind='crn';S.crnGrp='chem';return viewInv()},invChem:()=>{S.invKind='crn';S.crnGrp='chem';return viewInv()},invRub:()=>{S.invKind='crn';S.crnGrp='rub';return viewInv()},invNyl:()=>{S.invKind='crn';S.crnGrp='nyl';return viewInv()},users:viewUsers,history:viewHistory,profiles:viewProfiles,paints:viewPaints,tapes:viewTapes,settings:viewSettings,sections:viewSections,layout:viewLayout}[S.tab]||(S.tab.startsWith('g_f_')?()=>viewGroup(S.tab.slice(2)):null)||(CRN_TABS[S.tab]?()=>{S.invKind='crn';S.crnGrp=CRN_TABS[S.tab];return viewInv()}:viewHome);
   if(S.loaded&&!window.__fixW&&(isAdmin||curApp())&&Object.keys(S.periods).length){window.__fixW=true;setTimeout(fixLearnedW,800)}
-  closePick();const __sy=window.scrollY,__same=S.__lt===S.tab+'|'+(S.sub||'')+'|'+(S.invSub||'');m.innerHTML=v();if(__same)S.__sy=__sy;else S.__sy=null;if(S.goQty){S.goQty=0;const an=m.querySelector('#pfAnchor');if(an)setTimeout(()=>{const tl=m.querySelector('.pinl')&&m.querySelector('#msGrid .ptile.on');const y=tl?tl.getBoundingClientRect().top+window.scrollY-innerHeight*0.2:an.getBoundingClientRect().top+window.scrollY-(innerWidth<=640?10:80);window.scrollTo({top:Math.max(0,y),behavior:'smooth'})},30)}S.__lt=S.tab+'|'+(S.sub||'')+'|'+(S.invSub||'');
+  closePick();const __sy=window.scrollY,__same=S.__lt===S.tab+'|'+(S.sub||'')+'|'+(S.invSub||'');m.innerHTML=v();if(__same)S.__sy=__sy;else S.__sy=null;if(S.goQty){S.goQty=0;const an=m.querySelector('#pfAnchor');if(an)setTimeout(()=>{const tl=m.querySelector('.pinl')&&m.querySelector('#msGrid .ptile.on');const y=tl?tl.getBoundingClientRect().top+window.scrollY-innerHeight*0.2:an.getBoundingClientRect().top+window.scrollY-(((document.querySelector('.topbar')||{}).offsetHeight||0)+8);window.scrollTo({top:Math.max(0,y),behavior:'smooth'})},30)}S.__lt=S.tab+'|'+(S.sub||'')+'|'+(S.invSub||'');
   bind();fillNames();updateChrome();addSearch();m.querySelectorAll('input[data-pick]').forEach(attachPick);m.querySelectorAll('input[data-lead]').forEach(el=>el.oninput=()=>{S.settings.lead=S.settings.lead||{};S.settings.lead[norm(el.dataset.lead)]=toNum(el.value);save('cfg/settings')});centerChipsLater(m);
 }
 /* ======================= Search (all lists) ======================= */
@@ -2477,7 +2524,7 @@ function sgHome(){const u=curApp();const nm=(u&&(u.name||u.username))||(me&&me.n
         const who=t.person||uName(t.u);return g+`<div class="sgact"><span class="sgai ${dir}">${I(dir==='out'?'up':'down')}</span><span class="sgat"><span><b>${esc(who)}</b> <span class="ltr">${fmt(toNum(t.qty),toNum(t.qty)%1?1:0)}</span> ${unit(t)} <b class="ltr">${esc(txLabel(t.sec,t.key))}</b> ${dir==='out'?'دەرێخست':'داخل کر'}</span><small class="ltr">${t.at?ap(new Date(t.at)):''}</small></span></div>`}).join('')}</section>`}}
   const RI=rootItems();
   return `<div class="home sgh">${hero}${tiles}${hd[0]||''}${lowH||actH?`<div class="sgtwo">${lowH}${actH}</div>`:''}<h3 class="sgsec">بەش</h3><div class="bigs">${RI.map(x=>nodeCard(x.f?'g:'+x.f:'t:'+x.t)).join('')}</div>${hd[1]||''}</div>`}
-function viewHome(){if(wLog())return viewLogHome();if(document.documentElement.dataset.accent==='signal'&&!arrOn()){try{const h=sgHome();if(h)return h}catch(e){console.error(e)}}
+function viewHome(){if(wLog())return viewLogHome();
   const u=curApp();const nm=(u&&(u.name||u.username))||(me&&me.name)||'';const d=new Date();
   const days=['یەکشەمب','دووشەمب','سێشەمب','چارشەمب','پێنجشەمب','ئەینی','شەمبی'];
   const RI=rootItems();const hd=homeDash().split('\u0001');
@@ -2763,9 +2810,28 @@ function updateChrome(){
   if(locked){bn.innerHTML='';document.body.classList.remove('hasnav');return}
   const ro=rootOf(S.tab);
   const items=[['home','سەرەکی','grid',S.tab==='home',''],...rootItems().map(x=>x.f?['g_'+x.f,FOLDERS[x.f].t,FOLDERS[x.f].ic,ro==='g:'+x.f,FOLDERS[x.f].emo||'']:[x.t,(SECTIONS.find(z=>z.tab===x.t)||{}).t||'',(SECTIONS.find(z=>z.tab===x.t)||{}).ic||'grid',ro==='t:'+x.t,(SECTIONS.find(z=>z.tab===x.t)||{}).emo||''])];
-  const lg=document.querySelector('.topbar .logo');bn.innerHTML=`<div class="sbrand">${lg?lg.outerHTML:''}<div><b>حیسابێ سبغ و لسقێ</b><small>کارگەها ئالەمینیۆمێ</small></div></div><div class="sbl">بەش</div>`+items.map(([t,l,ic,on,emo])=>`<button data-bn="${t}" class="${on?'on':''}">${emo?`<span class="ico bemo">${emo}</span>`:I(ic)}<span>${esc(l)}</span></button>`).join('');document.body.classList.add('hasnav');
-  bn.querySelectorAll('[data-bn]').forEach(b=>b.onclick=()=>{const t=b.dataset.bn;if(/^inv/.test(t))go(t,landSub(t));else go(t)});
+  const lg=document.querySelector('.topbar .logo');bn.innerHTML=`<div class="sbrand">${lg?lg.outerHTML:''}<div><b>حیسابێ سبغ و لسقێ</b><small>کارگەها ئالەمینیۆمێ</small></div></div><div class="sbl">بەش</div>`+items.map(([t,l,ic,on,emo])=>{const nid=t.startsWith('g_')?'g:'+t.slice(2):t==='home'?'':'t:'+t;const tr=nid?navTree(nid,1):'';return `<button data-bn="${t}" class="${on?'on':''}${tr?' hastr':''}"${tr?` aria-expanded="${navIsOpen(nid)}"`:''}>${emo?`<span class="ico bemo">${emo}</span>`:I(ic)}<span>${esc(l)}</span>${tr?`<i class="ncar" aria-hidden="true"></i>`:''}</button>${tr&&navIsOpen(nid)?tr:''}`}).join('');document.body.classList.add('hasnav');
+  bn.querySelectorAll('[data-bn]').forEach(b=>b.onclick=()=>{const t=b.dataset.bn;if(b.classList.contains('hastr')&&navTreeOn()){const nid=t.startsWith('g_')?'g:'+t.slice(2):'t:'+t;navToggle(nid,S.tab===t||rootOf(S.tab)===nid)}if(/^inv/.test(t))go(t,landSub(t));else go(t)});
+  bn.querySelectorAll('[data-nt]').forEach(b=>b.onclick=()=>{const t=b.dataset.nt,sb=b.dataset.ns,nid=b.dataset.nid;if(nid&&b.dataset.kids)navToggle(nid,b.classList.contains('on'));if(sb)go(t,sb);else if(/^inv/.test(t))go(t,landSub(t));else go(t)});
 }
+/* ---- side menu as folders (desktop, signal theme) ---- */
+function navTreeOn(){return document.documentElement.dataset.accent==='signal'&&window.matchMedia('(min-width:1001px)').matches}
+let NAVOPEN=null;function navOpenSet(){if(!NAVOPEN){try{NAVOPEN=new Set(JSON.parse(localStorage.getItem('bandorder-navopen')||'[]'))}catch(e){NAVOPEN=new Set()}}return NAVOPEN}
+function navPath(){const p=new Set();try{let id=S.tab.startsWith('g_')?'g:'+S.tab.slice(2):'t:'+S.tab;p.add(id);let g=0;while(PARENT[id]&&g++<10){id='g:'+PARENT[id];p.add(id)}}catch(e){}return p}
+function navIsOpen(nid){if(NAVCLOSED.has(nid))return false;return navOpenSet().has(nid)||navPath().has(nid)}
+function navToggle(nid,wasOn){const O=navOpenSet();if(navIsOpen(nid)&&wasOn){O.delete(nid);NAVCLOSED.add(nid)}else{O.add(nid);NAVCLOSED.delete(nid)}try{localStorage.setItem('bandorder-navopen',JSON.stringify([...O]))}catch(e){}}
+const NAVCLOSED=new Set();
+const NAV_SUB={out:['دەرئێخستن','up'],in:['داخلکرن','down'],stock:['مەخزەن و ڕاپۆرت','box'],rcv:['گەهشتن','file'],outlog:['تۆمار','clock'],mlog:['تۆمار','clock'],mday:['ڕۆژانە','clock'],mrep:['ڕاپۆرت','chart'],mreq:['داخوازی','file'],items:['کەرەستە','layers'],tstk:['ستۆک','box']};
+function navCurSub(tab){try{const g=CRN_TABS[tab];const k=tab==='invTape'?'tape':tab==='invMisc'?'misc':g?'crn_'+g:'paint';return (S.invSubK||{})[k]||''}catch(e){return ''}}
+function navSubs(tab){try{const g=CRN_TABS[tab];const L=g?inCtx('crn',g,()=>miscSubList()):tab==='invMisc'?inCtx('misc',null,()=>miscSubList()):/^inv(Paint|Tape)$/.test(tab)?inCtx(tab==='invPaint'?'paint':'tape',null,()=>invSubList()):[];return L.filter(k=>NAV_SUB[k])}catch(e){return []}}
+function navTree(nid,d){if(!navTreeOn()||d>4)return '';let rows=[];
+  if(nid.startsWith('g:')){const f=nid.slice(2);rows=visKids(f).map(id=>{
+      if(id.startsWith('g:')){const F=FOLDERS[id.slice(2)]||{};const sub=navTree(id,d+1);const on=S.tab==='g_'+id.slice(2);const op=sub&&!NAVCLOSED.has(id);
+        return `<button class="nrow${on?' on':''}" data-nt="g_${id.slice(2)}" data-nid="${id}"${sub?` data-kids="1" aria-expanded="${!!op}"`:''} style="--d:${d}">${F.emo?`<span class="ico bemo">${F.emo}</span>`:I(F.ic||'grid')}<span>${esc(F.t||'')}</span>${sub?'<i class="ncar" aria-hidden="true"></i>':''}</button>${op?sub:''}`}
+      const tab=id.slice(2),x=SECTIONS.find(z=>z.tab===tab);if(!x)return '';const subs=/^inv/.test(tab)?navSubs(tab):[];const on=S.tab===tab;const op=subs.length>1&&navIsOpen(id)&&!NAVCLOSED.has(id);const onA=on&&subs.length>1&&op&&subs.includes(navCurSub(tab));
+      const ic=x.emo?`<span class="ico bemo">${x.emo}</span>`:x.custom&&CRN_G[CRN_TABS[tab]]?`<span class="ico bemo">${CRN_G[CRN_TABS[tab]].ic}</span>`:I(x.ic||'box');
+      return `<button class="nrow${on&&!onA?' on':''}${onA?' cur':''}" data-nt="${tab}" data-nid="${id}"${subs.length>1?` data-kids="1" aria-expanded="${!!op}"`:''} style="--d:${d}">${ic}<span>${esc(x.t)}</span>${subs.length>1?'<i class="ncar" aria-hidden="true"></i>':''}</button>${op?subs.map(k=>{const cur=on&&navCurSub(tab)===k;return `<button class="nrow nact${cur?' on':''}" data-nt="${tab}" data-ns="${k}" style="--d:${d+1}">${I(NAV_SUB[k][1])}<span>${NAV_SUB[k][0]}</span></button>`}).join(''):''}`}).filter(Boolean)}
+  return rows.length?`<div class="ntree">${rows.join('')}</div>`:''}
 function sortedPeriods(){return Object.values(S.periods).sort((a,b)=>cmpS(b.start,a.start)||cmpS(b.createdAt,a.createdAt))}
 
 function viewPeriods(){
@@ -5463,7 +5529,7 @@ $('#main').addEventListener('click',async e=>{
 (()=>{const h=location.hash.slice(1);const t=Object.keys(HASH).find(k=>HASH[k]===h);if(t)S.tab=t})();
 if(SB_ON&&'serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 /* ---- update check: tell the user when a newer version is on the server ---- */
-const APP_BUILD='202612042231';
+const APP_BUILD='202612042239';
 async function checkUpdate(){if(location.protocol!=='https:'||APP_BUILD.startsWith('__'))return;try{const r=await fetch('./index.html?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const APP_BUILD='([^']+)'/);
   if(m&&m[1]!==APP_BUILD&&!document.getElementById('updBar')){const d=document.createElement('div');d.id='updBar';d.className='updbar';d.innerHTML='<span>🔄 وەشانەکا نوو یا ئەپێ هەیە</span><button class="btn pri" type="button">نووکرن</button>';d.querySelector('button').onclick=()=>{location.replace(location.pathname+'?u='+Date.now())};document.body.appendChild(d)}}catch(e){}}
 setTimeout(checkUpdate,4000);setInterval(checkUpdate,5*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
