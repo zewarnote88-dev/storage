@@ -1201,6 +1201,53 @@ html[data-sys=plant][data-accent=signal] body.hasnav .bnav button .ico{width:20p
 html[data-sys=plant][data-accent=signal] body.hasnav .bnav button:hover{background:var(--card2);color:var(--ink);font-size:.92rem}
 html[data-sys=plant][data-accent=signal] body.hasnav .bnav button.on{background:#C2410C;color:#fff;font-weight:700}
 }
+/* ===== OUT/IN form polish (signal) ===== */
+html[data-sys=plant][data-accent=signal] .tapeform .tstep{margin:0;padding:16px 2px;border-top:1px solid var(--td-line)}
+html[data-sys=plant][data-accent=signal] .tapeform .tstep:first-child{border-top:0;padding-top:6px}
+html[data-sys=plant][data-accent=signal] .tapeform .tstep .lb{font-size:.95rem;font-weight:700;color:var(--ink);margin:0 2px 10px}
+html[data-sys=plant][data-accent=signal] .tapeform .tstep .lb .muted{font-weight:500;font-size:.8rem}
+html[data-sys=plant][data-accent=signal] .selpaint{background:#15202B;border:0;color:#EEF0EC;box-shadow:none;border-radius:20px;padding:14px;margin:6px 0 8px}
+html[data-sys=plant][data-accent=signal] .selpaint .splb{color:#F8A574;font-weight:600}
+html[data-sys=plant][data-accent=signal] .selpaint b{color:#EEF0EC}
+html[data-sys=plant][data-accent=signal] .selpaint .muted{color:#C9D0CC}
+html[data-sys=plant][data-accent=signal] .selpaint .sw.big{border:2px solid rgba(238,240,236,.25)!important;border-radius:14px}
+html[data-sys=plant][data-accent=signal] .selpaint .spch{background:rgba(238,240,236,.1);border:1px solid rgba(238,240,236,.22);color:#EEF0EC;min-height:40px;border-radius:12px}
+html[data-sys=plant][data-accent=signal][data-theme=dark] .selpaint{background:#1D2730;border:1px solid var(--line)}
+html[data-sys=plant][data-accent=signal] .stockbox{background:var(--card2);border:0;border-radius:16px;padding:12px 16px;margin:0 0 4px}
+html[data-sys=plant][data-accent=signal] .stockbox .v{font-variant-numeric:tabular-nums;color:var(--good)}
+html[data-sys=plant][data-accent=signal] .stockbox.empty .v{color:var(--bad)}
+html[data-sys=plant][data-accent=signal] .stockbox.empty{background:color-mix(in srgb,var(--bad) 10%,var(--card))}
+html[data-sys=plant][data-accent=signal] .tapeform .useg{max-width:none;background:var(--card2);border:0;border-radius:16px;padding:4px}
+html[data-sys=plant][data-accent=signal] .tapeform .useg .chip{min-height:46px;border-radius:12px;font-weight:600;font-size:.95rem;color:var(--ink)}
+html[data-sys=plant][data-accent=signal] .tapeform .useg .chip:not(.on){background:transparent;border:0}
+html[data-sys=plant][data-accent=signal] .tapeform .useg .chip.on{background:var(--ink);color:var(--bg);box-shadow:none}
+html[data-sys=plant][data-accent=signal] .qbox{display:flex;flex-direction:column;gap:10px}
+html[data-sys=plant][data-accent=signal] .qstep{grid-template-columns:58px 1fr 58px;gap:8px}
+html[data-sys=plant][data-accent=signal] .qstep>.btn{height:58px;border-radius:16px;background:var(--card2);border:0;color:var(--ink);font-size:1.6rem;font-weight:500}
+html[data-sys=plant][data-accent=signal] .qstep>.btn:hover{background:var(--line)}
+html[data-sys=plant][data-accent=signal] .qin input{height:58px!important;border-radius:16px;background:var(--field);border:1.5px solid var(--line);font-size:1.6rem!important;font-weight:700;font-variant-numeric:tabular-nums}
+html[data-sys=plant][data-accent=signal] .qin input:focus{border-color:var(--accent);box-shadow:0 0 0 4px var(--ring);outline:0}
+html[data-sys=plant][data-accent=signal] .qgrid{gap:8px}
+html[data-sys=plant][data-accent=signal] .qgrid .chip{min-height:44px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-weight:600;font-size:.9rem;font-variant-numeric:tabular-nums;color:var(--ink)}
+html[data-sys=plant][data-accent=signal] .qgrid .chip:hover{border-color:var(--line2);background:var(--card2)}
+html[data-sys=plant][data-accent=signal] .qgrid .chip.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+html[data-sys=plant][data-accent=signal] .tapeform .bigsel,html[data-sys=plant][data-accent=signal] .tapeform .tstep>input:not(#pfSearch):not(#msSearch),html[data-sys=plant][data-accent=signal] .crnform .crnmeta input,html[data-sys=plant][data-accent=signal] .crnform .crnmeta select{min-height:52px;border-radius:14px;background:var(--field);border:1.5px solid var(--line);font-size:1rem;padding:10px 14px}
+html[data-sys=plant][data-accent=signal] .tapeform .bigsel:focus,html[data-sys=plant][data-accent=signal] .tapeform .tstep>input:focus,html[data-sys=plant][data-accent=signal] .crnform input:focus,html[data-sys=plant][data-accent=signal] .crnform select:focus{border-color:var(--accent);box-shadow:0 0 0 4px var(--ring);outline:0}
+html[data-sys=plant][data-accent=signal] #pfSearch,html[data-sys=plant][data-accent=signal] #msSearch{min-height:48px;border-radius:14px;background:var(--field);border:1.5px solid var(--line)}
+html[data-sys=plant][data-accent=signal] .tapeform .btn.pri.big{min-height:56px;border-radius:16px;font-size:1.05rem;font-weight:700;box-shadow:0 10px 24px -12px rgba(194,65,12,.6);margin-top:6px}
+html[data-sys=plant][data-accent=signal] .ptile{border-radius:18px;border:1px solid var(--line);padding:6px 6px 10px;gap:4px}
+html[data-sys=plant][data-accent=signal] .ptile .ptimg{border-radius:12px;background:var(--card2)}
+html[data-sys=plant][data-accent=signal] .ptile .ptq{font-variant-numeric:tabular-nums}
+html[data-sys=plant][data-accent=signal] .ptile.on{border-color:var(--accent);background:var(--accent-soft);box-shadow:0 0 0 2px var(--accent)}
+html[data-sys=plant][data-accent=signal] .crnbar{background:#15202B;color:#EEF0EC;border:0;border-radius:20px;padding:12px 14px}
+html[data-sys=plant][data-accent=signal][data-theme=dark] .crnbar{background:#1D2730;border:1px solid var(--line)}
+html[data-sys=plant][data-accent=signal] .crnbar.low{box-shadow:inset 0 0 0 2px #E5533D}
+html[data-sys=plant][data-accent=signal] .crnbar .cbi{background:rgba(238,240,236,.1);border-radius:14px}
+html[data-sys=plant][data-accent=signal] .crnbar .cbn b{color:#EEF0EC}
+html[data-sys=plant][data-accent=signal] .crnbar .cbs{border-color:rgba(238,240,236,.16)!important}
+html[data-sys=plant][data-accent=signal] .crnbar .cbs span,html[data-sys=plant][data-accent=signal] .crnbar .cbs small,html[data-sys=plant][data-accent=signal] .crnbar .cbs em{color:#C9D0CC}
+html[data-sys=plant][data-accent=signal] .crnbar .cbs b{color:#EEF0EC;font-variant-numeric:tabular-nums}
+html[data-sys=plant][data-accent=signal] .crnbar .cbc{background:rgba(238,240,236,.1);border:1px solid rgba(238,240,236,.22);color:#EEF0EC;border-radius:12px;min-height:40px}
 /* ===== artboard home (signal) ===== */
 .sgh{max-width:1180px}
 .sgh-hero{position:relative;overflow:hidden;background:#15202B;color:#EEF0EC;border-radius:24px;padding:20px 20px 16px;margin:4px 0 14px}
@@ -5416,7 +5463,7 @@ $('#main').addEventListener('click',async e=>{
 (()=>{const h=location.hash.slice(1);const t=Object.keys(HASH).find(k=>HASH[k]===h);if(t)S.tab=t})();
 if(SB_ON&&'serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 /* ---- update check: tell the user when a newer version is on the server ---- */
-const APP_BUILD='202612042223';
+const APP_BUILD='202612042231';
 async function checkUpdate(){if(location.protocol!=='https:'||APP_BUILD.startsWith('__'))return;try{const r=await fetch('./index.html?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const APP_BUILD='([^']+)'/);
   if(m&&m[1]!==APP_BUILD&&!document.getElementById('updBar')){const d=document.createElement('div');d.id='updBar';d.className='updbar';d.innerHTML='<span>🔄 وەشانەکا نوو یا ئەپێ هەیە</span><button class="btn pri" type="button">نووکرن</button>';d.querySelector('button').onclick=()=>{location.replace(location.pathname+'?u='+Date.now())};document.body.appendChild(d)}}catch(e){}}
 setTimeout(checkUpdate,4000);setInterval(checkUpdate,5*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
