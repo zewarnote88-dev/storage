@@ -12,7 +12,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400&family=Vazirmatn:wght@400;500;600;700&family=Noto+Kufi+Arabic:wght@600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400&family=Vazirmatn:wght@400;500;600;700&family=Noto+Kufi+Arabic:wght@600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root,html[data-theme=light]{
   --bg:#e3e6e9; --card:#f2f3f5; --card2:#e8ebee; --field:#fbfbfc;
@@ -1132,8 +1132,8 @@ html[data-sys=plant] .info,html[data-sys=plant] .note{box-shadow:none}
 @media (min-width:1001px) and (prefers-reduced-motion:reduce){html[data-sys=plant] body.hasnav .bnav,html[data-sys=plant] body.hasnav .bnav *{transition:none!important}html[data-sys=plant] body.hasnav .bnav button:hover .ico{transform:none}}
 /* ===================== SWATCH & SIGNAL — concrete ground, ink, safety-orange (default theme 2026-12) =====================
    Kufi headings, Vazirmatn text, paint shown as real colour chips, tape as rolls. Rides on the plant system. */
-html[data-sys=plant][data-accent=signal]{--r-ctl:12px;--r-pan:18px;--r-big:22px;--sig:#E8590C;--sig-ink:#fff;--sig-soft:#FFF1E8;--rail:#15202B;--head-font:"Noto Kufi Arabic",Vazirmatn,sans-serif}
-html[data-sys=plant][data-accent=signal]:not([data-theme=dark]){--bg:#EEF0EC;--card:#F7F8F5;--card2:#E8EBE5;--field:#FBFBF9;--ink:#15202B;--muted:#4B5560;--line:#D5DAD3;--line2:#C2C8BF;
+html[data-sys=plant][data-accent=signal]{--r-ctl:12px;--r-pan:18px;--r-big:22px;--sig:#E8590C;--sig-ink:#fff;--sig-soft:#FFF1E8;--rail:#15202B;--head-font:"IBM Plex Sans Arabic",Vazirmatn,sans-serif;--font-text:"IBM Plex Sans Arabic",Vazirmatn,"Noto Sans Arabic",system-ui,sans-serif}
+html[data-sys=plant][data-accent=signal]:not([data-theme=dark]){--bg:#EEF0EC;--card:#FBFCFA;--card2:#E8EBE5;--field:#FBFBF9;--ink:#15202B;--muted:#4B5560;--line:#D5DAD3;--line2:#C2C8BF;
   --row-hover:#EEF1EC;--th-ink:#4B5560;--td-line:#E3E7E1;--tab-on:#EEF0EC;--sub-ink:#4B5560;--sub-hover:#E8EBE5;--head:#15202B;--head2:#15202B;
   --accent:#C2410C;--accent2:#9A3409;--accent-soft:#FFF1E8;--ring:rgba(194,65,12,.22);--info-ink:#15202B;--info-line:#D5DAD3;--action-ink:#fff;
   --good:#0B6E69;--good-soft:#DCEFEC;--warn:#9A3A07;--warn-soft:#FFF1E8;--warn-line:#F6C7A9;--normal:#2F6FA8;--normal-soft:#E2ECF6;--rough:#B4570F;--rough-soft:#FBEDE0;--lift:0 10px 26px -14px rgba(21,32,43,.35)}
@@ -1181,11 +1181,21 @@ html[data-sys=plant][data-accent=signal] .hkpi{border-top:1px solid var(--line);
 html[data-sys=plant][data-accent=signal] td span.sw:empty{width:26px;height:26px;border-radius:8px;vertical-align:-8px;border:1px solid rgba(0,0,0,.14);box-shadow:inset 0 -6px 0 rgba(0,0,0,.08)}
 html[data-sys=plant][data-accent=signal] .pcard{border-radius:18px}html[data-sys=plant][data-accent=signal] .pcard .sw.big{width:52px;height:52px;border-radius:14px;box-shadow:inset 0 -10px 0 rgba(0,0,0,.08);border:1px solid rgba(0,0,0,.12)}html[data-sys=plant][data-accent=signal] .pcard.on{box-shadow:0 0 0 3px var(--sig);border-color:var(--sig)}
 html[data-sys=plant][data-accent=signal] .bnav:empty{display:none!important}html[data-sys=plant][data-accent=signal] .wsw{background:var(--card2);border:1px solid var(--line);border-radius:16px;padding:4px}html[data-sys=plant][data-accent=signal] .wsw button{color:var(--ink);font-weight:600;min-height:42px;border-radius:12px;opacity:1}html[data-sys=plant][data-accent=signal] .wsw button.on{background:var(--ink);color:var(--bg);font-weight:700}html[data-sys=plant][data-accent=signal] .wsw.wlog button.on{background:var(--accent);color:var(--action-ink)}
+html[data-sys=plant][data-accent=signal] body{font-family:var(--font-text)}
+html[data-sys=plant][data-accent=signal] .bigc .bic{background:var(--tc);color:#fff;border-radius:14px;width:50px;height:50px}
+html[data-sys=plant][data-accent=signal] .bigc .bic svg,html[data-sys=plant][data-accent=signal] .bigc .bic .ico{color:#fff;stroke:currentColor}
+.sghero{position:relative;overflow:hidden}.sghero>*{position:relative}
+.sghero .sgdeco{position:absolute!important;left:-16px;top:-16px;display:grid;grid-template-columns:repeat(3,26px);gap:6px;opacity:.95;pointer-events:none}
+.sghero .sgdeco i{display:block;height:26px;border-radius:8px}
+.sghero:has(.sgdeco) .sgl{padding-left:0}.sghero:has(.sgdeco)>span:nth-child(2){padding-left:84px}
+.sghero .sgdate{display:inline-block;font-size:.74rem;color:#C9D0CC;background:rgba(238,240,236,.1);border-radius:999px;padding:3px 10px}
+.sghero .sgname{display:block;font-size:1.35rem;font-weight:700;line-height:1.4;margin-top:8px;color:#EEF0EC}
+.sghero .sgsum{display:block;font-size:.85rem;color:#C9D0CC;margin-top:2px}
 .sghero{background:#15202B;color:#EEF0EC;border-radius:24px;padding:18px 20px;margin-bottom:14px}
 html[data-theme=dark] .sghero{background:#1D2730}
 .sghero .sgl{font-size:.8rem;color:#A9B3BC}
 .sghero .sgd{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
-.sghero .sgd b{font-family:"Noto Kufi Arabic",Vazirmatn,sans-serif;font-weight:800;font-size:2.6rem;line-height:1.1}
+.sghero .sgd b{font-family:"IBM Plex Sans Arabic",Vazirmatn,sans-serif;font-weight:700;font-size:2.6rem;line-height:1.1}
 .sghero .sgd span{color:#CFD6DB}
 .sghero .sgt{text-align:left;font-variant-numeric:tabular-nums}
 .sghero .sgt b{font-size:1.25rem}.sghero .sgt small{display:block;color:#A9B3BC}
@@ -2364,7 +2374,12 @@ function sgHero(r){try{if(document.documentElement.dataset.accent!=='signal')ret
   const used=Object.values(paintUse()).reduce((a,v)=>a+(v||0),0);const days=used>0?Math.floor(r.totKg/(used/90)):null;
   const top=P.slice(0,12),rest=P.slice(12).reduce((a,x)=>a+x.kg,0);
   const seg=top.map(x=>`<span title="${esc(x.name)} · ${fmt(x.kg,0)} کگ" style="flex:${x.kg.toFixed(1)};background:${paintHex(x.name)||'#7A848C'}"></span>`).join('')+(rest>0?`<span title="یێن دی" style="flex:${rest.toFixed(1)};background:#4B5560"></span>`:'');
+  const _d=new Date(),_h=_d.getHours(),_au=(typeof curApp==='function'&&curApp())||null,_nm=_au?(_au.name||_au.username||''):'';
+  const _wd=['یەکشەمب','دووشەمب','سێشەمب','چارشەمب','پێنجشەمب','ئەینی','شەمبی'][_d.getDay()],_mo=['کانوونا دووێ','شوبات','ئادار','نیسان','گولان','حزیران','تیرمەه','تەباخ','ئەیلوول','چریا ئێکێ','چریا دووێ','کانوونا ئێکێ'][_d.getMonth()];
+  const _gr=_h<12?'بەیانی باش':_h<18?'ڕۆژا تە باش':'ئێڤارا تە باش';const _low=P.filter(x=>x.kg<25).length;
+  const _deco=top.length<4?'':Array.from({length:9},(_,i)=>top[i%top.length]).map(x=>`<i style="background:${paintHex(x.name)||'#4B5560'}"></i>`).join('');
   return `<button type="button" class="sghero" data-go="invPaint" data-gsub="stock" style="display:block;width:100%;border:0;text-align:right;font:inherit;cursor:pointer">
+   ${_deco?`<span class="sgdeco" aria-hidden="true">${_deco}</span>`:''}
    <span style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start"><span><span class="sgl">${days!=null?'مەخزەنا سبغێ بەسە بۆ':'سبغ ل مەخزەنێ'}</span><span class="sgd">${days!=null?`<b class="ltr">${fmt(days,0)}</b><span>ڕۆژان</span>`:`<b class="ltr">${fmt(r.totKg/1000,1)}</b><span>تۆن</span>`}</span></span>
    <span class="sgt"><b class="ltr">${fmt(r.totKg/1000,1)}</b> <small style="display:inline">تۆن</small><small>${fmt(P.reduce((a,x)=>a+x.cart,0),0)} کارتۆن</small></span></span>
    <span class="sgbar" aria-hidden="true">${seg}</span><span class="sgcap"><span>هەر ڕەنگەک = پشکا وێ ژ مەخزەنێ${days!=null?' · ب پێی بکارئینانا 90 ڕۆژێن دوماهیێ':''}</span><span>${P.length} ڕەنگ</span></span></button>`}catch(e){return ''}}
@@ -5299,7 +5314,7 @@ $('#main').addEventListener('click',async e=>{
 (()=>{const h=location.hash.slice(1);const t=Object.keys(HASH).find(k=>HASH[k]===h);if(t)S.tab=t})();
 if(SB_ON&&'serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 /* ---- update check: tell the user when a newer version is on the server ---- */
-const APP_BUILD='202612040024';
+const APP_BUILD='202612042214';
 async function checkUpdate(){if(location.protocol!=='https:'||APP_BUILD.startsWith('__'))return;try{const r=await fetch('./index.html?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const APP_BUILD='([^']+)'/);
   if(m&&m[1]!==APP_BUILD&&!document.getElementById('updBar')){const d=document.createElement('div');d.id='updBar';d.className='updbar';d.innerHTML='<span>🔄 وەشانەکا نوو یا ئەپێ هەیە</span><button class="btn pri" type="button">نووکرن</button>';d.querySelector('button').onclick=()=>{location.replace(location.pathname+'?u='+Date.now())};document.body.appendChild(d)}}catch(e){}}
 setTimeout(checkUpdate,4000);setInterval(checkUpdate,5*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
