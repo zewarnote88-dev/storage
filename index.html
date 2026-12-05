@@ -1616,7 +1616,8 @@ const pill=t=>`<span class="pill ${t==='P'?'P':t==='N'?'N':'Q'}">${typeLabel(t)}
 const ymdLocal=x=>`${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}-${String(x.getDate()).padStart(2,'0')}`;
 const today=()=>ymdLocal(new Date());
 const addDays=(iso,d)=>{const x=new Date(iso+'T12:00:00');x.setDate(x.getDate()+d);return ymdLocal(x)};
-function maps(){
+let MAPC=null;function maps(){if(MAPC)return MAPC;const r=maps0();MAPC=r;queueMicrotask(()=>{MAPC=null});return r}
+function maps0(){
   const prof0={},alias={},paint={};
   S.profiles.forEach(p=>{prof0[norm(p.code)]=p;const a=profDupKey(p.code);if(a&&!(a in alias))alias[a]=p});
   /* G141 finds G0141 (leading zeros / dashes ignored) when there is no exact match */
@@ -5693,7 +5694,7 @@ $('#main').addEventListener('click',async e=>{
 (()=>{const h=location.hash.slice(1);const t=Object.keys(HASH).find(k=>HASH[k]===h);if(t)S.tab=t})();
 if(SB_ON&&'serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 /* ---- update check: tell the user when a newer version is on the server ---- */
-const APP_BUILD='202612051321';
+const APP_BUILD='202612051327';
 async function checkUpdate(){if(location.protocol!=='https:'||APP_BUILD.startsWith('__'))return;try{const r=await fetch('./index.html?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const APP_BUILD='([^']+)'/);
   if(m&&m[1]!==APP_BUILD&&!document.getElementById('updBar')){const d=document.createElement('div');d.id='updBar';d.className='updbar';d.innerHTML='<span>🔄 وەشانەکا نوو یا ئەپێ هەیە</span><button class="btn pri" type="button">نووکرن</button>';d.querySelector('button').onclick=()=>{location.replace(location.pathname+'?u='+Date.now())};document.body.appendChild(d)}}catch(e){}}
 setTimeout(checkUpdate,4000);setInterval(checkUpdate,5*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
