@@ -2241,14 +2241,14 @@ function viewCust(p){const gs=custGroups(p);const cancel=p.cancel||[];
   ${gs.length?qBar('cq',CQ_F,custS()):''}
   <div id="custList">${custListHTML(p)}</div></div>`}
 const CQ_F=[['all','هەمی'],['k','ژ. داخوازیێ'],['band','Band'],['paint','سبغ']];
-function custS(){if(!S.cq)S.cq={q:S.custQ||'',f:'all',lim:40};return S.cq}
-function custRefresh(p){const l=$('#custList');if(!l)return render();custS().lim=40;l.innerHTML=custListHTML(p)}
+function custS(){if(!S.cq)S.cq={q:S.custQ||'',f:'all',lim:20};return S.cq}
+function custRefresh(p){const l=$('#custList');if(!l)return render();custS().lim=20;l.innerHTML=custListHTML(p)}
 function custListHTML(p){const gs=custGroups(p);const cancel=p.cancel||[];const st=custS();const terms=normQ(st.q).trim().split(' ').filter(Boolean);
   const txt=g=>st.f==='k'?g.k:st.f==='band'?[...g.bands].join(' '):st.f==='paint'?g.paints.map(x=>x.name).join(' '):g.k+' '+[...g.bands].join(' ')+' '+g.paints.map(x=>x.name).join(' ');
   const shown=terms.length?gs.filter(g=>{const t=normQ(txt(g));return terms.every(x=>t.includes(x))}):gs;
   const tot=shown.reduce((a,g)=>{a.rows+=g.rows;a.bars+=g.bars;a.kg+=g.kg;a.pk+=g.paintKg;return a},{rows:0,bars:0,kg:0,pk:0});
   const sum=gs.length?`<div class="ordsum${terms.length?' filt':''}"><div><span>داخوازی</span><b class="ltr">${fmt(shown.length,0)}</b>${terms.length?`<small>ژ ${fmt(gs.length,0)}</small>`:''}</div><div><span>کۆیێ ژماری</span><b class="ltr">${fmt(tot.bars,1)}</b><small>قەد · ${fmt(tot.rows,0)} ڕیز</small></div><div><span>کێشا پڕۆفایلان</span><b class="ltr">${fmt(tot.kg,1)}</b><small>kg</small></div><div><span>سبغا پێتڤی</span><b class="ltr">${fmt(tot.pk,1)}</b><small>kg</small></div></div>`:'';
-  const more=shown.length>st.lim?`<button type="button" class="btn ordmore" data-act="custMore">⬇️ ${fmt(Math.min(shown.length-st.lim,40),0)} داخوازیێن دی نیشان بدە <span class="muted">(${fmt(shown.length-st.lim,0)} ماینە)</span></button>`:'';
+  const more=shown.length>st.lim?`<button type="button" class="btn ordmore" data-act="custMore">⬇️ ${fmt(Math.min(shown.length-st.lim,20),0)} داخوازیێن دی نیشان بدە <span class="muted">(${fmt(shown.length-st.lim,0)} ماینە)</span></button>`:'';
   if(!gs.length)return '<p class="muted">هێشتا چ ئۆردەر نینن.</p>';if(!shown.length)return sum+'<p class="muted" style="text-align:center;padding:14px">چ داخوازی ب ڤێ لێگەڕیانێ نینن.</p>';
   return sum+shown.slice(0,st.lim).map(g=>{const off=g.k&&cancel.includes(g.k);
     return `<div class="card cust${off?' off':''}" style="background:var(--bg)">
@@ -3045,7 +3045,7 @@ function viewOrders(p){
 }
 
 const OQ_F=[['all','هەمی'],['cno','ژ. داخوازیێ'],['ord','Band'],['code','کۆدێ پڕۆفایلی'],['paint','سبغ']];
-function oqS(){if(!S.oq)S.oq={q:'',f:'all',lim:150,from:null};return S.oq}
+function oqS(){if(!S.oq)S.oq={q:'',f:'all',lim:20,from:null};return S.oq}
 function qBar(id,F,st){return `<div class="qbar" data-qbar="${id}"><div class="qbin">${I('search','sm')}<input type="search" id="${id}Q" value="${esc(st.q||'')}" placeholder="لێگەڕیان${st.f&&st.f!=='all'?' ب '+esc((F.find(x=>x[0]===st.f)||[])[1]||''):''}..." aria-label="لێگەڕیان" autocomplete="off"></div>
   <div class="qbf" role="group" aria-label="ل کیژ دا بگەڕێی"><span class="muted">ل کیژ:</span>${F.map(([k,l])=>`<button type="button" class="chip${(st.f||'all')===k?' on':''}" data-qf="${id}" data-k="${k}" aria-pressed="${(st.f||'all')===k}">${l}</button>`).join('')}</div></div>`}
 function oqMatch(o,terms,f){const v=f==='all'?[o.cno,o.ord,o.code,o.paint].join(' '):o[f];const t=normQ(v||'');return terms.every(x=>t.includes(x))}
@@ -3069,7 +3069,7 @@ function ordRowHTML(p,i,prof,paint){const o=p.orders[i];const pp=prof[norm(o.cod
     <td>${cc?pill(cc.type):(o.paint?pill('?'):'')}</td>
     <td><button class="x" data-act="delRow" data-i="${i}" title="ژێبرن">✕</button></td></tr>`}
 function ordBodyHTML(p){const {prof,paint}=maps();const L=ordList(p);const st=oqS();if(!L.length)return `<tr><td colspan="10" class="muted" style="text-align:center;padding:18px">${p.orders.length?'چ ڕیز ب ڤێ لێگەڕیانێ نینن.':'هێشتا چ ئۆردەر نینن.'}</td></tr>`;return L.slice(0,st.lim).map(i=>ordRowHTML(p,i,prof,paint)).join('')}
-function ordMoreHTML(p){const L=ordList(p);const st=oqS();const left=L.length-st.lim;return `${left>0?`<button type="button" class="btn ordmore" data-act="ordMore">⬇️ ${fmt(Math.min(left,300),0)} ڕیزێن دی نیشان بدە <span class="muted">(${fmt(left,0)} ماینە)</span></button>`:''}${st.from!=null?`<button type="button" class="btn ordmore" data-act="ordAll">↩️ هەمی ڕیزان نیشان بدە</button>`:''}`}
+function ordMoreHTML(p){const L=ordList(p);const st=oqS();const left=L.length-st.lim;return `${left>0?`<button type="button" class="btn ordmore" data-act="ordMore">⬇️ ${fmt(Math.min(left,50),0)} ڕیزێن دی نیشان بدە <span class="muted">(${fmt(left,0)} ماینە)</span></button>`:''}${st.from!=null?`<button type="button" class="btn ordmore" data-act="ordAll">↩️ هەمی ڕیزان نیشان بدە</button>`:''}`}
 function ordRefresh(p){const m=$('#main');const b=m.querySelector('#ordBody');if(!b)return render();b.innerHTML=ordBodyHTML(p);const sm=m.querySelector('#ordSum');if(sm)sm.innerHTML=ordSumHTML(p);const mo=m.querySelector('#ordMore');if(mo)mo.innerHTML=ordMoreHTML(p);bindOrdRows(b,p)}
 function bindOrdRows(m,p){m.querySelectorAll('select[data-o]').forEach(el=>el.onchange=()=>{p.orders[+el.dataset.o].unit=el.value;save('periods/'+p.id);ordSumLater(p)});
     m.querySelectorAll('input[data-o]').forEach(el=>el.oninput=()=>{
@@ -3079,7 +3079,7 @@ function bindOrdRows(m,p){m.querySelectorAll('select[data-o]').forEach(el=>el.on
       if(f==='qty'||f==='wkg'||f==='code')ordSumLater(p)})}
 let __osT=0;function ordSumLater(p){clearTimeout(__osT);__osT=setTimeout(()=>{const sm=$('#ordSum');if(sm)sm.innerHTML=ordSumHTML(p)},400)}
 function bindQBars(m,p){m.querySelectorAll('[data-qbar]').forEach(w=>{const id=w.dataset.qbar;const inp=w.querySelector('input');const st=id==='oq'?oqS():custS();let tm;
-  const go=()=>{st.q=inp.value;if(id==='oq'){st.lim=150;ordRefresh(p)}else custRefresh(p)};
+  const go=()=>{st.q=inp.value;if(id==='oq'){st.lim=20;ordRefresh(p)}else custRefresh(p)};
   inp.oninput=()=>{clearTimeout(tm);tm=setTimeout(go,180)};inp.onkeydown=e=>{if(e.key==='Escape'){inp.value='';go()}if(e.key==='Enter'){clearTimeout(tm);go()}};
   w.querySelectorAll('[data-qf]').forEach(b=>b.onclick=()=>{st.f=b.dataset.k;w.querySelectorAll('[data-qf]').forEach(z=>{z.classList.toggle('on',z===b);z.setAttribute('aria-pressed',z===b)});const F=id==='oq'?OQ_F:CQ_F;inp.placeholder='لێگەڕیان'+(st.f!=='all'?' ب '+(F.find(x=>x[0]===st.f)||[])[1]:'')+'...';inp.focus();go()})})}
 
@@ -5329,8 +5329,8 @@ $('#main').addEventListener('click',async e=>{
   }
   else if(act==='delPeriod'&&p){dialog(`<p>ئەرێ تو دڤێت ماوەیا «${esc(p.name)}» ب هەمی ئۆردەرێن وێ ژێببەی؟ ئەڤ کارە ناهێتە ڤەگەڕاندن.</p>`,()=>{delPeriod(p.id);S.cur=null;render()},'ژێببە')}
   else if(act==='addRow'&&p){p.orders.push({ord:'',code:'',paint:'',qty:0,unit:($('#ordUnit')&&$('#ordUnit').value)||'bar'});save('periods/'+p.id);{const st=oqS();if(normQ(st.q).trim()||p.orders.length>st.lim){st.q='';st.from=st.from??(p.orders.length-1)}}render();const ins=$('#main').querySelectorAll(`input[data-o="${p.orders.length-1}"]`);if(ins[1])ins[1].focus()}
-  else if(act==='custMore'&&p){custS().lim+=40;const l=$('#custList');if(l)l.innerHTML=custListHTML(p)}
-  else if(act==='ordMore'&&p){oqS().lim+=300;ordRefresh(p)}
+  else if(act==='custMore'&&p){custS().lim+=20;const l=$('#custList');if(l)l.innerHTML=custListHTML(p)}
+  else if(act==='ordMore'&&p){oqS().lim+=50;ordRefresh(p)}
   else if(act==='ordAll'&&p){oqS().from=null;ordRefresh(p)}
   else if(act==='delRow'&&p){p.orders.splice(+t.dataset.i,1);save('periods/'+p.id);render()}
   else if(act==='clearOrders'&&p){dialog('<p>هەمی ئۆردەرێن ڤێ ماوەیێ ژێببە؟</p>',()=>{p.orders=[];save('periods/'+p.id,100);render()},'ژێببە')}
@@ -5693,7 +5693,7 @@ $('#main').addEventListener('click',async e=>{
 (()=>{const h=location.hash.slice(1);const t=Object.keys(HASH).find(k=>HASH[k]===h);if(t)S.tab=t})();
 if(SB_ON&&'serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 /* ---- update check: tell the user when a newer version is on the server ---- */
-const APP_BUILD='202612051304';
+const APP_BUILD='202612051321';
 async function checkUpdate(){if(location.protocol!=='https:'||APP_BUILD.startsWith('__'))return;try{const r=await fetch('./index.html?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const APP_BUILD='([^']+)'/);
   if(m&&m[1]!==APP_BUILD&&!document.getElementById('updBar')){const d=document.createElement('div');d.id='updBar';d.className='updbar';d.innerHTML='<span>🔄 وەشانەکا نوو یا ئەپێ هەیە</span><button class="btn pri" type="button">نووکرن</button>';d.querySelector('button').onclick=()=>{location.replace(location.pathname+'?u='+Date.now())};document.body.appendChild(d)}}catch(e){}}
 setTimeout(checkUpdate,4000);setInterval(checkUpdate,5*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
