@@ -1578,16 +1578,17 @@ details.logedit{margin-top:14px}details.logedit>summary{cursor:pointer;font-weig
 #printArea .rppg{break-before:page;page-break-before:always}#printArea .rpempty{color:#5B6670}
 #printArea .rpsig{display:flex;gap:10mm;margin-top:16mm;break-inside:avoid}#printArea .rpsig>div{flex:1}#printArea .rpsig i{display:block;border-bottom:1px solid #15202B;height:10mm}#printArea .rpsig b{display:block;font-size:9pt;margin-top:3px}#printArea .rpsig small{color:#5B6670;font-size:8pt}
 /* light business palette — no dark fills */
-#printArea th{background:#E3EDF8!important;color:#1D4E89!important;font-weight:700!important;border-bottom:1.5px solid #1D4E89!important}
-#printArea th.rpbn{background:#F2F6FB!important;color:#1D4E89!important;border-bottom:1px solid #C9D4E0!important}
-#printArea .rphd,#printArea .rpbrand,#printArea .arhd{border-bottom:1.5px solid #1D4E89!important}
-#printArea .rpti h1,#printArea h1{color:#1D4E89!important}
-#printArea h2,#printArea h2.tsec{border-inline-start:3px solid #1D4E89!important;color:#1D4E89!important}
+#printArea{--rpP:#0E3B43;--rpH:#0E3B43;--rpHt:#FFFFFF;--rpA:#2F8F9D;--rpT:#E4F1F2;--rpB:#F0F5F6}
+#printArea th{background:var(--rpH)!important;color:var(--rpHt,var(--rpP))!important;font-weight:700!important;border-bottom:1.5px solid var(--rpA,var(--rpP))!important}
+#printArea th.rpbn{background:var(--rpB)!important;color:var(--rpP)!important;border-bottom:1px solid #C9D4E0!important}
+#printArea .rphd,#printArea .rpbrand,#printArea .arhd{border-bottom:1.5px solid var(--rpP)!important}
+#printArea .rpti h1,#printArea h1{color:var(--rpP)!important}
+#printArea h2,#printArea h2.tsec{border-inline-start:3px solid var(--rpA,var(--rpP))!important;color:var(--rpP)!important}
 #printArea td{border-bottom:1px solid #E3E8EE!important}
 #printArea tbody tr:nth-child(even) td{background:#FAFBFC}
-#printArea tr.tot td{background:#EDF3FA!important;border-top:1.5px solid #1D4E89!important;color:#1D4E89!important}
-#printArea .arsum>div{border-color:#D5DDE6!important}#printArea .arsum b{color:#1D4E89!important}
-#printArea .rpsig i{border-bottom-color:#1D4E89!important}
+#printArea tr.tot td{background:var(--rpT)!important;border-top:1.5px solid var(--rpA,var(--rpP))!important;color:var(--rpP)!important}
+#printArea .arsum>div{border-color:#D5DDE6!important}#printArea .arsum b{color:var(--rpP)!important}
+#printArea .rpsig i{border-bottom-color:var(--rpP)!important}
 </style>
 </head>
 <body>
@@ -2472,10 +2473,10 @@ function xlsxStyleWb(X,wb){const rtl=/[؀-ۿ]/;let anyRtl=false;
     const B={style:'thin',color:{rgb:'D5DDE6'}};const border={top:B,bottom:B,left:B,right:B};
     for(let r=R.s.r;r<=R.e.r;r++){const first=String(val(r,R.s.c)??'');const isTot=r>hr&&/^(total|totals|المجموع|الإجمالي|کۆ|کۆی|هەمی)$/i.test(first.trim());
       for(let c=R.s.c;c<=R.e.c;c++){const a=X.utils.encode_cell({r,c});let z=ws[a];if(!z){if(r<hr)continue;z=ws[a]={t:'s',v:''}}if(typeof z.v==='string'&&rtl.test(z.v))anyRtl=true;
-        if(r<hr){z.s={font:{bold:true,sz:13,color:{rgb:'1D4E89'}}};continue}
-        if(r===hr){z.s={font:{bold:true,color:{rgb:'1D4E89'}},fill:{patternType:'solid',fgColor:{rgb:'E3EDF8'}},alignment:{horizontal:'center',vertical:'center',wrapText:true},border:{...border,bottom:{style:'medium',color:{rgb:'1D4E89'}}}};continue}
+        if(r<hr){z.s={font:{bold:true,sz:13,color:{rgb:'0E3B43'}}};continue}
+        if(r===hr){z.s={font:{bold:true,color:{rgb:'FFFFFF'}},fill:{patternType:'solid',fgColor:{rgb:'0E3B43'}},alignment:{horizontal:'center',vertical:'center',wrapText:true},border:{...border,bottom:{style:'medium',color:{rgb:'2F8F9D'}}}};continue}
         const st={border,alignment:{vertical:'center',horizontal:z.t==='n'?'right':'general'}};if(z.t==='n')z.z=Number.isInteger(z.v)?'#,##0':'#,##0.###';
-        if(isTot)Object.assign(st,{font:{bold:true,color:{rgb:'1D4E89'}},fill:{patternType:'solid',fgColor:{rgb:'EDF3FA'}}});else if((r-hr)%2===0)st.fill={patternType:'solid',fgColor:{rgb:'FAFBFC'}};z.s=st}}
+        if(isTot)Object.assign(st,{font:{bold:true,color:{rgb:'0E3B43'}},fill:{patternType:'solid',fgColor:{rgb:'E4F1F2'}}});else if((r-hr)%2===0)st.fill={patternType:'solid',fgColor:{rgb:'F6F9F9'}};z.s=st}}
     ws['!rows']=ws['!rows']||[];ws['!rows'][hr]={hpt:24};
     ws['!cols']=Array.from({length:nc},(_,i)=>{let m=6;for(let r=R.s.r;r<=Math.min(R.e.r,R.s.r+400);r++){const v=val(r,R.s.c+i);if(v!==undefined&&r>=hr)m=Math.max(m,String(typeof v==='number'?v.toLocaleString('en'):v).length+2)}return {wch:Math.min(46,m)}});
     if(R.e.r>hr)ws['!autofilter']={ref:X.utils.encode_range({s:{r:hr,c:R.s.c},e:{r:R.e.r,c:R.e.c}})}});
