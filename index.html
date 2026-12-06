@@ -1578,16 +1578,16 @@ details.logedit{margin-top:14px}details.logedit>summary{cursor:pointer;font-weig
 #printArea .rppg{break-before:page;page-break-before:always}#printArea .rpempty{color:#5B6670}
 #printArea .rpsig{display:flex;gap:10mm;margin-top:16mm;break-inside:avoid}#printArea .rpsig>div{flex:1}#printArea .rpsig i{display:block;border-bottom:1px solid #15202B;height:10mm}#printArea .rpsig b{display:block;font-size:9pt;margin-top:3px}#printArea .rpsig small{color:#5B6670;font-size:8pt}
 /* light business palette — no dark fills */
-#printArea th{background:#E8EEF5!important;color:#1F3A5F!important;font-weight:700!important;border-bottom:1.5px solid #1F3A5F!important}
-#printArea th.rpbn{background:#F4F7FA!important;color:#1F3A5F!important;border-bottom:1px solid #C9D4E0!important}
-#printArea .rphd,#printArea .rpbrand,#printArea .arhd{border-bottom:1.5px solid #1F3A5F!important}
-#printArea .rpti h1,#printArea h1{color:#1F3A5F!important}
-#printArea h2,#printArea h2.tsec{border-inline-start:3px solid #1F3A5F!important;color:#1F3A5F!important}
+#printArea th{background:#E3EDF8!important;color:#1D4E89!important;font-weight:700!important;border-bottom:1.5px solid #1D4E89!important}
+#printArea th.rpbn{background:#F2F6FB!important;color:#1D4E89!important;border-bottom:1px solid #C9D4E0!important}
+#printArea .rphd,#printArea .rpbrand,#printArea .arhd{border-bottom:1.5px solid #1D4E89!important}
+#printArea .rpti h1,#printArea h1{color:#1D4E89!important}
+#printArea h2,#printArea h2.tsec{border-inline-start:3px solid #1D4E89!important;color:#1D4E89!important}
 #printArea td{border-bottom:1px solid #E3E8EE!important}
 #printArea tbody tr:nth-child(even) td{background:#FAFBFC}
-#printArea tr.tot td{background:#EEF2F7!important;border-top:1.5px solid #1F3A5F!important;color:#1F3A5F!important}
-#printArea .arsum>div{border-color:#D5DDE6!important}#printArea .arsum b{color:#1F3A5F!important}
-#printArea .rpsig i{border-bottom-color:#1F3A5F!important}
+#printArea tr.tot td{background:#EDF3FA!important;border-top:1.5px solid #1D4E89!important;color:#1D4E89!important}
+#printArea .arsum>div{border-color:#D5DDE6!important}#printArea .arsum b{color:#1D4E89!important}
+#printArea .rpsig i{border-bottom-color:#1D4E89!important}
 </style>
 </head>
 <body>
@@ -2472,10 +2472,10 @@ function xlsxStyleWb(X,wb){const rtl=/[؀-ۿ]/;let anyRtl=false;
     const B={style:'thin',color:{rgb:'D5DDE6'}};const border={top:B,bottom:B,left:B,right:B};
     for(let r=R.s.r;r<=R.e.r;r++){const first=String(val(r,R.s.c)??'');const isTot=r>hr&&/^(total|totals|المجموع|الإجمالي|کۆ|کۆی|هەمی)$/i.test(first.trim());
       for(let c=R.s.c;c<=R.e.c;c++){const a=X.utils.encode_cell({r,c});let z=ws[a];if(!z){if(r<hr)continue;z=ws[a]={t:'s',v:''}}if(typeof z.v==='string'&&rtl.test(z.v))anyRtl=true;
-        if(r<hr){z.s={font:{bold:true,sz:13,color:{rgb:'1F3A5F'}}};continue}
-        if(r===hr){z.s={font:{bold:true,color:{rgb:'1F3A5F'}},fill:{patternType:'solid',fgColor:{rgb:'E8EEF5'}},alignment:{horizontal:'center',vertical:'center',wrapText:true},border:{...border,bottom:{style:'medium',color:{rgb:'1F3A5F'}}}};continue}
+        if(r<hr){z.s={font:{bold:true,sz:13,color:{rgb:'1D4E89'}}};continue}
+        if(r===hr){z.s={font:{bold:true,color:{rgb:'1D4E89'}},fill:{patternType:'solid',fgColor:{rgb:'E3EDF8'}},alignment:{horizontal:'center',vertical:'center',wrapText:true},border:{...border,bottom:{style:'medium',color:{rgb:'1D4E89'}}}};continue}
         const st={border,alignment:{vertical:'center',horizontal:z.t==='n'?'right':'general'}};if(z.t==='n')z.z=Number.isInteger(z.v)?'#,##0':'#,##0.###';
-        if(isTot)Object.assign(st,{font:{bold:true,color:{rgb:'1F3A5F'}},fill:{patternType:'solid',fgColor:{rgb:'EEF2F7'}}});else if((r-hr)%2===0)st.fill={patternType:'solid',fgColor:{rgb:'FAFBFC'}};z.s=st}}
+        if(isTot)Object.assign(st,{font:{bold:true,color:{rgb:'1D4E89'}},fill:{patternType:'solid',fgColor:{rgb:'EDF3FA'}}});else if((r-hr)%2===0)st.fill={patternType:'solid',fgColor:{rgb:'FAFBFC'}};z.s=st}}
     ws['!rows']=ws['!rows']||[];ws['!rows'][hr]={hpt:24};
     ws['!cols']=Array.from({length:nc},(_,i)=>{let m=6;for(let r=R.s.r;r<=Math.min(R.e.r,R.s.r+400);r++){const v=val(r,R.s.c+i);if(v!==undefined&&r>=hr)m=Math.max(m,String(typeof v==='number'?v.toLocaleString('en'):v).length+2)}return {wch:Math.min(46,m)}});
     if(R.e.r>hr)ws['!autofilter']={ref:X.utils.encode_range({s:{r:hr,c:R.s.c},e:{r:R.e.r,c:R.e.c}})}});
@@ -4208,10 +4208,12 @@ function stockReportHtml(lang){const T=RPL[lang]||RPL.ar;const r=reportData();co
   const sig=`<div class="rpsig">${[T.s1,T.s2,T.s3].map(l=>`<div><i></i><b>${l}</b><small>${T.dt}: ____ / ____ / ______</small></div>`).join('')}</div>`;
   const card=(l,v,sm)=>`<div><span>${l}</span><b>${v}</b>${sm?`<small>${sm}</small>`:''}</div>`;
   if(K==='paint'){const N=r.paints.filter(x=>x.type==='N'),P=r.paints.filter(x=>x.type!=='N');const kg=L=>sum(L,x=>x.kg);
-    const tb=(lbl,L)=>`<h2>${lbl}<span class="rph2n">${fmt(kg(L),0)} ${T.kg} · ${fmt(sum(L,x=>x.cart),1)} ${T.carts}</span></h2><table data-keep="1"><thead><tr><th>#</th><th>${T.paint}</th><th>${T.pul}</th><th>${T.co}</th><th class="n">${T.carts}</th><th class="n">${T.kgc}</th><th class="n">${T.kg}</th><th class="c">${T.ok}</th><th class="rpnt">${T.note}</th></tr></thead><tbody>
-      ${L.map((x,i)=>`<tr><td>${i+1}</td><td class="ltr"><b>${esc(x.name)}</b></td><td class="ltr">${esc(x.pul)}</td><td class="ltr">${esc(x.co)}</td><td class="n">${fmt(x.cart,1)}</td><td class="n">${fmt(x.kgc)}</td><td class="n"><b>${fmt(x.kg,1)}</b></td><td class="c"><span class="rpbox"></span></td><td class="rpnt"></td></tr>`).join('')||`<tr><td colspan="9">${T.empty}</td></tr>`}
-      ${L.length?`<tr class="tot"><td colspan="4">${T.tot}</td><td class="n">${fmt(sum(L,x=>x.cart),1)}</td><td></td><td class="n">${fmt(kg(L),1)}</td><td></td><td></td></tr>`:''}</tbody></table>`;
-    return head(T.pt)+`<div class="arsum">${card(T.nP,fmt(kg(N),0)+' '+T.kg)}${card(T.rP,fmt(kg(P),0)+' '+T.kg)}${card(T.all,fmt(r.totKg/1000,3)+' '+T.ton,fmt(r.totCart,1)+' '+T.carts)}</div>`+tb(T.nP,N)+tb(T.rP,P)+sig}
+    const coT=(c,g)=>{g=g.slice().sort((a,b)=>String(a.name).localeCompare(String(b.name),undefined,{numeric:true}));return `<table data-keep="1" class="rpbt"><thead><tr><th colspan="8" class="rpbn"><b class="ltr">${esc(c||'—')}</b><span>${fmt(kg(g),0)} ${T.kg} · ${fmt(sum(g,x=>x.cart),1)} ${T.carts}</span></th></tr><tr><th>#</th><th>${T.paint}</th><th>${T.pul}</th><th class="n">${T.carts}</th><th class="n">${T.kgc}</th><th class="n">${T.kg}</th><th class="c">${T.ok}</th><th class="rpnt">${T.note}</th></tr></thead><tbody>
+      ${g.map((x,i)=>`<tr><td>${i+1}</td><td class="ltr"><b>${esc(x.name)}</b></td><td class="ltr">${esc(x.pul)}</td><td class="n">${fmt(x.cart,1)}</td><td class="n">${fmt(x.kgc)}</td><td class="n"><b>${fmt(x.kg,1)}</b></td><td class="c"><span class="rpbox"></span></td><td class="rpnt"></td></tr>`).join('')}
+      <tr class="tot"><td colspan="3">${T.tot}</td><td class="n">${fmt(sum(g,x=>x.cart),1)}</td><td></td><td class="n">${fmt(kg(g),1)}</td><td></td><td></td></tr></tbody></table>`};
+    const sec=(lbl,L,si)=>{const by={};L.forEach(x=>{(by[x.co||'']=by[x.co||'']||[]).push(x)});const order=Object.keys(by).sort((a,b)=>kg(by[b])-kg(by[a]));
+      return `<section class="rpsec${si?' rppg':''}"><h2>${lbl}<span class="rph2n">${fmt(kg(L),0)} ${T.kg} · ${fmt(sum(L,x=>x.cart),1)} ${T.carts}</span></h2>${order.map(c=>coT(c,by[c])).join('')||`<p class="rpempty">${T.empty}</p>`}</section>`};
+    return head(T.pt)+`<div class="arsum">${card(T.nP,fmt(kg(N),0)+' '+T.kg,fmt(sum(N,x=>x.cart),1)+' '+T.carts)}${card(T.rP,fmt(kg(P),0)+' '+T.kg,fmt(sum(P,x=>x.cart),1)+' '+T.carts)}${card(T.all,fmt(r.totKg/1000,3)+' '+T.ton,fmt(r.totCart,1)+' '+T.carts)}</div>`+sec(T.nP,N,0)+sec(T.rP,P,1)+sig}
   const secs=[[T.gN,r.TG.N],[T.gP,r.TG.P],[T.gSN,r.TG.SN],[T.gSP,r.TG.SP]].filter((x,i)=>i<2||x[1].length);
   const brandT=(b,g)=>{g=g.slice().sort((a,c)=>a.w-c.w||a.len-c.len);return `<table data-keep="1" class="rpbt"><thead><tr><th colspan="7" class="rpbn"><b class="ltr">${esc(b)}</b><span>${fmt(sum(g,x=>x.m2),0)} ${T.m2}</span></th></tr><tr><th>#</th><th>${T.w}</th><th>${T.len}</th><th class="n">${T.carts}</th><th class="n">${T.rolls}</th><th class="n">${T.m2}</th><th class="rpnt">${T.note}</th></tr></thead><tbody>
     ${g.map((x,i)=>`<tr><td>${i+1}</td><td class="ltr">${x.w} mm</td><td class="ltr">${esc(x.la||x.len+' m')}</td><td class="n">${fmt(x.boxes,1)}</td><td class="n">${fmt(x.rolls,0)}</td><td class="n"><b>${fmt(x.m2,1)}</b></td><td class="rpnt"></td></tr>`).join('')}
