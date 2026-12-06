@@ -1239,14 +1239,20 @@ html[data-sys=plant][data-accent=signal] body.hasnav .bnav:not(:hover):not(:focu
 .fdnote{font-size:.8rem;color:var(--muted);margin-top:6px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}.linkbtn{border:0;background:none;color:var(--accent);font:inherit;font-weight:600;cursor:pointer;padding:4px}
 .rpctl{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-top:4px}.rpctl label{display:flex;flex-direction:column;gap:4px;font-size:.82rem;font-weight:600;color:var(--muted)}.rpctl input[type=month],.rpctl input[type=date]{min-height:44px;border-radius:12px}
 .rpctl .rpsh{flex-direction:row;align-items:center;gap:8px;min-height:44px;color:var(--ink)}.rpsh input{width:20px;height:20px;accent-color:var(--accent)}
-.rpgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:14px;align-items:start}
-.rpcard{padding:14px 16px}.rph{margin:0 0 6px;font-size:1.05rem;display:flex;align-items:center;gap:8px}
+.rpgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+@media (max-width:900px){.rpgrid{grid-template-columns:1fr}}
+.rpcard{padding:16px 20px}.rph{margin:0 0 6px;font-size:1.05rem;display:flex;align-items:center;gap:8px}
 .rprow{display:grid;grid-template-columns:38px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--td-line,var(--line))}
 .rpic{width:38px;height:38px;border-radius:12px;background:var(--card2);display:flex;align-items:center;justify-content:center;font-size:1.1rem}
 .rpt{display:flex;flex-direction:column;min-width:0}.rpt b{font-size:.92rem}.rpt small{font-size:.76rem;color:var(--muted);line-height:1.5}
 .rpb{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}.rpb .btn{min-height:42px;padding:6px 12px;font-size:.85rem;white-space:nowrap}
 @media (max-width:520px){.rpgrid{grid-template-columns:1fr}.rprow{grid-template-columns:34px minmax(0,1fr) auto;gap:8px}.rpic{width:34px;height:34px}.rpb{flex-direction:column;gap:4px}.rpb .btn{min-height:38px;padding:4px 10px;font-size:.8rem;min-width:66px}}
 .rpb .btn:not(.pri){background:var(--card2);border-color:transparent}.rpf{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}.rpf .chip{min-height:40px}
+.rph{display:flex;align-items:center;gap:12px;margin:0 0 4px}.rph h3{margin:0;font-size:1.05rem}.rph small{font-size:.78rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.rpmark{width:44px;height:44px;border-radius:12px;background:var(--mc);color:#fff;display:flex;align-items:center;justify-content:center;flex:none}.rpmark .ico{width:22px;height:22px;color:#fff}
+html[data-theme=dark] .rpmark[style*="#15202B"]{background:#3A4A57!important}
+.rpdot{width:10px;height:10px;border-radius:3px;background:var(--mc);display:inline-block;margin-inline-end:6px}
+.rpic .ico{width:18px;height:18px;color:var(--muted)}
 /* ===== OUT/IN form polish (signal) ===== */
 html[data-sys=plant][data-accent=signal] .tapeform .tstep{margin:0;padding:16px 2px;border-top:1px solid var(--td-line)}
 html[data-sys=plant][data-accent=signal] .tapeform .tstep:first-child{border-top:0;padding-top:6px}
@@ -2797,22 +2803,29 @@ function viewRcvHub(){if(!S.inv)recomputeInv();const L=rcvHubSecs();if(!L.length
   return `<div class="card hubcard"><div class="hubhd"><h2 style="margin:0">${I('down')} گەهشتن</h2><span class="muted">هەمی بارێن گەهشتی ل ئێک جهـ — بەشێ خۆ هەلبژێرە</span></div>${L.length>1?hubChips(L,cur,'rcvTab'):''}</div><div class="card">${viewRcv()}</div>`}
 function repList(x){const R=[];if(x.k==='paint'||x.k==='tape'){R.push(['rep','📄 ڕاپۆرتا مەخزەنێ']);R.push(['m','🗓 ڕاپۆرتا مەهانە'])}else{R.push(['m','🗓 ڕاپۆرتا مەهانە']);if(x.k==='misc')R.push(['day','📅 ڕۆژانە'])}return R}
 function repHubSecs(){return hubSecs().filter(x=>hubCan(x,['inv_view']))}
+const REP_COL={invPaint:'#C2410C',invTape:'#15202B',invChem:'#0B6E69',invRub:'#5B4FA0',invNyl:'#2F6FA8',invMisc:'#B4570F'};
+function repMeta(x){try{if(x.k==='paint'||x.k==='tape'){const r=inCtx(x.k,null,()=>reportData());return x.k==='paint'?`${fmt(r.totKg,0)} کیلۆ · ${fmt(r.totCart,0)} کارتۆن ل مەخزەنێ`:`${fmt(r.totBoxes,0)} کارتۆن · ${fmt(r.totM2,0)} م² ل مەخزەنێ`}const n=inCtx(x.k,x.g||null,()=>MIv().length);return `${fmt(n,0)} کەرەستە`}catch(e){return ''}}
 function viewRepHub(){if(!S.inv)recomputeInv();const L=repHubSecs();if(!L.length)return '<div class="card muted">چ ڕاپۆرت بۆ تە نینن.</div>';
   if(!L.some(x=>x.tab===S.repTab))S.repTab=L[0].tab;hubCtx(L.find(x=>x.tab===S.repTab));
   const ym=S.repYm||ymNow(),dy=S.repDay||today(),sh=!!S.repShift;
   const MO=['کانوونا دووێ','شوبات','ئادار','نیسان','گولان','حزیران','تیرمەه','تەباخ','ئەیلوول','چریا ئێکێ','چریا دووێ','کانوونا ئێکێ'];const ymTxt=MO[+ym.slice(5,7)-1]+' '+ym.slice(0,4);
-  const row=(x,r,ic,t,d,btns)=>`<div class="rprow"><span class="rpic" aria-hidden="true">${ic}</span><div class="rpt"><b>${t}</b><small>${d}</small></div><div class="rpb">${btns.map(([k,l,pri])=>`<button type="button" class="btn${pri?' pri':''}" data-act="repRun" data-tab="${x.tab}" data-r="${k}">${l}</button>`).join('')}</div></div>`;
-  const PDF='PDF',XLS='Excel';
-  const fsel=S.repF||'all';const LV=fsel==='all'?L:L.filter(x=>x.tab===fsel);
-  const cards=LV.map(x=>{const isPT=x.k==='paint'||x.k==='tape';const nm=esc(x.t);const unit=x.k==='paint'?'سبغ':x.k==='tape'?'لسق':'کەرەستە';const R=[];
-    if(isPT)R.push(row(x,'stock','📦',`چەند ${unit} ل مەخزەنێ هەیە`,'ڕاپۆرتا مەخزەنێ — هەمی جۆر و ژمارێن نوکە',[['stock',PDF,1],['stockx',XLS]]));
-    else R.push(row(x,'mstock','📦','چ ل مەخزەنێ هەیە','لیستا کەرەستەیان و ژمارێن نوکە',[['mstock',PDF,1]]));
-    R.push(row(x,'month','🗓',`ڕاپۆرتا مەهانە — ${ymTxt}`,'چ هات، چ چوو و چ مایە د ڤێ هەیڤێ دا',[['month',PDF,1],['monthx',XLS]]));
-    R.push(row(x,'day','📅',`ڕۆژانە — ${dmy(dy)}${sh?' (٨ → ٨)':''}`,isPT?'هەمی دەرێخستنێن وێ ڕۆژێ: کێ، چ، چەند و کەنگی':'چ هات و چ چوو د وێ ڕۆژێ دا',[['day',PDF,1]]));
-    return `<section class="card rpcard"><h3 class="rph">${x.emo?`<span aria-hidden="true">${x.emo}</span>`:I(x.ic)} ${nm}</h3>${R.join('')}</section>`}).join('');
-  return `<div class="card hubcard"><div class="hubhd"><h2 style="margin:0">${I('chart')} ڕاپۆرت</h2><span class="muted">ڕاپۆرتەکێ هەلبژێرە — PDF ئێکسەر دهێتە دروستکرن.</span></div>
-   <div class="rpctl"><label>🗓 هەیڤ<input type="month" id="repYm" value="${esc(ym)}"></label><label>📅 ڕۆژ<input type="date" id="repDay" value="${esc(dy)}"></label><label class="rpsh"><input type="checkbox" id="repShift"${sh?' checked':''}> ٨ سپێدە → ٨ سپێدا ڕۆژا پاشتر</label></div>${L.length>1?`<div class="chips hubch rpf" role="group" aria-label="بەش"><button type="button" class="chip${fsel==='all'?' on':''}" data-act="hubSet" data-k="repF" data-v="all">هەمی</button>${L.map(x=>`<button type="button" class="chip${x.tab===fsel?' on':''}" data-act="hubSet" data-k="repF" data-v="${x.tab}">${x.emo?`<span aria-hidden="true">${x.emo}</span>`:I(x.ic,'sm')} ${esc(x.t)}</button>`).join('')}</div>`:''}</div>
+  const LV=L;
+  const row=(x,ic,t,d,pdf,xls)=>`<div class="rprow"><span class="rpic" aria-hidden="true">${I(ic)}</span><div class="rpt"><b>${t}</b><small>${d}</small></div><div class="rpb"><button type="button" class="btn pri" data-act="repRun" data-tab="${x.tab}" data-r="${pdf}" aria-label="${esc(t)} — PDF">PDF</button><button type="button" class="btn" data-act="repRun" data-tab="${x.tab}" data-r="${xls}" aria-label="${esc(t)} — Excel">Excel</button></div></div>`;
+  const cards=LV.map(x=>{const isPT=x.k==='paint'||x.k==='tape';const unit=x.k==='paint'?'سبغ':x.k==='tape'?'لسق':'کەرەستە';const col=REP_COL[x.tab]||'#4B5560';
+    const R=[isPT?row(x,'box',`چەند ${unit} ل مەخزەنێ هەیە`,'هەمی جۆر و ژمارێن نوکە','stock','stockx'):row(x,'box','چ ل مەخزەنێ هەیە','لیستا کەرەستەیان و ژمارێن نوکە','mstock','mstockx'),
+      row(x,'calendar',`ڕاپۆرتا مەهانە · ${ymTxt}`,'چ هات، چ چوو و چ مایە د ڤێ هەیڤێ دا','month','monthx'),
+      row(x,'clock',`ڕۆژانە · ${dmy(dy)}${sh&&isPT?' · ٨ → ٨':''}`,isPT?'دەرێخستنێن وێ ڕۆژێ: کێ، چ، چەند و کەنگی':'چ هات و چ چوو د وێ ڕۆژێ دا','day','dayx')];
+    return `<section class="card rpcard"><div class="rph"><span class="rpmark" style="--mc:${col}" aria-hidden="true">${I(x.ic)}</span><div><h3>${esc(x.t)}</h3><small>${repMeta(x)}</small></div></div>${R.join('')}</section>`}).join('');
+  return `<div class="card hubcard"><div class="hubhd"><h2 style="margin:0">ڕاپۆرت</h2><span class="muted">ڕاپۆرتەکێ هەلبژێرە، PDF یان Excel ئێکسەر دهێتە دروستکرن</span></div>
+   <div class="rpctl"><label>هەیڤ<input type="month" id="repYm" value="${esc(ym)}"></label><label>ڕۆژ<input type="date" id="repDay" value="${esc(dy)}"></label><label class="rpsh"><input type="checkbox" id="repShift"${sh?' checked':''}> ٨ سپێدە → ٨ سپێدا ڕۆژا پاشتر</label></div></div>
    <div class="rpgrid">${cards}</div>`}
+async function xlsxSave(name,sheets){const X=await loadXLSX();const wb=X.utils.book_new();sheets.forEach(([n,aoa])=>{const ws=X.utils.aoa_to_sheet(aoa);ws['!cols']=aoa[0].map((_,c)=>({wch:Math.min(40,Math.max(8,...aoa.map(r=>String(r[c]??'').length+2)))}));X.utils.book_append_sheet(wb,ws,String(n).replace(/[\\/?*\[\]:]/g,' ').slice(0,31)||'Sheet')});
+  await saveFile(name,new Uint8Array(X.write(wb,{bookType:'xlsx',type:'array'})),'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')}
+async function repXlsxMStock(){const R=miStockRows();const c=secCfg(curSecTab());const C=c.calcs||[];
+  await xlsxSave(`stock-${secTitle()}-${today().replace(/-/g,'')}.xlsx`,[[secTitle(),[['#','ناڤ','کۆد','پشک','جه','یەکە','ژمارە','کەمترین',...C.map(k=>k.n+(k.u?' ('+k.u+')':''))],...R.map((x,i)=>{const q=miQty(x.id);const V=fxVars(x,q,c);return [i+1,x.name,x.code||'',x.cat||'',x.loc||'',x.unit||'',+(+q).toFixed(3),x.min||'',...C.map(k=>{const v=fxEval(k.e,V);return isNaN(v)?'':+v.toFixed(3)})]})]]])}
+async function repXlsxDay(isPT,dy){if(isPT){const R=olRowsX();const f=olF();
+    await xlsxSave(`out-${S.invKind}-${f.from}${f.ft?'_'+f.ft.replace(':',''):''}.xlsx`,[[S.invKind==='paint'?'Paint OUT':'Tape OUT',[['ڕۆژ','دەم','کەرەستە','ژمارە','یەکە','کێش (kg)','وەرگر','تۆمارکەر','تێبینی'],...R.map(r=>{const t=r.t;const d=t.at?new Date(t.at):null;return [d?ymdLocal(d):r.d,d?ap(d):'',txLabel(t.sec,t.key),toNum(t.qty),t.sec==='cart'||t.sec==='box'?'کارتۆن':t.sec==='kgc'?'کیلۆ':'',t.kg?+(+t.kg).toFixed(2):'',t.person||'',uName(t.u),t.note||'']})]]])}
+  else{const R=miDayRows(dy);await xlsxSave(`daily-${secTitle()}-${dy}.xlsx`,[[secTitle(),[['ڕۆژ','دەم','IN/OUT','ناڤ','کۆد','ژمارە','یەکە','هۆڵ','وەرگر','تۆمارکەر','تێبینی'],...R.map(t=>{const x=miItem(t.key);const d=t.at?new Date(t.at):null;return [d?ymdLocal(d):'',d?ap(d):'',t.dir==='in'?'IN':'OUT',x?x.name:t.key,x?x.code:'',(t.dir==='in'?1:-1)*toNum(t.qty),x?x.unit:'',t.hall||'',t.person||'',uName(t.u),t.note||'']})]]])}}
 /* ===== warehouse sections: close / open built-ins, add custom ones ===== */
 function landSub(tab){try{const g=CRN_TABS[tab];const L=g?inCtx('crn',g,()=>miscSubList()):tab==='invMisc'?inCtx('misc',null,()=>miscSubList()):inCtx(tab==='invPaint'?'paint':'tape',null,()=>invSubList());return L.includes('out')?'out':(L[0]||'menu')}catch(e){return 'menu'}}
 const crnSpec=g=>g==='rub'||g==='nyl';
@@ -5400,7 +5413,7 @@ $('#main').addEventListener('click',async e=>{
   else if(act==='hubSet'){S[t.dataset.k]=t.dataset.v;if(t.dataset.k==='rcvTab')S.rcvK=null;render()}
   else if(act==='repRun'){const x=repHubSecs().find(z=>z.tab===t0.dataset.tab);if(!x)return;S.repTab=x.tab;hubCtx(x);const r=t0.dataset.r;const ym=S.repYm||ymNow(),dy=S.repDay||today();S.mrepYm=ym;S.msDay=dy;
     const fire=a=>{const b=document.createElement('button');b.dataset.act=a;b.hidden=true;$('#main').appendChild(b);b.click();b.remove()};const isPT=x.k==='paint'||x.k==='tape';
-    if(r==='stock')fire('repPdf');else if(r==='stockx')fire('repXlsx');else if(r==='month')fire('mrepPdf');else if(r==='monthx')fire('mrepXlsx');else if(r==='mstock')miPdf('stock');
+    if(r==='stock')fire('repPdf');else if(r==='stockx')fire('repXlsx');else if(r==='month')fire('mrepPdf');else if(r==='monthx')fire('mrepXlsx');else if(r==='mstock')miPdf('stock');else if(r==='mstockx'){try{await repXlsxMStock()}catch(e){toast('⚠️ Excel دروست نەبوو')}}else if(r==='dayx'){try{if(isPT){S.logMode='out';const f=olF();f.from=dy;f.to=S.repShift?addDays(dy,1):dy;f.ft=S.repShift?'08:00':'';f.tt=S.repShift?'08:00':'';f.u='';f.q=''}await repXlsxDay(isPT,dy)}catch(e){toast('⚠️ Excel دروست نەبوو')}}
     else if(r==='day'){if(isPT){S.logMode='out';const f=olF();f.from=dy;f.to=S.repShift?addDays(dy,1):dy;f.ft=S.repShift?'08:00':'';f.tt=S.repShift?'08:00':'';f.u='';f.q='';fire('olPrint')}else miPdf('day')}}
   else if(act==='ordMore'&&p){oqS().lim+=50;ordRefresh(p)}
   else if(act==='ordAll'&&p){oqS().from=null;ordRefresh(p)}
@@ -5766,7 +5779,7 @@ $('#main').addEventListener('click',async e=>{
 (()=>{const h=location.hash.slice(1);const t=Object.keys(HASH).find(k=>HASH[k]===h);if(t)S.tab=t})();
 if(SB_ON&&'serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 /* ---- update check: tell the user when a newer version is on the server ---- */
-const APP_BUILD='202612061005';
+const APP_BUILD='202612061153';
 async function checkUpdate(){if(location.protocol!=='https:'||APP_BUILD.startsWith('__'))return;try{const r=await fetch('./index.html?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const APP_BUILD='([^']+)'/);
   if(m&&m[1]!==APP_BUILD&&!document.getElementById('updBar')){const d=document.createElement('div');d.id='updBar';d.className='updbar';d.innerHTML='<span>🔄 وەشانەکا نوو یا ئەپێ هەیە</span><button class="btn pri" type="button">نووکرن</button>';d.querySelector('button').onclick=()=>{location.replace(location.pathname+'?u='+Date.now())};document.body.appendChild(d)}}catch(e){}}
 setTimeout(checkUpdate,4000);setInterval(checkUpdate,5*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
