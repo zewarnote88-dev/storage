@@ -1572,7 +1572,7 @@ details.logedit{margin-top:14px}details.logedit>summary{cursor:pointer;font-weig
 #printArea td,#printArea td b,#printArea td span{color:#15202B}
 #printArea .pill,#printArea .tag{background:none!important;border:1px solid #CBD2D9!important;color:#15202B!important}
 #printArea h2 .rph2n{float:inline-end;font-weight:500;font-size:9pt;color:#5B6670}
-#printArea th.n,#printArea td.n{text-align:end!important}#printArea th.c,#printArea td.c{text-align:center!important;width:9mm}#printArea th.rpnt,#printArea td.rpnt{width:28mm}
+#printArea th.n,#printArea td.n{text-align:end!important}#printArea th.c,#printArea td.c{text-align:center!important;width:9mm}#printArea th.rpnt,#printArea td.rpnt{width:26%;min-width:45mm}
 #printArea .rpbox{display:inline-block;width:3.2mm;height:3.2mm;border:1px solid #5B6670}
 #printArea table.rpbt{margin-bottom:12px!important}#printArea th.rpbn{background:#E9ECEF!important;color:#15202B!important;font-size:10pt!important}#printArea th.rpbn span{float:inline-end;font-weight:500;color:#5B6670}
 #printArea .rppg{break-before:page;page-break-before:always}#printArea .rpempty{color:#5B6670}
@@ -4229,9 +4229,9 @@ function stockReportHtml(lang){const T=RPL[lang]||RPL.ar;const r=reportData();co
   const sig=`<div class="rpsig">${[T.s1,T.s2,T.s3].map(l=>`<div><i></i><b>${l}</b><small>${T.dt}: ____ / ____ / ______</small></div>`).join('')}</div>`;
   const card=(l,v,sm)=>`<div><span>${l}</span><b>${v}</b>${sm?`<small>${sm}</small>`:''}</div>`;
   if(K==='paint'){const N=r.paints.filter(x=>x.type==='N'),P=r.paints.filter(x=>x.type!=='N');const kg=L=>sum(L,x=>x.kg);
-    const coT=(c,g)=>{g=g.slice().sort((a,b)=>String(a.name).localeCompare(String(b.name),undefined,{numeric:true}));return `<table data-keep="1" class="rpbt"><thead><tr><th colspan="8" class="rpbn"><b class="ltr">${esc(c||'—')}</b><span>${fmt(kg(g),0)} ${T.kg} · ${fmt(sum(g,x=>x.cart),1)} ${T.carts}</span></th></tr><tr><th>#</th><th>${T.paint}</th><th>${T.pul}</th><th class="n">${T.carts}</th><th class="n">${T.kgc}</th><th class="n">${T.kg}</th><th class="c">${T.ok}</th><th class="rpnt">${T.note}</th></tr></thead><tbody>
-      ${g.map((x,i)=>`<tr><td>${i+1}</td><td class="ltr"><b>${esc(x.name)}</b></td><td class="ltr">${esc(x.pul)}</td><td class="n">${fmt(x.cart,1)}</td><td class="n">${fmt(x.kgc)}</td><td class="n"><b>${fmt(x.kg,1)}</b></td><td class="c"><span class="rpbox"></span></td><td class="rpnt"></td></tr>`).join('')}
-      <tr class="tot"><td colspan="3">${T.tot}</td><td class="n">${fmt(sum(g,x=>x.cart),1)}</td><td></td><td class="n">${fmt(kg(g),1)}</td><td></td><td></td></tr></tbody></table>`};
+    const coT=(c,g)=>{g=g.slice().sort((a,b)=>String(a.name).localeCompare(String(b.name),undefined,{numeric:true}));return `<table data-keep="1" class="rpbt"><thead><tr><th colspan="7" class="rpbn"><b class="ltr">${esc(c||'—')}</b><span>${fmt(kg(g),0)} ${T.kg} · ${fmt(sum(g,x=>x.cart),1)} ${T.carts}</span></th></tr><tr><th>#</th><th>${T.paint}</th><th>${T.pul}</th><th class="n">${T.carts}</th><th class="n">${T.kgc}</th><th class="n">${T.kg}</th><th class="rpnt">${T.note}</th></tr></thead><tbody>
+      ${g.map((x,i)=>`<tr><td>${i+1}</td><td class="ltr"><b>${esc(x.name)}</b></td><td class="ltr">${esc(x.pul)}</td><td class="n">${fmt(x.cart,1)}</td><td class="n">${fmt(x.kgc)}</td><td class="n"><b>${fmt(x.kg,1)}</b></td><td class="rpnt"></td></tr>`).join('')}
+      <tr class="tot"><td colspan="3">${T.tot}</td><td class="n">${fmt(sum(g,x=>x.cart),1)}</td><td></td><td class="n">${fmt(kg(g),1)}</td><td></td></tr></tbody></table>`};
     const sec=(lbl,L,si)=>{const by={};L.forEach(x=>{(by[x.co||'']=by[x.co||'']||[]).push(x)});const order=Object.keys(by).sort((a,b)=>kg(by[b])-kg(by[a]));
       return `<section class="rpsec${si?' rppg':''}"><h2>${lbl}<span class="rph2n">${fmt(kg(L),0)} ${T.kg} · ${fmt(sum(L,x=>x.cart),1)} ${T.carts}</span></h2>${order.map(c=>coT(c,by[c])).join('')||`<p class="rpempty">${T.empty}</p>`}</section>`};
     return head(T.pt)+`<div class="arsum">${card(T.nP,fmt(kg(N),0)+' '+T.kg,fmt(sum(N,x=>x.cart),1)+' '+T.carts)}${card(T.rP,fmt(kg(P),0)+' '+T.kg,fmt(sum(P,x=>x.cart),1)+' '+T.carts)}${card(T.all,fmt(r.totKg/1000,3)+' '+T.ton,fmt(r.totCart,1)+' '+T.carts)}</div>`+sec(T.nP,N,0)+sec(T.rP,P,1)+sig}
@@ -4345,9 +4345,9 @@ function rpAlign(pa){const NUM=/^[\s+\-−–]*[\d٠-٩][\d٠-٩.,\s]*(\s*(kg|m�
   pa.querySelectorAll('table').forEach(t=>{const pos=r=>{let c=0;return [...r.cells].map(x=>{const a=c;c+=x.colSpan||1;return [x,a,x.colSpan||1]})};
     const rows=[...t.rows];const hdr=rows.filter(r=>[...r.cells].every(c=>c.tagName==='TH')&&![...r.cells].some(c=>c.colSpan>1));const body=rows.filter(r=>![...r.cells].every(c=>c.tagName==='TH')&&!r.classList.contains('tot'));if(!hdr.length||!body.length)return;
     const n=pos(hdr[hdr.length-1]).length;const isNum=[];for(let c=0;c<n;c++){let any=0,ok=1;body.forEach(r=>pos(r).forEach(([x,a,sp])=>{if(a!==c||sp>1)return;const v=(x.textContent||'').trim();if(!v)return;any=1;if(!NUM.test(v))ok=0}));isNum[c]=any&&ok}
-    rows.forEach(r=>pos(r).forEach(([x,a,sp])=>{if(sp===1&&isNum[a])x.classList.add('rpnum')}))})}
+    const hc=pos(hdr[hdr.length-1]).map(([x])=>(x.textContent||'').trim());rows.forEach(r=>pos(r).forEach(([x,a,sp])=>{if(sp===1&&/^(تێبینی|ملاحظات|Notes)$/.test(hc[a]||''))x.classList.add('rpnt');else if(sp===1&&isNum[a])x.classList.add('rpnum')}))})}
 function rpDropEmptyCols(t){if(t.dataset.keep)return;const rows=[...t.rows];if(rows.length<2)return;const hr=t.tHead&&t.tHead.rows[0];if(!hr)return;if(rows.some(r=>[...r.cells].some(c=>c.colSpan>1)))return;const n=hr.cells.length;if(rows.some(r=>r.cells.length!==n))return;
-  const body=rows.filter(r=>r.parentElement.tagName==='TBODY'&&!r.classList.contains('tot'));if(body.length<1)return;const drop=[];for(let c=0;c<n;c++){if(body.every(r=>!String(r.cells[c].textContent||'').trim()&&!r.cells[c].querySelector('img,svg')))drop.push(c)}
+  const body=rows.filter(r=>r.parentElement.tagName==='TBODY'&&!r.classList.contains('tot'));if(body.length<1)return;const drop=[];for(let c=0;c<n;c++){if(/^(تێبینی|ملاحظات|Notes)$/.test((hr.cells[c].textContent||'').trim()))continue;if(body.every(r=>!String(r.cells[c].textContent||'').trim()&&!r.cells[c].querySelector('img,svg')))drop.push(c)}
   if(!drop.length||drop.length>=n-1)return;rows.forEach(r=>drop.slice().reverse().forEach(c=>r.deleteCell(c)))}
 /* one header for every printed report: logo + company on one side, title + details on the other */
 function rpNormalize(pa){if(pa.querySelector('.alkopo,.mrqpdf'))return;const co=(S.settings.co||{});const u=(curApp&&curApp())||{};
