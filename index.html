@@ -1590,6 +1590,13 @@ details.logedit{margin-top:14px}details.logedit>summary{cursor:pointer;font-weig
 #printArea .arsum>div{border-color:#D5DDE6!important}#printArea .arsum b{color:var(--rpP)!important}
 #printArea .rpsig i{border-bottom-color:var(--rpP)!important}
 #printArea h3.rpsub3{font-size:11pt;font-weight:700;color:var(--rpP);margin:12px 0 6px;padding-bottom:3px;border-bottom:1px solid var(--rpA,var(--rpP))}
+/* report alignment (wins over older rules) */
+#printArea[dir=rtl] th,#printArea[dir=rtl] td{text-align:right!important}
+#printArea[dir=ltr] th,#printArea[dir=ltr] td{text-align:left!important}
+#printArea th.rpnum,#printArea td.rpnum,#printArea th.n,#printArea td.n,#printArea th.c,#printArea td.c{text-align:center!important}
+#printArea td.ltr,#printArea td [dir=ltr],#printArea td .ltr{unicode-bidi:isolate}
+#printArea th.rpbn{text-align:start!important}
+#printArea td,#printArea th{vertical-align:middle!important}
 </style>
 </head>
 <body>
@@ -4333,6 +4340,12 @@ function rpTranslate(root,lang){if(lang!=='ar'&&lang!=='en')return;const k=lang=
   if(!RP_RX){const e=x=>x.replace(/[.*+?^${}()|[\]\\\/]/g,'\\$&');RP_RX=new RegExp('(^|[^\\u0600-\\u06FF\\u200c])('+RP_TR.map(r=>e(r[0])).join('|')+')(?![\\u0600-\\u06FF\\u200c])','g')}
   const M={};RP_TR.forEach(r=>M[r[0]]=r);const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);const L=[];let n;while(n=w.nextNode()){if(n.parentElement&&n.parentElement.closest('.rpco'))continue;if(/[\u0600-\u06FF]/.test(n.textContent))L.push(n)}
   L.forEach(n=>{let t=n.textContent,prev;do{prev=t;t=t.replace(RP_RX,(m,a,b)=>a+M[b][k])}while(t!==prev);n.textContent=t})}
+/* alignment: text columns follow the page direction, number columns are centred — header and cells always match */
+function rpAlign(pa){const NUM=/^[\s+\-−–]*[\d٠-٩][\d٠-٩.,\s]*(\s*(kg|m²|م²|mm|m|%|\*|کیلۆ|كغم))?\s*$/i;
+  pa.querySelectorAll('table').forEach(t=>{const pos=r=>{let c=0;return [...r.cells].map(x=>{const a=c;c+=x.colSpan||1;return [x,a,x.colSpan||1]})};
+    const rows=[...t.rows];const hdr=rows.filter(r=>[...r.cells].every(c=>c.tagName==='TH')&&![...r.cells].some(c=>c.colSpan>1));const body=rows.filter(r=>![...r.cells].every(c=>c.tagName==='TH')&&!r.classList.contains('tot'));if(!hdr.length||!body.length)return;
+    const n=pos(hdr[hdr.length-1]).length;const isNum=[];for(let c=0;c<n;c++){let any=0,ok=1;body.forEach(r=>pos(r).forEach(([x,a,sp])=>{if(a!==c||sp>1)return;const v=(x.textContent||'').trim();if(!v)return;any=1;if(!NUM.test(v))ok=0}));isNum[c]=any&&ok}
+    rows.forEach(r=>pos(r).forEach(([x,a,sp])=>{if(sp===1&&isNum[a])x.classList.add('rpnum')}))})}
 function rpDropEmptyCols(t){if(t.dataset.keep)return;const rows=[...t.rows];if(rows.length<2)return;const hr=t.tHead&&t.tHead.rows[0];if(!hr)return;if(rows.some(r=>[...r.cells].some(c=>c.colSpan>1)))return;const n=hr.cells.length;if(rows.some(r=>r.cells.length!==n))return;
   const body=rows.filter(r=>r.parentElement.tagName==='TBODY'&&!r.classList.contains('tot'));if(body.length<1)return;const drop=[];for(let c=0;c<n;c++){if(body.every(r=>!String(r.cells[c].textContent||'').trim()&&!r.cells[c].querySelector('img,svg')))drop.push(c)}
   if(!drop.length||drop.length>=n-1)return;rows.forEach(r=>drop.slice().reverse().forEach(c=>r.deleteCell(c)))}
@@ -4351,7 +4364,7 @@ function rpNormalize(pa){if(pa.querySelector('.alkopo,.mrqpdf'))return;const co=
 let RP_L=null;
 function printHtml(inner,title){if(!RP_L&&!/class="alkopo"|class="mrqpdf"/.test(inner)){pickPL('PDF',()=>printHtml(inner,title));return}const L=RP_L||PL;RP_L=null;let pa=$('#printArea');if(!pa){pa=document.createElement('div');pa.id='printArea';document.body.appendChild(pa)}
   pa.setAttribute('dir',PL==='en'?'ltr':'rtl');pa.dataset.pl=PL;const tt=String(title||'')+' '+(S.invKind||'');pa.dataset.k=/tape|box|inc|Tape|لسق|شريط/.test(tt)?'tape':/paint|cart|kgc|Paint|سبغ|صبغ/.test(tt)?'paint':'gen';const co=(S.settings.co||{}).name||'';
-  pa.innerHTML=(/class="arhd"|class="mrqpdf"|class="alkopo"/.test(inner)?'':`<div class="rpbrand"><span class="rplg">${LOGO_SVG}</span><div><b>${esc(co||'حیسابێ سبغ و لسقێ')}</b><small>${co?'حیسابێ سبغ و لسقێ · ':''}<span dir="ltr">${arDate()}</span></small></div><span class="rpbar"></span></div>`)+inner;pa.querySelectorAll('table').forEach(t=>{if(t.tHead)return;const r=t.rows[0];if(r&&r.cells.length&&[...r.cells].every(c=>c.tagName==='TH')){const th=t.createTHead();th.appendChild(r)}});try{pa.querySelectorAll('table').forEach(rpDropEmptyCols)}catch(e){}try{rpNormalize(pa)}catch(e){console.warn(e)}try{if(L!=='ku')rpTranslate(pa,L);pa.setAttribute('dir',L==='en'?'ltr':'rtl')}catch(e){console.warn(e)}const old=document.title;if(title)document.title=title;
+  pa.innerHTML=(/class="arhd"|class="mrqpdf"|class="alkopo"/.test(inner)?'':`<div class="rpbrand"><span class="rplg">${LOGO_SVG}</span><div><b>${esc(co||'حیسابێ سبغ و لسقێ')}</b><small>${co?'حیسابێ سبغ و لسقێ · ':''}<span dir="ltr">${arDate()}</span></small></div><span class="rpbar"></span></div>`)+inner;pa.querySelectorAll('table').forEach(t=>{if(t.tHead)return;const r=t.rows[0];if(r&&r.cells.length&&[...r.cells].every(c=>c.tagName==='TH')){const th=t.createTHead();th.appendChild(r)}});try{pa.querySelectorAll('table').forEach(rpDropEmptyCols)}catch(e){}try{rpNormalize(pa)}catch(e){console.warn(e)}try{if(L!=='ku')rpTranslate(pa,L);pa.setAttribute('dir',L==='en'?'ltr':'rtl')}catch(e){console.warn(e)}try{rpAlign(pa)}catch(e){console.warn(e)}const old=document.title;if(title)document.title=title;
   const done=()=>{document.title=old;pa.innerHTML='';pa.removeAttribute('dir');window.removeEventListener('afterprint',done);const ov=$('#iosPr');if(ov)ov.remove()};window.addEventListener('afterprint',done);
   if(isIOS()){iosPrintSheet(pa,title,done);return}
   const go=()=>setTimeout(()=>window.print(),60);try{(document.fonts&&document.fonts.ready?Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,1500))]):Promise.resolve()).then(go)}catch(e){go()}}
