@@ -1598,6 +1598,76 @@ details.logedit{margin-top:14px}details.logedit>summary{cursor:pointer;font-weig
 #printArea th.rpbn{text-align:start!important}
 #printArea td,#printArea th{vertical-align:middle!important}
 tr.pogrp td{background:var(--card2,rgba(127,127,127,.08));padding-top:10px!important}
+/* ===== theme: شیشەیا شەڤێ (aurora) — dark glass dashboard ===== */
+html[data-sys=plant][data-accent=aurora][data-theme]{color-scheme:dark;
+  --bg:#071113;--card:rgba(17,30,33,.62);--card2:rgba(27,42,46,.55);--field:rgba(6,14,16,.62);--ink:#EAF2F2;--muted:#8FA3A5;--line:rgba(255,255,255,.09);--line2:rgba(255,255,255,.16);
+  --row-hover:rgba(255,255,255,.04);--th-ink:#8FA3A5;--td-line:rgba(255,255,255,.06);--tab-on:rgba(255,255,255,.06);--sub-ink:#8FA3A5;--sub-hover:rgba(255,255,255,.05);--head:rgba(5,12,14,.72);--head2:rgba(5,12,14,.72);
+  --accent:#F2707F;--accent2:#FF9AA5;--accent-soft:rgba(242,112,127,.16);--ring:rgba(242,112,127,.32);--action-ink:#1C0B0E;--info-ink:#DDF4F3;--info-line:rgba(63,208,201,.28);
+  --rail:rgba(5,12,14,.78);--sig:#3FD0C9;--sig-ink:#061012;--sig-soft:rgba(63,208,201,.14);--gl-edge:rgba(255,255,255,.12);--gl-sh:0 18px 48px rgba(0,0,0,.45);--shadow:none;--lift:0 18px 48px rgba(0,0,0,.5)}
+html[data-accent=aurora] body,html[data-glass="1"][data-accent=aurora] body{background:
+  radial-gradient(620px 380px at 50% -6%,rgba(56,196,204,.30),transparent 66%),
+  radial-gradient(900px 640px at 105% 105%,rgba(242,112,127,.12),transparent 62%),
+  radial-gradient(900px 640px at -5% 55%,rgba(36,118,128,.16),transparent 62%),
+  #071113!important;background-attachment:fixed!important;min-height:100vh}
+html[data-accent=aurora] .card,html[data-accent=aurora] .tile,html[data-accent=aurora] .kpi,html[data-accent=aurora] .pcard,html[data-accent=aurora] .qcard,html[data-accent=aurora] .dlg,html[data-accent=aurora] .bic{border:1px solid rgba(255,255,255,.08)!important;border-radius:22px!important;
+  background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.015)),var(--card)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 18px 48px rgba(0,0,0,.42)!important;-webkit-backdrop-filter:blur(18px) saturate(1.2);backdrop-filter:blur(18px) saturate(1.2)}
+html[data-accent=aurora] .btn{border-radius:999px}
+html[data-accent=aurora] .btn.pri{background:linear-gradient(180deg,#F58591,#E95D6E)!important;color:#1C0B0E!important;border-color:transparent!important;box-shadow:0 6px 20px rgba(242,112,127,.28)}
+html[data-accent=aurora] .topbar{background:rgba(5,12,14,.55)!important;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-bottom:1px solid rgba(255,255,255,.06)!important}
+html[data-accent=aurora] table th{color:#8FA3A5!important}
+html[data-accent=aurora] input,html[data-accent=aurora] select,html[data-accent=aurora] textarea{border-radius:14px}
+html[data-accent=aurora] .chip.on,html[data-accent=aurora] .seg .on,html[data-accent=aurora] #themeSeg .on{background:rgba(255,255,255,.12)!important;color:#fff!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
+html[data-accent=aurora] .isubs button{border-radius:999px;background:rgba(255,255,255,.04)!important;border-color:rgba(255,255,255,.09)!important;color:var(--ink)!important}
+html[data-accent=aurora] .isubs button.on{background:rgba(242,112,127,.18)!important;border-color:rgba(242,112,127,.55)!important;color:#FFD9DE!important;box-shadow:0 0 0 1px rgba(242,112,127,.15),0 8px 22px rgba(242,112,127,.15)}
+/* aurora home */
+.auhome{display:flex;flex-direction:column;gap:16px;padding-bottom:8px}
+.auhd{display:flex;align-items:center;gap:16px;position:relative}.auhd h1{margin:2px 0 0;font-size:clamp(1.5rem,2.6vw,2.2rem);font-weight:600;letter-spacing:-.01em;color:var(--ink)}.aud{color:var(--muted);font-size:.85rem}
+.auorb{position:absolute;inset-inline-start:50%;top:50%;width:38px;height:38px;margin:-19px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#bff7f3,#2bb7bd 45%,#0b4b52 75%);box-shadow:0 0 28px 8px rgba(56,196,204,.45),0 0 70px 20px rgba(56,196,204,.18)}
+.auhr{margin-inline-start:auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap}.auclock{font-size:clamp(1.8rem,3.4vw,2.8rem);font-weight:700;letter-spacing:.02em;color:var(--ink);font-variant-numeric:tabular-nums}
+.aupill{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.05);color:var(--ink);font:inherit;font-size:.85rem;cursor:pointer}.aupill.warn{border-color:rgba(242,112,127,.45);color:#FFC2C9;background:rgba(242,112,127,.12)}.aupill.sm{cursor:default}
+.augrid{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:16px}.aumain{display:flex;flex-direction:column;gap:16px;min-width:0}.auside{display:flex;flex-direction:column;gap:16px}
+.aucard{border:1px solid rgba(255,255,255,.08);border-radius:24px;padding:18px 20px;background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.015)),rgba(14,26,29,.6);box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 18px 48px rgba(0,0,0,.4);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);color:var(--ink);text-align:start;font:inherit}
+.aucard h2{margin:0;font-size:1.15rem;font-weight:600}.aucard h3{margin:0 0 10px;font-size:1rem;font-weight:600}.aumut{color:var(--muted);font-size:.8rem;font-weight:400}
+.auch-h{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.auflex{flex:1}
+.aubig{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(160deg,#ff8b98,#d9485c);color:#fff;box-shadow:0 8px 20px rgba(242,112,127,.35)}.aubig .ico{width:22px;height:22px}
+.auseg{display:inline-flex;padding:3px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08)}.auseg button{border:0;background:none;color:var(--muted);font:inherit;font-size:.8rem;padding:6px 14px;border-radius:999px;cursor:pointer}.auseg button.on{background:rgba(255,255,255,.14);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
+.aukpi{display:flex;align-items:baseline;gap:12px;margin:14px 0 6px}.aukpi b{font-size:clamp(2.2rem,4.5vw,3.4rem);font-weight:700;line-height:1;color:#fff}.aukpi span{color:var(--muted);font-size:.85rem}
+.aubars{display:flex;align-items:flex-end;gap:6px;height:220px;direction:ltr;padding-top:10px}.aubars.wk{gap:18px}
+.aubar{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px;min-width:0}
+.aubar i{display:block;width:100%;max-width:26px;border-radius:7px 7px 3px 3px;background:linear-gradient(180deg,#F58C98,#B8475A);box-shadow:0 0 16px rgba(242,112,127,.18);opacity:.82}
+.aubar.now i{opacity:1;background:linear-gradient(180deg,#FFC0C8,#F2707F);box-shadow:0 0 22px rgba(242,112,127,.45)}
+.aubar span{font-size:.7rem;color:var(--muted);height:14px;font-variant-numeric:tabular-nums}
+.autiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+.autile{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;align-items:center;gap:8px 10px;padding:14px 16px;border-radius:20px;border:1px solid rgba(255,255,255,.08);background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.012)),rgba(14,26,29,.55);color:var(--ink);font:inherit;text-align:start;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.06);transition:transform .15s,border-color .15s}
+.autile:hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--tc) 45%,transparent)}
+.auti{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;background:color-mix(in srgb,var(--tc) 22%,transparent);color:var(--tc)}.autl{font-size:.8rem;color:#cfdcdc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.autile b{font-size:1.25rem;font-weight:700;color:#fff;align-self:end}.autile b small{font-size:.72rem;font-weight:500;color:var(--muted)}
+.auspk{width:72px;height:24px;justify-self:end;align-self:end;filter:drop-shadow(0 0 6px color-mix(in srgb,var(--tc) 40%,transparent))}
+.aurow{display:flex;align-items:center;gap:14px}.aurow.sp{justify-content:space-between}.aurow>div{display:flex;flex-direction:column;gap:3px}
+.auring{--p:0;width:70px;height:70px;border-radius:50%;display:grid;place-items:center;flex:0 0 auto;background:conic-gradient(#F2707F calc(var(--p)*1%),rgba(255,255,255,.08) 0);position:relative}.auring::before{content:"";position:absolute;inset:7px;border-radius:50%;background:#0d1a1d}.auring b{position:relative;font-size:.95rem}
+.aulist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}.aulist li{display:grid;grid-template-columns:14px 1fr;gap:2px 10px;align-items:center;font-size:.88rem}.aulist li i{width:12px;height:12px;border-radius:50%;border:1.5px solid rgba(255,255,255,.4)}.aulist li em{grid-column:2;font-style:normal;color:var(--muted);font-size:.75rem}
+.auper{display:flex;align-items:center;gap:12px;cursor:pointer;width:100%}.auper>div:first-child{flex:1}.audl{text-align:center}.audl b{display:block;font-size:2.2rem;font-weight:700;color:#3FD0C9;line-height:1}.audl span{font-size:.72rem;color:var(--muted)}
+.aumeter{display:grid;grid-template-columns:64px 1fr auto;align-items:center;gap:10px;margin:8px 0;font-size:.85rem}.aumt{height:8px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden}.aumt i{display:block;height:100%;border-radius:99px}
+.aunav{display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap;padding:8px;border-radius:999px;border:1px solid rgba(255,255,255,.08);background:rgba(10,20,22,.6);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);align-self:center;max-width:100%}
+.aunav button{display:inline-flex;align-items:center;gap:8px;border:0;background:none;color:#d5e2e2;font:inherit;font-size:.85rem;padding:7px 14px;border-radius:999px;cursor:pointer}.aunav button:hover{background:rgba(255,255,255,.08)}
+.aunic{width:24px;height:24px;display:grid;place-items:center}.aunic svg,.aunic img{width:24px;height:24px}
+@media (max-width:980px){.augrid{grid-template-columns:1fr}.aubars{height:170px;gap:3px}.auorb{display:none}}
+@media (max-width:560px){.autiles{grid-template-columns:1fr 1fr}.auhd{flex-wrap:wrap}.auhr{width:100%;justify-content:space-between}.aunav{border-radius:22px}.aunav button{padding:6px 10px;font-size:.8rem}}
+.auduo{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.autop{display:flex;align-items:flex-end;gap:10px;height:200px;direction:ltr;padding-top:8px}
+.autb{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px}
+.autb i{display:block;width:100%;max-width:34px;border-radius:10px 10px 4px 4px;background:linear-gradient(180deg,#6FF0E6,#1E8C8F);box-shadow:0 0 18px rgba(63,208,201,.22);position:relative}
+.autb i::after{content:"";position:absolute;left:50%;top:-14px;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:var(--sw,transparent);box-shadow:0 0 0 2px rgba(255,255,255,.18)}
+.autb:first-child i{background:linear-gradient(180deg,#A6FFF7,#2BB7BD);box-shadow:0 0 26px rgba(63,208,201,.45)}
+.autb em{font-style:normal;font-size:.72rem;color:#cfe;font-variant-numeric:tabular-nums;order:-1}.autb:has(i[style*="--sw"]) em{margin-bottom:12px}
+.autb span{font-size:.68rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.auarea{width:100%;height:170px;display:block;margin-top:6px}.auax{display:flex;justify-content:space-between;color:var(--muted);font-size:.72rem;direction:ltr}
+@media (max-width:980px){.auduo{grid-template-columns:1fr}}
+.autiles{grid-template-columns:repeat(5,minmax(0,1fr))}
+.autl{white-space:normal!important;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.autile{grid-template-columns:auto 1fr;grid-template-rows:auto 1fr auto}.autile b{grid-column:1/-1}.autile .auspk{grid-column:1/-1;width:100%;height:26px;justify-self:stretch}
+@media (max-width:1180px){.autiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:560px){.autiles{grid-template-columns:1fr 1fr}}
 </style>
 </head>
 <body>
@@ -2686,7 +2756,68 @@ function sgHome(){const u=curApp();const nm=(u&&(u.name||u.username))||(me&&me.n
         const who=t.person||uName(t.u);return g+`<div class="sgact"><span class="sgai ${dir}">${I(dir==='out'?'up':'down')}</span><span class="sgat"><span><b>${esc(who)}</b> <span class="ltr">${fmt(toNum(t.qty),toNum(t.qty)%1?1:0)}</span> ${unit(t)} <b class="ltr">${esc(txLabel(t.sec,t.key))}</b> ${dir==='out'?'دەرێخست':'داخل کر'}</span><small class="ltr">${t.at?ap(new Date(t.at)):''}</small></span></div>`}).join('')}</section>`}}
   const RI=rootItems();
   return `<div class="home sgh">${hero}${tiles}${hd[0]||''}${lowH||actH?`<div class="sgtwo">${lowH}${actH}</div>`:''}<h3 class="sgsec">بەش</h3><div class="bigs">${RI.map(x=>nodeCard(x.f?'g:'+x.f:'t:'+x.t)).join('')}</div>${hd[1]||''}</div>`}
-function viewHome(){if(wLog())return viewLogHome();
+/* ===== aurora home: dashboard like a glass control panel ===== */
+function auSpark(v,c){const n=v.length,mx=Math.max(1e-9,...v),mn=Math.min(...v),W=72,H=24;const pts=v.map((y,i)=>[i*(W/(n-1||1)),H-2-((y-mn)/((mx-mn)||1))*(H-4)]);
+  let d=`M${pts[0][0].toFixed(1)},${pts[0][1].toFixed(1)}`;for(let i=0;i<pts.length-1;i++){const p0=pts[i-1]||pts[i],p1=pts[i],p2=pts[i+1],p3=pts[i+2]||p2;const c1=[p1[0]+(p2[0]-p0[0])/6,p1[1]+(p2[1]-p0[1])/6],c2=[p2[0]-(p3[0]-p1[0])/6,p2[1]-(p3[1]-p1[1])/6];d+=` C${c1[0].toFixed(1)},${c1[1].toFixed(1)} ${c2[0].toFixed(1)},${c2[1].toFixed(1)} ${p2[0].toFixed(1)},${p2[1].toFixed(1)}`}
+  return `<svg class="auspk" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><path d="${d}" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round"/></svg>`}
+function auSeries(N){const days=[];const t0=new Date();t0.setHours(12,0,0,0);for(let i=N-1;i>=0;i--){days.push(ymdLocal(new Date(t0.getTime()-i*86400000)))}
+  const ix={};days.forEach((d,i)=>ix[d]=i);const z=()=>days.map(()=>0);const R={days,paint:z(),tape:z(),chem:z(),rub:z(),nyl:z(),misc:z(),all:z()};const P={stock:S.inv||normStock({})};
+  (S.tx.out||[]).forEach(t=>{if(!t||!t.at)return;const i=ix[ymdLocal(new Date(t.at))];if(i==null)return;R.all[i]++;
+    if(t.sec==='misc')R.misc[i]++;else if(t.sec==='crn'){const g=(xItem('crn',t.key)||{}).grp||'chem';if(R[g])R[g][i]++}
+    else if(t.sec==='box'){try{R.tape[i]+=olTapeParts({t,qty:toNum(t.qty)}).m2||0}catch(e){}}
+    else R.paint[i]+=t.kg!=null?toNum(t.kg):toNum(t.qty)*kgcOf(P,t.key)});return R}
+function auArea(v,c,id){const n=v.length,W=600,H=150,mx=Math.max(1e-9,...v);const pts=v.map((y,i)=>[i*(W/(n-1||1)),H-8-(y/mx)*(H-24)]);
+  let d=`M${pts[0][0]},${pts[0][1].toFixed(1)}`;for(let i=0;i<n-1;i++){const p0=pts[i-1]||pts[i],p1=pts[i],p2=pts[i+1],p3=pts[i+2]||p2;d+=` C${(p1[0]+(p2[0]-p0[0])/6).toFixed(1)},${(p1[1]+(p2[1]-p0[1])/6).toFixed(1)} ${(p2[0]-(p3[0]-p1[0])/6).toFixed(1)},${(p2[1]-(p3[1]-p1[1])/6).toFixed(1)} ${p2[0].toFixed(1)},${p2[1].toFixed(1)}`}
+  const L=pts[n-1];return `<svg class="auarea" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c}" stop-opacity=".45"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></linearGradient></defs>${[.25,.5,.75].map(f=>`<line x1="0" x2="${W}" y1="${H*f}" y2="${H*f}" stroke="rgba(255,255,255,.06)" stroke-dasharray="3 5"/>`).join('')}<path d="${d} L${W},${H} L0,${H}Z" fill="url(#${id})"/><path d="${d}" fill="none" stroke="${c}" stroke-width="2.5" stroke-linecap="round" vector-effect="non-scaling-stroke"/><circle cx="${L[0]}" cy="${L[1].toFixed(1)}" r="5" fill="${c}" stroke="#071113" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`}
+function auTopPaints(r){const top=r.paints.slice().sort((a,b)=>b.kg-a.kg).filter(x=>x.kg>0).slice(0,10).map(x=>({...x,hex:x.hex||((paintDef(x.key)||{}).hex)||''}));if(!top.length)return '';const mx=Math.max(1,...top.map(x=>x.kg));
+  return `<div class="aucard"><div class="aurow sp"><h3>زێدەترین سبغ ل مەخزەنێ</h3><span class="aumut">${fmt(r.totKg,0)} کیلۆ</span></div><div class="autop">${top.map((x,i)=>`<div class="autb" title="${esc(x.name)} · ${fmt(x.kg,0)} kg"><em class="ltr">${fmt(x.kg,0)}</em><i style="height:${Math.max(4,x.kg/mx*100).toFixed(1)}%;${x.hex?`--sw:${x.hex}`:''}"></i><span class="ltr">${esc(x.name)}</span></div>`).join('')}</div></div>`}
+function auHome(){const u=curApp();const nm=(u&&(u.name||u.username))||(me&&me.name)||'';const now=new Date();const h=now.getHours();
+  const hi=h<11?'بەیانی باش':h<17?'ڕۆژباش':'ئێڤاری باش';const days=['یەکشەمب','دووشەمب','سێشەمب','چارشەمب','پێنجشەمب','ئەینی','شەمبی'];
+  const kp=isAdmin||canKind('paint'),kt=isAdmin||canKind('tape');const N=S.auN||30;const K=S.auK||(kp?'paint':'tape');
+  const Z=auSeries(30),Zn=auSeries(N);const r=reportData();const sum=a=>a.reduce((x,y)=>x+y,0);
+  const ser=Zn[K==='tape'?'tape':'paint'],mx=Math.max(1,...ser),tot=sum(ser),avg=tot/N,unit=K==='tape'?'م²':'کیلۆ';
+  const lbl=d=>{const [y,m,dd]=d.split('-');return +dd};
+  const bars=ser.map((v,i)=>`<div class="aubar${i===N-1?' now':''}" title="${dmy(Zn.days[i])} · ${fmt(v,0)} ${unit}"><i style="height:${Math.max(v?4:1.5,v/mx*100).toFixed(1)}%"></i><span>${N<=7||i%3===0||i===N-1?lbl(Zn.days[i]):''}</span></div>`).join('');
+  const seg=(a,cur,opts)=>`<div class="auseg">${opts.map(([v,l])=>`<button data-act="${a}" data-v="${v}" class="${String(cur)===String(v)?'on':''}">${l}</button>`).join('')}</div>`;
+  const t14=k=>Z[k].slice(-14);const todayI=29;
+  const pl=sortedPeriods()[0];let short=0;try{if(pl){const c=compute(pl);short=c.paintShortN+c.tapeShortN}}catch(e){}
+  const tiles=[];const T=(c,ic,l,v,un,k,go,sub)=>tiles.push(`<button class="autile" data-go="${go}"${sub?` data-gsub="${sub}"`:''} style="--tc:${c}"><span class="auti">${I(ic,'sm')}</span><span class="autl">${l}</span><b class="ltr">${v}<small>${un}</small></b>${k?auSpark(k,c):''}</button>`);
+  if(kp)T('#F2707F','drop','سبغ ل مەخزەنێ',fmt(r.totKg,0),' کیلۆ',t14('paint'),'invPaint','stock');
+  if(kt)T('#5AA9FF','tape','لسق ل مەخزەنێ',fmt(r.totM2,0),' م²',t14('tape'),'invTape','stock');
+  if(kp)T('#FF9F6B','up','سبغ دەرکەفت ئەڤرۆ',fmt(Z.paint[todayI],0),' کیلۆ',t14('paint'),'invPaint','out');
+  if(kt)T('#3FD0C9','up','لسق دەرکەفت ئەڤرۆ',fmt(Z.tape[todayI],0),' م²',t14('tape'),'invTape','out');
+  T('#B49CFF','clock','دەرێخستن ئەڤرۆ',fmt(Z.all[todayI],0),' جار',t14('all'),kp?'invPaint':'invTape','outlog');
+  [['chem','invChem','#7DD3FC','کرۆمات و تێزاب'],['rub','invRub','#C4B5A5','لاستیک'],['nyl','invNyl','#6EE7B7','نایلۆن'],['misc','invMisc','#FCD34D','کەرەستێن دی']].forEach(([k,tab,c,l])=>{if(SECTIONS.some(x=>x.tab===tab)&&(isAdmin||can('inv_view')))T(c,'layers',l+' · 7 ڕۆژ',fmt(sum(Z[k].slice(-7)),0),' جار',t14(k),tab,'')});
+  if(isAdmin||canKind('paint')||canKind('tape'))T(short?'#F2707F':'#6EE7B7','calendar','کێماسی د ماوەیێ دا',short,'',null,'period','');
+  const outsT=(S.tx.out||[]).filter(t=>t&&t.at&&ymdLocal(new Date(t.at))===ymdLocal(now)).sort((a,b)=>String(b.at).localeCompare(String(a.at)));
+  const okP=r.paints.length?Math.round(r.paints.filter(x=>x.kg>0).length/r.paints.length*100):0;
+  let dl='';if(pl&&pl.end){const e=new Date(pl.end+'T12:00:00');dl=Math.max(0,Math.round((e-now)/86400000))}
+  const RI=rootItems();
+  const nav=RI.map(x=>{if(x.f){const F=FOLDERS[x.f];if(!F)return '';return `<button data-go="g_${x.f}" style="--tc:${F.c}"><span class="aunic">${F.emo?F.emo:ILL_GRP[x.f]?hIll(ILL_GRP[x.f]):I(F.ic,'sm')}</span>${esc(F.t)}</button>`}const X=SECTIONS.find(z=>z.tab===x.t);if(!X)return '';return `<button data-go="${X.tab}" style="--tc:${X.c}"><span class="aunic">${X.emo?X.emo:ILL_TAB[X.tab]?hIll(ILL_TAB[X.tab]):I(X.ic,'sm')}</span>${esc(X.t)}</button>`}).join('');
+  const nUsers=(S.users||[]).filter(x=>x&&x.status==='active').length;
+  return `<div class="auhome">
+  <header class="auhd"><div><div class="aud">${days[now.getDay()]} · <span class="ltr">${now.getDate()}/${now.getMonth()+1}/${now.getFullYear()}</span></div><h1>${hi}${nm?'، '+esc(nm):''}</h1></div><span class="auorb" aria-hidden="true"></span>
+    <div class="auhr">${short?`<button class="aupill warn" data-go="period">${short} کێماسی</button>`:''}${u?`<button class="aupill" data-act="myProfile">${I('users','sm')} پرۆفایل</button>`:''}${isAdmin?`<button class="aupill" data-act="arrTog">ڕێکخستن</button>`:''}<b class="auclock ltr" data-auclock>${p2(h)}:${p2(now.getMinutes())}</b></div></header>
+  <div class="augrid">
+   <section class="aumain">
+    ${kp||kt?`<div class="aucard auchart"><div class="auch-h"><span class="aubig">${I(K==='tape'?'tape':'drop')}</span><div><h2>دەرێخستنا ${K==='tape'?'لسقێ':'سبغێ'}</h2><span class="aumut ltr">${dmy(Zn.days[0])} → ${dmy(Zn.days[N-1])}</span></div><span class="auflex"></span>${kp&&kt?seg('auK',K,[['paint','سبغ'],['tape','لسق']]):''}${seg('auN',N,[[7,'هەفتی'],[30,'مەهـ']])}</div>
+     <div class="aukpi"><b class="ltr">${fmt(tot,0)}</b><span>${unit} · ناڤنجی <span class="ltr">${fmt(avg,0)}</span> ل ڕۆژێ</span></div>
+     <div class="aubars${N<=7?' wk':''}">${bars}</div></div>`:''}
+    <div class="auduo">${kp?auTopPaints(r):''}${(()=>{const k2=kp&&kt?(K==='tape'?'paint':'tape'):(kt?'tape':'paint');const v=Z[k2];const c=k2==='tape'?'#3FD0C9':'#F2707F';return `<div class="aucard"><div class="aurow sp"><h3>ڕەوتێ دەرێخستنا ${k2==='tape'?'لسقێ':'سبغێ'} — 30 ڕۆژ</h3><span class="aumut ltr">${fmt(sum(v),0)} ${k2==='tape'?'م²':'کیلۆ'}</span></div>${auArea(v,c,'aug'+k2)}<div class="auax"><span class="ltr">${dmy(Z.days[0])}</span><span class="ltr">${dmy(Z.days[29])}</span></div></div>`})()}</div>
+    <div class="autiles">${tiles.join('')}</div>
+   </section>
+   <aside class="auside">
+    ${kp&&r.paints.length?`<div class="aucard auring-c"><h3>سبغێن ل مەخزەنێ</h3><div class="aurow"><span class="auring" style="--p:${okP}"><b class="ltr">${okP}%</b></span><div><b>${r.paints.filter(x=>x.kg>0).length} ژ ${r.paints.length} جۆران</b><span class="aumut">${fmt(r.totCart,0)} کارتۆن · ${fmt(r.totKg/1000,2)} تۆن</span></div></div></div>`:''}
+    <div class="aucard"><div class="aurow sp"><h3>ئەڤرۆ <span class="aumut">${outsT.length} دەرێخستن</span></h3></div>
+     <ul class="aulist">${outsT.slice(0,4).map(t=>`<li><i></i><span class="ltr">${esc(txLabel(t.sec,t.key)||'')}</span><em>${esc(uName(t.u)||'')} · <span class="ltr">${hm(t.at)}</span></em></li>`).join('')||'<li class="aumut">هێشتا چ دەرێخستن نەبوون</li>'}</ul></div>
+    ${pl?`<button class="aucard auper" data-go="period"><div><h3>${esc(pl.name||'ماوە')}</h3><span class="aumut ltr">${dmy(pl.start||'')} → ${dmy(pl.end||'')}</span></div>${dl!==''?`<div class="audl"><b class="ltr">${dl}</b><span>ڕۆژ ماینە</span></div>`:''}</button>`:''}
+    ${kt&&r.tapes.length?`<div class="aucard"><h3>لسق ل گۆر جۆری</h3>${[['Normal',r.m2N,'#5AA9FF'],['Rough',r.m2P,'#FF9F6B'],...(r.m2S?[['Stock',r.m2S,'#8FA3A5']]:[])].map(([l,v,c])=>`<div class="aumeter"><span>${l}</span><span class="aumt"><i style="width:${(v/Math.max(1,r.totM2)*100).toFixed(1)}%;background:${c}"></i></span><b class="ltr">${fmt(v,0)}</b></div>`).join('')}</div>`:''}
+   </aside>
+  </div>
+  <nav class="aunav">${nav}${nUsers?`<span class="aupill sm">${I('users','sm')} ${nUsers} بکارهێنەر</span>`:''}</nav>
+ </div>`}
+setInterval(()=>{const c=document.querySelector('[data-auclock]');if(c){const d=new Date();c.textContent=p2(d.getHours())+':'+p2(d.getMinutes())}},20000);
+function viewHome(){if(wLog())return viewLogHome();if(document.documentElement.dataset.accent==='aurora'&&!arrOn())try{return auHome()}catch(e){console.warn(e)}
   const u=curApp();const nm=(u&&(u.name||u.username))||(me&&me.name)||'';const d=new Date();
   const days=['یەکشەمب','دووشەمب','سێشەمب','چارشەمب','پێنجشەمب','ئەینی','شەمبی'];
   const RI=rootItems();const hd=homeDash().split('\u0001');
@@ -5549,17 +5680,17 @@ function resultTables(p){
 }
 
 (()=>{const m={period:'calendar',invPaint:'drop',invTape:'tape',users:'users',history:'clock',profiles:'layers',paints:'drop',tapes:'tape',settings:'sliders'};document.querySelectorAll('#tabs button').forEach(b=>{b.innerHTML=I(m[b.dataset.tab])+'<span>'+b.textContent+'</span>'})})();
-const ACCENTS={"signal": {"name": "Swatch & Signal (نوو)", "a": "#C2410C", "h": "#15202B", "s": "#E8590C"}, "plant": {"name": "گرافیت و زەر (سەرەکی)", "a": "#0E5E9C", "h": "#16202A", "s": "#F2B300"}, "ocean": {"name": "کووراتیا دەریایێ", "a": "#2d8b8b", "h": "#1a2332", "s": "#a8dadc"}, "sunset": {"name": "ئاڤابوونا ڕۆژێ", "a": "#d1553a", "h": "#264653", "s": "#f4a261"}, "forest": {"name": "دارستان", "a": "#3c6b38", "h": "#2d4a2b", "s": "#a4ac86"}, "minimal": {"name": "سادە و مۆدێرن", "a": "#36454f", "h": "#36454f", "s": "#d3d3d3"}, "golden": {"name": "دەمژمێرا زێڕین", "a": "#a8494f", "h": "#4a403a", "s": "#f4a900"}, "arctic": {"name": "سەرمایا جەمسەری", "a": "#4a6fa5", "h": "#2b3f5c", "s": "#d4e4f7"}, "desert": {"name": "گوڵا بیابانێ", "a": "#9c5a4a", "h": "#5d2e46", "s": "#d4a5a5"}, "tech": {"name": "تەکنەلۆژیا", "a": "#0066ff", "h": "#1e1e1e", "s": "#00e5ff"}, "botanical": {"name": "باخچەیا گولان", "a": "#4a7c59", "h": "#2f4f3a", "s": "#f9a620"}, "galaxy": {"name": "شەڤا گەلاکسیێ", "a": "#4a4e8f", "h": "#2b1e3e", "s": "#a490c2"}};
+const ACCENTS={"signal": {"name": "Swatch & Signal (نوو)", "a": "#C2410C", "h": "#15202B", "s": "#E8590C"}, "plant": {"name": "گرافیت و زەر (سەرەکی)", "a": "#0E5E9C", "h": "#16202A", "s": "#F2B300"}, "ocean": {"name": "کووراتیا دەریایێ", "a": "#2d8b8b", "h": "#1a2332", "s": "#a8dadc"}, "sunset": {"name": "ئاڤابوونا ڕۆژێ", "a": "#d1553a", "h": "#264653", "s": "#f4a261"}, "forest": {"name": "دارستان", "a": "#3c6b38", "h": "#2d4a2b", "s": "#a4ac86"}, "minimal": {"name": "سادە و مۆدێرن", "a": "#36454f", "h": "#36454f", "s": "#d3d3d3"}, "golden": {"name": "دەمژمێرا زێڕین", "a": "#a8494f", "h": "#4a403a", "s": "#f4a900"}, "arctic": {"name": "سەرمایا جەمسەری", "a": "#4a6fa5", "h": "#2b3f5c", "s": "#d4e4f7"}, "desert": {"name": "گوڵا بیابانێ", "a": "#9c5a4a", "h": "#5d2e46", "s": "#d4a5a5"}, "tech": {"name": "تەکنەلۆژیا", "a": "#0066ff", "h": "#1e1e1e", "s": "#00e5ff"}, "botanical": {"name": "باخچەیا گولان", "a": "#4a7c59", "h": "#2f4f3a", "s": "#f9a620"}, "galaxy": {"name": "شەڤا گەلاکسیێ", "a": "#4a4e8f", "h": "#2b1e3e", "s": "#a490c2"}, "aurora": {"name": "شیشەیا شەڤێ (نوو)", "a": "#F2707F", "h": "#071113", "s": "#3FD0C9"}};
 const accKey=()=>{try{const u=typeof curApp==='function'&&curApp();return 'bandorder-accent5'+(u?'-'+u.id:'')}catch(e){return 'bandorder-accent5'}};
-function applyAccent(a,noSave){if(!ACCENTS[a])a='signal';document.documentElement.dataset.accent=a;if(!noSave)try{localStorage.setItem(accKey(),a);localStorage.setItem('bandorder-accent5',a)}catch(e){}}
+function applyAccent(a,noSave){if(!ACCENTS[a])a='signal';const was=document.documentElement.dataset.accent;document.documentElement.dataset.accent=a;if(was!==a&&(a==='aurora'||was==='aurora')){let t='auto',g=null;try{t=localStorage.getItem('bandorder-theme')||'auto';g=localStorage.getItem(accKey()+'-glass')??localStorage.getItem('bandorder-glass3')}catch(e){}if(typeof applyTheme==='function')try{applyTheme(t)}catch(e){}document.documentElement.dataset.glass=(a==='aurora'||g==='1')?'1':'0'}if(!noSave)try{localStorage.setItem(accKey(),a);localStorage.setItem('bandorder-accent5',a)}catch(e){}}
 function loadUserAccent(){try{const u=curApp();const a=u?(localStorage.getItem(accKey())||'signal'):localStorage.getItem('bandorder-accent5');if(a)applyAccent(a,true);const g=localStorage.getItem(accKey()+'-glass')??localStorage.getItem('bandorder-glass3');applyGlass(g==='1',true)}catch(e){}}
-function applyGlass(on,noSave){document.documentElement.dataset.glass=on?'1':'0';if(!noSave)try{localStorage.setItem(accKey()+'-glass',on?'1':'0');localStorage.setItem('bandorder-glass3',on?'1':'0')}catch(e){}}
+function applyGlass(on,noSave){document.documentElement.dataset.glass=(on||document.documentElement.dataset.accent==='aurora')?'1':'0';if(!noSave)try{localStorage.setItem(accKey()+'-glass',on?'1':'0');localStorage.setItem('bandorder-glass3',on?'1':'0')}catch(e){}}
 function pickAccent(){const cur=document.documentElement.dataset.accent;
   dialog(`<h3 style="margin-top:0">🎨 تێما و ڕەنگێ پڕۆگرامی</h3><p class="muted">ڕەنگەکێ هەلبژێرە — تەنێ بۆ تە و ل سەر ڤی ئامیری دهێتە گوهۆڕین.</p><div class="accgrid">${Object.entries(ACCENTS).map(([k,v])=>`<button type="button" class="accsw${k===cur?' on':''}" data-accp="${k}"><span style="background:linear-gradient(135deg,${v.h} 0 40%,${v.a} 40% 70%,${v.s||v.a} 70%)"></span>${v.name}</button>`).join('')}</div><label class="glsw"><input type="checkbox" id="glassChk" ${document.documentElement.dataset.glass==='1'?'checked':''}><span><b>✨ کارتێن شووشەیی</b><br><span class="muted" style="font-size:.8rem">کارتێن شووشەیی و پاشبنەمایەکێ ب ڕەنگ</span></span></label>`,()=>{},'تەمام','wide');
   $('#glassChk').onchange=e=>applyGlass(e.target.checked);
   document.querySelectorAll('[data-accp]').forEach(b=>b.onclick=()=>{applyAccent(b.dataset.accp);document.querySelectorAll('[data-accp]').forEach(x=>x.classList.toggle('on',x===b))})}
 (()=>{let a='signal',g=null;try{a=localStorage.getItem('bandorder-accent5')||'signal';g=localStorage.getItem('bandorder-glass3')}catch(e){}applyAccent(a,true);applyGlass(g==='1',true)})();
-function applyTheme(t){if(!['auto','light','dark'].includes(t))t='auto';document.documentElement.dataset.theme=t;
+function applyTheme(t){if(!['auto','light','dark'].includes(t))t='auto';document.documentElement.dataset.theme=document.documentElement.dataset.accent==='aurora'?'dark':t;
   const s=$('#themeSeg');if(s)s.innerHTML=[['auto','auto','خۆکار'],['light','sun','ڕۆن'],['dark','moon','تاری']].map(([k,ic,l])=>`<button data-th="${k}" class="${t===k?'on':''}" title="${l}" aria-pressed="${t===k}">${I(ic,'sm')}<span>${l}</span></button>`).join('');
   try{localStorage.setItem('bandorder-theme',t)}catch(e){}}
 (()=>{let t='auto';try{t=localStorage.getItem('bandorder-theme')||'auto'}catch(e){}applyTheme(t)})();
@@ -5693,6 +5824,8 @@ $('#main').addEventListener('click',async e=>{
   else if(act==='custCancel'&&p){const k=t0.dataset.k;p.cancel=p.cancel||[];const on=p.cancel.includes(k);
     const doIt=()=>{p.cancel=on?p.cancel.filter(x=>x!==k):[...p.cancel,k];save('periods/'+p.id,100);render();toast(on?`↩️ داخوازی ${k} زڤڕی د حیسابێ دا`:`❌ داخوازی ${k} هاتە بەتالکرن — ژ حیسابێ سبغ و لسقێ دەرکەفت`)};
     if(on)doIt();else dialog(`<p>داخوازیا <b dir="ltr">${esc(k)}</b> بەتال بکە؟ ئۆردەرێن وێ ژ حیسابێ ماوەیێ (سبغ و لسق) دەردکەڤن، لێ ژێ نابن — دشێی پاشی ڤەگەڕینی.</p>`,doIt,'بەتالکرن')}
+  else if(act==='auK'){S.auK=t0.dataset.v;render()}
+  else if(act==='auN'){S.auN=toNum(t0.dataset.v);render()}
   else if(act==='olPrint'){olPdfAsk()}
   else if(act==='cntPrint'){printCntLog()}
   else if(act==='txSet'){const f=txF(t0.dataset.dir);if(t0.dataset.f==='paint'&&t0.closest('#pfGrid'))S.goQty=1;if(t0.dataset.f==='paint'&&f.paint!==t0.dataset.v)f.qty='';if(t0.dataset.f==='unit'&&f.unit!==t0.dataset.v)f.qty='';if(t0.dataset.f==='tu'&&f.tu!==t0.dataset.v)f.qty='';if(t0.dataset.f==='ck'&&f.ck!==t0.dataset.v)f.qty='';f[t0.dataset.f]=t0.dataset.f==='w'||t0.dataset.f==='len'?toNum(t0.dataset.v):t0.dataset.v;render()}
