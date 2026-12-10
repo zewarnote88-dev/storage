@@ -1681,6 +1681,17 @@ html[data-accent=aurora] .isubs button.on{background:rgba(242,112,127,.18)!impor
 .aubar i{max-width:clamp(18px,2vw,40px)}.autb i{max-width:clamp(26px,2.6vw,56px)}
 @media (min-width:1700px){.auhome>.autiles{grid-template-columns:repeat(5,minmax(0,1fr))}.autile{padding:18px 20px}.autile b{font-size:1.5rem}.auspk{height:32px!important}}
 @media (max-width:980px){.augrid{grid-template-columns:1fr}}
+@media (max-width:600px){
+ .auhome{gap:12px}.auhome>.auhd{order:0}.auhome>.autiles{order:1;gap:8px}.auhome>.augrid{order:2;gap:12px}.auhome>.aunav{display:none}
+ .auhd{gap:6px}.auhd h1{font-size:1.45rem}.auhr{flex-wrap:nowrap;overflow-x:auto;gap:8px;scrollbar-width:none}.auhr::-webkit-scrollbar{display:none}.auhr .aupill{white-space:nowrap;padding:6px 12px}.auclock{font-size:1.7rem;margin-inline-start:auto;order:9}
+ .aucard{padding:14px;border-radius:20px}.aumain,.auside{gap:12px}
+ .auch-h{gap:8px}.auch-h .auflex{display:none}.auch-h>div:nth-child(2){flex:1;min-width:0}.auch-h .auseg{order:5}
+ .aukpi{margin:10px 0 2px}.aukpi b{font-size:2.2rem}
+ .aubars{height:180px;gap:4px}.aubars.wk{gap:10px}.aubar span{font-size:.62rem}
+ .autile{padding:10px 12px;border-radius:16px;gap:4px 8px}.autile b{font-size:1.05rem}.autile .auspk{height:20px}.auti{width:24px;height:24px;border-radius:8px}.autl{font-size:.72rem}
+ .autop{height:170px;gap:6px}.auarea{height:140px}
+ .auduo{gap:12px}
+}
 </style>
 </head>
 <body>
@@ -2786,7 +2797,7 @@ function auTopPaints(r){const top=r.paints.slice().sort((a,b)=>b.kg-a.kg).filter
   return `<div class="aucard"><div class="aurow sp"><h3>زێدەترین سبغ ل مەخزەنێ</h3><span class="aumut">${fmt(r.totKg,0)} کیلۆ</span></div><div class="autop">${top.map((x,i)=>`<div class="autb" title="${esc(x.name)} · ${fmt(x.kg,0)} kg"><em class="ltr">${fmt(x.kg,0)}</em><i style="height:${Math.max(4,x.kg/mx*100).toFixed(1)}%;${x.hex?`--sw:${x.hex}`:''}"></i><span class="ltr">${esc(x.name)}</span></div>`).join('')}</div></div>`}
 function auHome(){const u=curApp();const nm=(u&&(u.name||u.username))||(me&&me.name)||'';const now=new Date();const h=now.getHours();
   const hi=h<11?'بەیانی باش':h<17?'ڕۆژباش':'ئێڤاری باش';const days=['یەکشەمب','دووشەمب','سێشەمب','چارشەمب','پێنجشەمب','ئەینی','شەمبی'];
-  const kp=isAdmin||canKind('paint'),kt=isAdmin||canKind('tape');const N=S.auN||30;const K=S.auK||(kp?'paint':'tape');
+  const kp=isAdmin||canKind('paint'),kt=isAdmin||canKind('tape');const N=S.auN||(window.innerWidth<600?14:30);const K=S.auK||(kp?'paint':'tape');
   const Z=auSeries(30),Zn=auSeries(N);const r=reportData();const sum=a=>a.reduce((x,y)=>x+y,0);
   const ser=Zn[K==='tape'?'tape':'paint'],mx=Math.max(1,...ser),tot=sum(ser),avg=tot/N,unit=K==='tape'?'م²':'کیلۆ';
   const lbl=d=>{const [y,m,dd]=d.split('-');return +dd};
@@ -2813,7 +2824,7 @@ function auHome(){const u=curApp();const nm=(u&&(u.name||u.username))||(me&&me.n
     <div class="auhr">${short?`<button class="aupill warn" data-go="period">${short} کێماسی</button>`:''}${u?`<button class="aupill" data-act="myProfile">${I('users','sm')} پرۆفایل</button>`:''}${isAdmin?`<button class="aupill" data-act="arrTog">ڕێکخستن</button>`:''}<b class="auclock ltr" data-auclock>${p2(h)}:${p2(now.getMinutes())}</b></div></header>
   <div class="augrid">
    <section class="aumain">
-    ${kp||kt?`<div class="aucard auchart"><div class="auch-h"><span class="aubig">${I(K==='tape'?'tape':'drop')}</span><div><h2>دەرێخستنا ${K==='tape'?'لسقێ':'سبغێ'}</h2><span class="aumut ltr">${dmy(Zn.days[0])} → ${dmy(Zn.days[N-1])}</span></div><span class="auflex"></span>${kp&&kt?seg('auK',K,[['paint','سبغ'],['tape','لسق']]):''}${seg('auN',N,[[7,'هەفتی'],[30,'مەهـ']])}</div>
+    ${kp||kt?`<div class="aucard auchart"><div class="auch-h"><span class="aubig">${I(K==='tape'?'tape':'drop')}</span><div><h2>دەرێخستنا ${K==='tape'?'لسقێ':'سبغێ'}</h2><span class="aumut ltr">${dmy(Zn.days[0])} → ${dmy(Zn.days[N-1])}</span></div><span class="auflex"></span>${kp&&kt?seg('auK',K,[['paint','سبغ'],['tape','لسق']]):''}${seg('auN',N,window.innerWidth<600?[[7,'7 ڕۆژ'],[14,'14 ڕۆژ'],[30,'مەهـ']]:[[7,'هەفتی'],[30,'مەهـ']])}</div>
      <div class="aukpi"><b class="ltr">${fmt(tot,0)}</b><span>${unit} · ناڤنجی <span class="ltr">${fmt(avg,0)}</span> ل ڕۆژێ</span></div>
      <div class="aubars${N<=7?' wk':''}">${bars}</div></div>`:''}
     <div class="auduo">${kp?auTopPaints(r):''}${(()=>{const k2=kp&&kt?(K==='tape'?'paint':'tape'):(kt?'tape':'paint');const v=Z[k2];const c=k2==='tape'?'#3FD0C9':'#F2707F';return `<div class="aucard"><div class="aurow sp"><h3>ڕەوتێ دەرێخستنا ${k2==='tape'?'لسقێ':'سبغێ'} — 30 ڕۆژ</h3><span class="aumut ltr">${fmt(sum(v),0)} ${k2==='tape'?'م²':'کیلۆ'}</span></div>${auArea(v,c,'aug'+k2)}<div class="auax"><span class="ltr">${dmy(Z.days[0])}</span><span class="ltr">${dmy(Z.days[29])}</span></div></div>`})()}</div>
