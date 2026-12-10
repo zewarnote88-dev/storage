@@ -1668,6 +1668,10 @@ html[data-accent=aurora] .isubs button.on{background:rgba(242,112,127,.18)!impor
 .autile{grid-template-columns:auto 1fr;grid-template-rows:auto 1fr auto}.autile b{grid-column:1/-1}.autile .auspk{grid-column:1/-1;width:100%;height:26px;justify-self:stretch}
 @media (max-width:1180px){.autiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:560px){.autiles{grid-template-columns:1fr 1fr}}
+.auhome>.autiles{grid-template-columns:repeat(5,minmax(0,1fr))}
+.auside{justify-content:space-between}.auside>.aucard:last-child{flex:1}
+@media (max-width:1180px){.auhome>.autiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:560px){.auhome>.autiles{grid-template-columns:1fr 1fr}}
 </style>
 </head>
 <body>
@@ -2804,7 +2808,6 @@ function auHome(){const u=curApp();const nm=(u&&(u.name||u.username))||(me&&me.n
      <div class="aukpi"><b class="ltr">${fmt(tot,0)}</b><span>${unit} · ناڤنجی <span class="ltr">${fmt(avg,0)}</span> ل ڕۆژێ</span></div>
      <div class="aubars${N<=7?' wk':''}">${bars}</div></div>`:''}
     <div class="auduo">${kp?auTopPaints(r):''}${(()=>{const k2=kp&&kt?(K==='tape'?'paint':'tape'):(kt?'tape':'paint');const v=Z[k2];const c=k2==='tape'?'#3FD0C9':'#F2707F';return `<div class="aucard"><div class="aurow sp"><h3>ڕەوتێ دەرێخستنا ${k2==='tape'?'لسقێ':'سبغێ'} — 30 ڕۆژ</h3><span class="aumut ltr">${fmt(sum(v),0)} ${k2==='tape'?'م²':'کیلۆ'}</span></div>${auArea(v,c,'aug'+k2)}<div class="auax"><span class="ltr">${dmy(Z.days[0])}</span><span class="ltr">${dmy(Z.days[29])}</span></div></div>`})()}</div>
-    <div class="autiles">${tiles.join('')}</div>
    </section>
    <aside class="auside">
     ${kp&&r.paints.length?`<div class="aucard auring-c"><h3>سبغێن ل مەخزەنێ</h3><div class="aurow"><span class="auring" style="--p:${okP}"><b class="ltr">${okP}%</b></span><div><b>${r.paints.filter(x=>x.kg>0).length} ژ ${r.paints.length} جۆران</b><span class="aumut">${fmt(r.totCart,0)} کارتۆن · ${fmt(r.totKg/1000,2)} تۆن</span></div></div></div>`:''}
@@ -2814,6 +2817,7 @@ function auHome(){const u=curApp();const nm=(u&&(u.name||u.username))||(me&&me.n
     ${kt&&r.tapes.length?`<div class="aucard"><h3>لسق ل گۆر جۆری</h3>${[['Normal',r.m2N,'#5AA9FF'],['Rough',r.m2P,'#FF9F6B'],...(r.m2S?[['Stock',r.m2S,'#8FA3A5']]:[])].map(([l,v,c])=>`<div class="aumeter"><span>${l}</span><span class="aumt"><i style="width:${(v/Math.max(1,r.totM2)*100).toFixed(1)}%;background:${c}"></i></span><b class="ltr">${fmt(v,0)}</b></div>`).join('')}</div>`:''}
    </aside>
   </div>
+  <div class="autiles">${tiles.join('')}</div>
   <nav class="aunav">${nav}${nUsers?`<span class="aupill sm">${I('users','sm')} ${nUsers} بکارهێنەر</span>`:''}</nav>
  </div>`}
 setInterval(()=>{const c=document.querySelector('[data-auclock]');if(c){const d=new Date();c.textContent=p2(d.getHours())+':'+p2(d.getMinutes())}},20000);
