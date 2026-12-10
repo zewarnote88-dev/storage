@@ -1711,6 +1711,7 @@ html[data-accent=aurora] .isubs button.on{background:rgba(242,112,127,.18)!impor
 .mi-head .qin{height:44px!important;min-height:44px!important;padding-block:0!important;box-sizing:border-box}.mi-head .qin input{height:40px!important;min-height:0!important}
 .ordfs{border:0;padding:0;margin:0;min-width:0}.ordfs[disabled] input,.ordfs[disabled] select{opacity:.75;cursor:not-allowed}.ordfs[disabled] .x,.ordfs[disabled] [data-act=delRow]{display:none}
 .ordlk-b{display:flex;align-items:center;gap:12px;padding:12px 14px;margin:0 0 12px;border-radius:14px;border:1px solid color-mix(in srgb,var(--accent) 40%,transparent);background:var(--accent-soft)}.ordlk-b>div{display:flex;flex-direction:column;gap:2px}.ordlk-b .muted{font-size:.8rem}
+.subbox ul{margin:0;padding-inline-start:16px}.subbox li{margin:2px 0;font-size:.85rem}.subtbl{width:100%;border-collapse:collapse}.subtbl th,.subtbl td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:start;vertical-align:top}.subtbl th{font-size:.78rem;color:var(--muted);font-weight:600}
 </style>
 </head>
 <body>
@@ -2103,7 +2104,7 @@ async function initDb(){
       const path='periods/'+d.id;
       if(dirty[path]||writing[path])return;
       const v=d.data();
-      S.periods[d.id]={id:d.id,name:v.name||'',start:v.start||'',end:v.end||'',orders:(v.orders||[]).map(o=>({ord:o.ord||'',code:o.code||'',paint:o.paint||'',qty:toNum(o.qty),unit:o.unit==='m'?'m':'bar',len:toNum(o.len),wkg:owk(o),cno:String(o.cno||'')})),stock:normStock(v.stock),cancel:Array.isArray(v.cancel)?v.cancel.map(String):[],ptype:v.ptype&&typeof v.ptype==='object'?{...v.ptype}:{},note:v.note||'',createdAt:v.createdAt||'',sel:normSel(v.sel),po:normPo(v.po),locked:v.locked!==undefined?!!v.locked:hasStock(v.stock),lockedAt:v.lockedAt||'',ordLock:v.ordLock||'',ordLockBy:v.ordLockBy||''};
+      S.periods[d.id]={id:d.id,name:v.name||'',start:v.start||'',end:v.end||'',orders:(v.orders||[]).map(o=>({ord:o.ord||'',code:o.code||'',paint:o.paint||'',qty:toNum(o.qty),unit:o.unit==='m'?'m':'bar',len:toNum(o.len),wkg:owk(o),cno:String(o.cno||'')})),stock:normStock(v.stock),cancel:Array.isArray(v.cancel)?v.cancel.map(String):[],ptype:v.ptype&&typeof v.ptype==='object'?{...v.ptype}:{},note:v.note||'',createdAt:v.createdAt||'',sel:normSel(v.sel),po:normPo(v.po),locked:v.locked!==undefined?!!v.locked:hasStock(v.stock),lockedAt:v.lockedAt||'',ordLock:v.ordLock||'',ordLockBy:v.ordLockBy||'',noSub:!!v.noSub};
     });
     Object.keys(S.periods).forEach(id=>{const path='periods/'+id;if(!seen.has(id)&&!dirty[path]&&!writing[path]&&!q.metadata.hasPendingWrites&&!q.metadata.fromCache)delete S.periods[id]});
     if(!q.metadata.fromCache)resolvePer();
@@ -2470,10 +2471,10 @@ function fixLearnedW(){if(!(isAdmin||can('master')||can('m_profiles')))return;co
 let RCC=null,RCR=null;
 function compute(period){if(RCC&&period&&typeof period==='object'){let v=RCC.get(period);if(!v){v=compute0(period);RCC.set(period,v)}return v}return compute0(period)}
 function compute0(period){
-  period=effP(period);
+  const NOSUB=!!(period&&period.noSub);period=effP(period);
   const {prof,paint}=maps();
   const bar=S.settings.bar||6, ratio=S.settings.ratio||16;
-  const tape={}; const pnt={}; const missProf={}, missPaint={}, missW={}, missPer={}, missWidth={}, subUsed={}, noSupply={}, tapeB={}, bandDisp={};
+  const tape={}; const pnt={}; const missProf={}, missPaint={}, missW={}, missPer={}, missWidth={}, subUsed={},subWhy={}, noSupply={}, tapeB={}, bandDisp={};
   let totalBars=0,totalMeters=0,totalProfKg=0;const unkType={};
   const st=S.settings;
   const tapeDet=[];let oIx=0;period.orders.forEach(o=>{oIx++;
@@ -2494,7 +2495,7 @@ function compute0(period){
     const nb=S.settings.noBrand||{};const noB=!String(o.ord||'').trim()&&!!String(nb.name||'').trim();
     const bk=noB?brandKey(nb.name):brandKey(o.ord);bandDisp[bk]=bandDisp[bk]||(noB?String(nb.name).trim():(String(o.ord||'').trim()||bk));
     const tt=noB&&nb.normal!==false?'N':t;const fct=noB?(toNum(nb.factor)>0?toNum(nb.factor):1):1;
-    const addT=(w,L)=>{const W=effWB(w,tt,bk);if(!tapeDef(w))missWidth[w]=1;else if(!availB(W,tt,bk))noSupply[W+'|'+tt]=1;if(W!==w)subUsed[w+'→'+W]=(subUsed[w+'→'+W]||0)+meters;
+    const addT=(w,L)=>{const W=NOSUB?toNum(w):effWB(w,tt,bk);if(!tapeDef(w))missWidth[w]=1;else if(!NOSUB&&!availB(W,tt,bk))noSupply[W+'|'+tt]=1;if(W!==w){subUsed[w+'→'+W]=(subUsed[w+'→'+W]||0)+meters;const sk=w+'→'+W,d0=tapeDef(w),bo=brandObj(bk),why=!d0||!d0.on?'off':bo?'brand':'none';subWhy[sk]=subWhy[sk]||{};const wk=why==='off'?'off||':why+'|'+(bo?bo.name:'')+'|'+tt;subWhy[sk][wk]=(subWhy[sk][wk]||0)+meters}
       const a=(W/1000)*L*fct;tapeDet.push({n:oIx,cno:o.cno||'',code:o.code||'',paint:o.paint||'',t:tt,band:bandDisp[bk],unit:o.unit==='m'?'m':'bar',q:q0,meters,wrap:!!p.wrap,w,W,L,fct,a,per:p.per,s:p.wrap?null:(w===p.b1?(p.s1||1):(p.s2||1))});const k=W+'|'+tt;tape[k]=(tape[k]||0)+a;const kb=bk+'|'+k;tapeB[kb]=(tapeB[kb]||0)+a};
     if(p.wrap){
       if(p.per>0)addT(st.wWidth,(p.per/1000)*st.wTurns*st.wSpots*qty);
@@ -2523,7 +2524,7 @@ function compute0(period){
   const paintRows=Object.entries(allP).map(([k,v])=>{const needRaw=v.profKg/ratio;const need=needRaw*(S.settings.sfP||1);const st=stockKg(period,k);const inc=toNum(period.stock.inc[k]);const diff=st+inc-need;const kc=kgcOf(period,k);return {key:k,...v,need,needRaw,stock:st,inc,cart:toNum(period.stock.cart[k]),diff,kgc:kc,orderCart:diff<-0.0005?Math.ceil(-diff/kc-1e-9):0}})
     .sort((a,b)=>b.need-a.need||a.name.localeCompare(b.name));
   const sum=(arr,f)=>arr.reduce((s,r)=>s+f(r),0);
-  return {tapeDet,unkType,tapeRows,brandRows,paintRows,missWidth,subUsed,noSupply,missProf,missPaint,missW,missPer,totalBars,totalMeters,totalProfKg,
+  return {tapeDet,unkType,tapeRows,brandRows,paintRows,missWidth,subUsed,subWhy,noSupply,missProf,missPaint,missW,missPer,totalBars,totalMeters,totalProfKg,
     tapeNeed:sum(tapeRows,r=>r.need),tapeShort:sum(tapeRows,r=>Math.max(0,-r.diff)),
     paintNeed:sum(paintRows,r=>r.need),paintShort:sum(paintRows,r=>Math.max(0,-r.diff)),paintShortN:paintRows.filter(r=>r.need>0&&r.diff<-0.0005).length,paintUsedN:paintRows.filter(r=>r.need>0).length,
     tapeShortN:tapeRows.filter(r=>r.need>0&&r.diff<-0.0005).length,tapeUsedN:tapeRows.filter(r=>r.need>0).length,
@@ -3663,6 +3664,14 @@ function tapeByProfile(p){const {prof}=maps();const st=S.settings;const bar=st.b
     const m2=pr.wrap?(pr.per>0?(st.wWidth/1000)*(pr.per/1000)*st.wTurns*st.wSpots*bars:0):((pr.b1||0)*(pr.s1||1)+(pr.b2||0)*(pr.s2||1))/1000*meters;
     const k=pr.code;const g=M.get(k)||{code:pr.code,pr,bars:0,meters:0,m2:0,lens:new Set()};g.bars+=bars;g.meters+=meters;g.m2+=m2;if(o.unit!=='m')g.lens.add(lenM(o)||bar);M.set(k,g)});
   return [...M.values()].sort((a,b)=>b.m2-a.m2)}
+function subBox(p,r){const E=Object.entries(r.subUsed||{});const can=typeof canEdit!=='function'||canEdit();
+  if(p.noSub)return `<div class="info subbox"><div class="row" style="align-items:center;gap:10px"><span class="grow">🚫 <b>بێ گوهۆڕینا لسقێ</b> — هەر پڕۆفایلەک ب وێ پانیا لسقێ دهێتە حیسابکرن یا ل ئۆردەرێ، هندی کۆمپانی هەبیت یان نە. پانیێن نەهەی وەک کێماسی دیار دبن و دشێی داخواز بکەی.</span>${can?'<button class="btn" data-act="subTog">گوهۆڕینێ ڤەگەڕینە</button>':''}</div></div>`;
+  if(!E.length)return '';
+  const why=(k,mm)=>{const [w0]=k.split('→');return Object.entries((r.subWhy||{})[k]||{}).map(([wk,m])=>{const [y,b,t]=wk.split('|');const T=t==='P'?'Rough':'Normal';
+    return `<li>${y==='off'?`پانیا <b class="ltr">${w0} mm</b> ل «زانیاری ← جۆرێن لسقێ» نەچالاکە (OFF)`:y==='brand'?`کۆمپانیا <b class="ltr">${esc(b)}</b> لسقا <b class="ltr">${w0} mm ${T}</b> نینە (ل «جۆرێن لسقێ» بۆ ڤێ کۆمپانیێ نەهاتیە هەلبژارتن)`:`چ کۆمپانی لسقا <b class="ltr">${w0} mm ${T}</b> نینن`} <span class="muted">· ${fmt(m,0)} مەتر</span></li>`}).join('')};
+  return `<div class="info subbox"><div class="row" style="align-items:center;gap:10px;margin-bottom:8px"><b class="grow">🔁 گوهۆڕینا لسقێ — ئەڤ پانیە ب پانیەکا دی هاتنە حیسابکرن</b>${can?'<button class="btn" data-act="subTog">🚫 بێ گوهۆڕین حیساب بکە</button>':''}</div>
+   <div class="tbl-scroll"><table class="subtbl"><thead><tr><th>پێتڤی بوو</th><th>ل جهێ وێ</th><th>مەتر پڕۆفایل</th><th>بۆچی؟</th></tr></thead><tbody>${E.map(([k,m])=>{const [a,b]=k.split('→');return `<tr><td class="ltr"><b>${a} mm</b></td><td class="ltr"><b>${b} mm</b></td><td class="ltr">${fmt(m,0)}</td><td><ul>${why(k,m)}</ul></td></tr>`}).join('')}</tbody></table></div>
+   <div class="muted" style="font-size:.8rem;margin-top:6px">ئەڤ گوهۆڕینە ژ «زانیاری ← جۆرێن لسقێ» دهێن: هەر پانیەکا کۆمپانی نەبیت، «جهگر»ا وێ بکار دئێت. ئەگەر تە دڤێت پانیا ئۆردەرێ داخواز بکەی، «بێ گوهۆڕین حیساب بکە» بدە.</div></div>`}
 function viewResTape(p){
   const r=compute(p);
   const warns=commonWarns(r);
@@ -3680,7 +3689,7 @@ function viewResTape(p){
        <span class="chips"><button type="button" class="chip${x.t==='P'?' on':''}" data-act="ptype" data-k="${esc(k)}" data-v="P">Rough</button><button type="button" class="chip${x.t==='N'?' on':''}" data-act="ptype" data-k="${esc(k)}" data-v="N">Normal</button></span></div>`).join('')}</div>
      <div class="muted" style="margin-top:6px;font-size:.82rem">باشترین ڕێک: سبغێ ل «زانیاری ← جۆرێن سبغێ» زێدە بکە دا هەمی ماوە بزانن.</div></div>`})()}
   ${warnHtml(warns)}
-  ${Object.keys(r.subUsed).length?`<div class="info">🔁 گوهۆڕینا لسقێ: ${Object.entries(r.subUsed).map(([k,m])=>`<span class="ltr">${k.replace('→',' mm → ')} mm</span> (${fmt(m,0)} مەتر پڕۆفایل)`).join('، ')}</div>`:''}
+  ${subBox(p,r)}
   <div class="row"><h3 class="grow">ئەنجاما لسقێ — ئەرێ بەسە بۆ هەمی ئۆردەران؟</h3>${resTools('tape')}</div>
   ${r.tapeUsedN?(r.tapeShortN?`<div class="note" style="background:var(--bad-soft);color:var(--bad)"><b>نەخێر:</b> ${r.tapeShortN} ژ ${r.tapeUsedN} جۆرێن لسقێ بەس نینن. هەمی کێمی: <b class="ltr">${fmt(r.tapeShort)}</b> م².</div>`:`<div class="info" style="background:var(--good-soft);color:var(--good)"><b>بەلێ ✓</b> لسقا مەخزەنێ بەسە بۆ هەمی ئۆردەران.</div>`):''}
   <h3>${I('box','sm')} ل دویڤ براند و پانیێ</h3>
@@ -5686,7 +5695,7 @@ async function importAll(D){
   if(D.settings)S.settings={...S.settings,...D.settings};
   S.paints=(D.paints||[]).map(p=>({name:String(p.name||''),type:p.type==='P'?'P':'N',kgc:toNum(p.kgc)||25,co:String(p.co||''),pul:String(p.pul||''),...(/^#[0-9a-f]{6}$/i.test(p.hex||'')?{hex:p.hex}:{}),...(p.nyl?{nyl:true}:{})}));
   S.profiles=(D.profiles||[]).map(p=>({code:String(p.code||''),b1:toNum(p.b1),b2:toNum(p.b2),s1:toNum(p.s1)===2?2:1,s2:toNum(p.s2)===2?2:1,w:toNum(p.w),wrap:!!p.wrap,per:toNum(p.per),...(Array.isArray(p.rb)?{rb:p.rb.filter(z=>z&&z.t).map(z=>({t:String(z.t),n:toNum(z.n)||1}))}:{}),...(p.ny&&p.ny.t?{ny:{t:String(p.ny.t),n:toNum(p.ny.n)||1}}:{}),...(p.crnNone?{crnNone:true}:{}),...(Array.isArray(p.cx)&&p.cx.length?{cx:p.cx.filter(z=>z&&z.t).map(z=>({t:String(z.t),n:toNum(z.n)||1}))}:{})}));
-  const np={};Object.values(D.periods||{}).forEach(v=>{if(!v||!v.id)return;np[v.id]={id:String(v.id),name:v.name||'',start:v.start||'',end:v.end||'',orders:(v.orders||[]).map(o=>({ord:o.ord||'',code:o.code||'',paint:o.paint||'',qty:toNum(o.qty),unit:o.unit==='m'?'m':'bar',len:toNum(o.len),wkg:owk(o),cno:String(o.cno||'')})),stock:normStock(v.stock),cancel:Array.isArray(v.cancel)?v.cancel.map(String):[],ptype:v.ptype&&typeof v.ptype==='object'?{...v.ptype}:{},note:v.note||'',createdAt:v.createdAt||'',sel:normSel(v.sel),po:normPo(v.po),locked:v.locked!==undefined?!!v.locked:hasStock(v.stock),lockedAt:v.lockedAt||'',ordLock:v.ordLock||'',ordLockBy:v.ordLockBy||''}});
+  const np={};Object.values(D.periods||{}).forEach(v=>{if(!v||!v.id)return;np[v.id]={id:String(v.id),name:v.name||'',start:v.start||'',end:v.end||'',orders:(v.orders||[]).map(o=>({ord:o.ord||'',code:o.code||'',paint:o.paint||'',qty:toNum(o.qty),unit:o.unit==='m'?'m':'bar',len:toNum(o.len),wkg:owk(o),cno:String(o.cno||'')})),stock:normStock(v.stock),cancel:Array.isArray(v.cancel)?v.cancel.map(String):[],ptype:v.ptype&&typeof v.ptype==='object'?{...v.ptype}:{},note:v.note||'',createdAt:v.createdAt||'',sel:normSel(v.sel),po:normPo(v.po),locked:v.locked!==undefined?!!v.locked:hasStock(v.stock),lockedAt:v.lockedAt||'',ordLock:v.ordLock||'',ordLockBy:v.ordLockBy||'',noSub:!!v.noSub}});
   S.periods=np;S.cur=null;
   if(Array.isArray(D.appUsers)&&D.appUsers.length){S.appUsers=D.appUsers;if(D.recovery)S.recovery=D.recovery}
   if(D.inv){S.invBase=normStock(D.inv);const now=new Date().toISOString();S.invMeta={};INV_SECS.forEach(sec=>Object.keys(S.invBase[sec]||{}).forEach(k=>S.invMeta[sec+':'+k]={u:me.id||null,at:now}));recomputeInv()}
@@ -5768,6 +5777,7 @@ $('#main').addEventListener('click',async e=>{
   }
   else if(act==='delPeriod'&&p){dialog(`<p>ئەرێ تو دڤێت ماوەیا «${esc(p.name)}» ب هەمی ئۆردەرێن وێ ژێببەی؟ ئەڤ کارە ناهێتە ڤەگەڕاندن.</p>`,()=>{delPeriod(p.id);S.cur=null;render()},'ژێببە')}
   else if(p&&p.ordLock&&['addRow','delRow','clearOrders','ordPaste'].includes(act)){toast('🔒 ئۆردەرێن ڤێ ماوەیێ قفلن')}
+  else if(act==='subTog'&&p){p.noSub=!p.noSub;save('periods/'+p.id,0);RCC=null;render();toast(p.noSub?'🚫 بێ گوهۆڕینا لسقێ':'🔁 گوهۆڕینا لسقێ ڤەگەڕا')}
   else if(act==='ordLock'&&p){dialog(`<h3 style="margin-top:0">🔒 قفلکرنا ئۆردەران</h3><p>ئۆردەرێن ماوەیا <b>${esc(p.name||'')}</b> (${fmt(p.orders.length,0)} ڕیز) دێ هێنە قفلکرن. پشتی ڤێ چ ئۆردەرێن نوو ناهێنە زێدەکرن و ئۆردەرێن هەی ناهێنە گوهۆڕین.</p><p class="muted">تنێ بەرپرس دشێت قفلێ ڤەکەت.</p>`,()=>{p.ordLock=new Date().toISOString();p.ordLockBy=(curApp()&&curApp().name)||'';save('periods/'+p.id,0);render();toast('🔒 ئۆردەر هاتنە قفلکرن')},'قفل بکە')}
   else if(act==='ordUnlock'&&p&&isAdmin){dialog('<p>قفلا ئۆردەرێن ڤێ ماوەیێ ڤەکەی؟ پشتی ڤێ دشێی ئۆردەران زێدە بکەی و بگوهۆڕی.</p>',()=>{p.ordLock='';p.ordLockBy='';save('periods/'+p.id,0);render()},'ڤەکە')}
   else if(act==='addRow'&&p){p.orders.push({ord:'',code:'',paint:'',qty:0,unit:($('#ordUnit')&&$('#ordUnit').value)||'bar'});save('periods/'+p.id);{const st=oqS();if(normQ(st.q).trim()||p.orders.length>st.lim){st.q='';st.from=st.from??(p.orders.length-1)}}render();const ins=$('#main').querySelectorAll(`input[data-o="${p.orders.length-1}"]`);if(ins[1])ins[1].focus()}
