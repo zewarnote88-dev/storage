@@ -1910,7 +1910,7 @@ function maps0(){
   return {prof,paint};
 }
 function normSel(s){s=s||{};return {paint:Array.isArray(s.paint)?s.paint.map(String):[],tape:Array.isArray(s.tape)?s.tape.map(String):[]}}
-function poOne(x){x=x||{};return {no:x.no||'',date:x.date||'',supplier:x.supplier||'',note:x.note||'',qty:{...(x.qty||{})},sent:x.sent||'',closed:x.closed||'',early:!!x.early,
+function poOne(x){x=x||{};return {no:x.no||'',date:x.date||'',supplier:x.supplier||'',note:x.note||'',qty:{...(x.qty||{})},sent:x.sent||'',closed:x.closed||'',early:!!x.early,...(x.base?{base:String(x.base),until:String(x.until||'')}:{}),...(x.rFrom?{rFrom:String(x.rFrom)}:{}),
   items:Array.isArray(x.items)?x.items.map(i=>({key:String(i.key||''),name:String(i.name||''),type:i.type||'?',w:toNum(i.w),qty:toNum(i.qty),unit:String(i.unit||'')})):[]}}
 function normPo(o){o=o||{};const r={};Object.keys(o).forEach(k=>r[k]=poOne(o[k]));if(!r.tape)r.tape=poOne();return r}
 function getPo(p,kind){ensP(p);if(!p.po[kind])p.po[kind]=poOne();return p.po[kind]}
@@ -2282,12 +2282,17 @@ async function flushInv(sec,key){const mk=sec+':'+key;
   finally{pendingInv.delete(mk)}
 }
 /* frozen period: stock stays as on the lock day; «ل ڕێیە» = still open now + what arrived after the lock day (so the requested amount never disappears) */
-function rcvdAfter(pid,kind,key,since){return (S.tx.in||[]).filter(t=>t.po&&t.po.pid===pid&&t.po.kind===kind&&t.po.key===key&&String(t.at||'')>since).reduce((s,t)=>s+toNum(t.poAmt),0)}
+function rcvdAfter(pid,kind,key,since){return poTxs(pid,kind,key).filter(t=>String(t.at||'')>since).reduce((s,t)=>s+toNum(t.poAmt),0)}
 function lockIncItems(which,since){const out=[];openPos(which).forEach(o=>{const cl=!!o.po.closed;o.items.forEach(i=>{const amt=(cl?0:Math.max(0,i.rem))+rcvdAfter(o.p.id,o.kind,i.key,since||'');if(amt>1e-9)out.push({o,i,amt})})});return out}
 function lockPaintInc(since){const inc={};lockIncItems('paint',since).forEach(x=>{inc[x.i.key]=(inc[x.i.key]||0)+x.amt*1000});return inc}
 function effP(p){if(p.__inv)return p;if(p.locked){if(p.__li)return p;return {...p,__li:1,stock:{...p.stock,inc:lockPaintInc(p.lockedAt||'')}}}if(!S.inv)recomputeInv();return {...p,stock:withPoInc(S.inv)}}
 /* ---- Purchase orders on the way (ل ڕێیە) ---- */
-function poRcvd(pid,kind,key){return (S.tx.in||[]).filter(t=>t.po&&t.po.pid===pid&&t.po.kind===kind&&t.po.key===key).reduce((s,t)=>s+toNum(t.poAmt),0)}
+const bK=k=>String(k||'').split('@')[0];
+/* a period can have several requests for one company: the current one (kind) and older ones still on the way (kind@id, base=kind) */
+function poTxOf(pid,kind,t){if(!t||!t.po||t.po.pid!==pid)return false;const p=S.periods&&S.periods[pid];const po=p&&p.po&&p.po[kind];const a=String(t.at||'');if(po&&po.rFrom&&a<po.rFrom)return false;
+  if(t.po.kind===kind)return true;if(po&&po.base&&t.po.kind===po.base)return a<String(po.until||'');return false}
+function poTxs(pid,kind,key){return (S.tx.in||[]).filter(t=>t&&t.po&&t.po.key===key&&poTxOf(pid,kind,t))}
+function poRcvd(pid,kind,key){return poTxs(pid,kind,key).reduce((s,t)=>s+toNum(t.poAmt),0)}
 /* ---- Manual "on the way" entries (not from a period PO) ---- */
 function manOwner(m){return {id:'m-'+m.id,name:'ب دەستی',__man:m,orders:[]}}
 function savePoOwner(o){if(o.p.__man)save('inv/incoming',100);else save('periods/'+o.p.id,100)}
@@ -2332,7 +2337,7 @@ function openPos(which){const out=[];
   return out.sort((a,b)=>(b.po.sent||'').localeCompare(a.po.sent||''))}
 function poIncoming(){const inc={};openPos('paint').forEach(o=>{if(o.done)return;o.items.forEach(i=>{if(i.rem>0)inc[i.key]=(inc[i.key]||0)+i.rem*1000})});return inc}
 function withPoInc(s){return {...s,inc:poIncoming()}}
-function tapeItemParts(o,key){const ps=key.split('|');const [w,t]=ps.slice(-2);const bk=ps.length===3?ps[0]:((o.kind.slice(5)!=='*'&&o.kind.slice(5))||brandKey(o.po.supplier));return {w:toNum(w),t,bk}}
+function tapeItemParts(o,key){const ps=key.split('|');const [w,t]=ps.slice(-2);const ok=bK(o.kind).slice(5);const bk=ps.length===3?ps[0]:((ok!=='*'&&ok)||brandKey(o.po.supplier));return {w:toNum(w),t,bk}}
 async function addTx(dir,docs){
   if(!db){docs.forEach((d,i)=>{d.id='l'+Date.now()+'-'+i;S.tx[dir].push(d)});recomputeInv();localSave();return true}
   try{setStatus('تۆمارکرن...');for(const d of docs)await db.collection(dir==='in'?'invin':'invout').add(d);setStatus('✓ هاتە تۆمارکرن');return true}
@@ -3728,7 +3733,9 @@ function viewPoParts(p,only){ensP(p);
     <div class="row" style="margin-top:8px"><button class="btn pri" data-act="pdf" data-kind="${kind}">${I('file','sm')} دروستکرنا PDF</button>${downloads?'':'<span class="muted">داگرتن ل ڤێرە بەردەست نینە.</span>'}
       ${po.sent?'':`<button class="btn pri" data-act="poSend" data-kind="${kind}">📦 هاتە هنارتن — بکە «ل ڕێیە»</button>`}</div>
     ${po.sent?`<div class="info" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px"><span class="grow">📦 ل <span class="ltr">${esc(po.sent.slice(0,10))}</span> هاتە هنارتن — ${po.items.length} تشت ل ڕێنە (${fmt(po.items.reduce((s,x)=>s+x.qty,0),isP?3:1)} ${isP?'تۆن':'م²'}). دەمێ دگەهن، ل «مەخزەن ← داخلکرن (IN)» وەربگرە.</span>
-      <button class="btn" data-act="poSend" data-kind="${kind}">نووکرن</button><button class="btn danger" data-act="poUnsend" data-kind="${kind}">ڤەکێشان</button></div>`:''}
+      <button class="btn pri" data-act="poSendNew" data-kind="${kind}" title="یا کەڤن ل ڕێ دمینیت، و ئەڤا نوو ژی دبیتە «ل ڕێیە»">➕ داخوازیەکا نوو بهنێرە</button><button class="btn" data-act="poSend" data-kind="${kind}" title="یا ل ڕێ ب ڤێ لیستێ دهێتە گوهۆڕین">نووکرن</button><button class="btn danger" data-act="poUnsend" data-kind="${kind}">ڤەکێشان</button></div>`:''}
+    ${(()=>{const L=openPos(isP?'paint':'tape').filter(o=>o.p.id===p.id&&o.kind.startsWith(kind+'@')&&!o.done);if(!L.length)return '';
+      return `<div class="info" style="margin-top:8px"><b>📦 داخوازیێن بەری نوکە یێن هێشتا ل ڕێ:</b>${L.map(o=>{const r=o.items.reduce((a,i)=>a+i.rem,0);return `<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:4px"><span class="grow"><b class="ltr">${esc(o.po.no||'PO')}</b> · <span class="ltr">${esc(String(o.po.sent||'').slice(0,10))}</span> — <b>${fmt(r,isP?3:1)} ${isP?'تۆن':'م²'}</b> هێشتا نەگەهشتیە (${o.items.filter(i=>i.rem>0).length} تشت)</span><button class="btn" data-act="poClose" data-id="${esc(o.p.id+'~'+o.kind)}">داخستن</button></div>`}).join('')}<div class="muted" style="font-size:.8rem;margin-top:4px">دەمێ دگەهن، ل «مەخزەن ← داخلکرن (IN)» ل سەر ژمارا وێ داخوازیێ وەربگرە.</div></div>`})()}
     </div>`};
   return `<div class="info">ئەو تشتێن تە ل ئەنجاما سبغێ و لسقێ نیشان کرین ل ڤێرە دیار دبن. ژمارا داخوازیێ ب خۆ کێمی یە، لێ دشێی بگوهۆڕی. سبغ ب <b>تۆن</b>ە و لسق ب <b>م²</b>.</div>
   ${S.settings.co.name?'':'<div class="note">⚠️ ناڤێ کارگەهێ بۆ سەرێ PDF هێشتا نەهاتیە نڤیسین — ل تابا «ڕێکخستن».</div>'}
@@ -3737,7 +3744,7 @@ function viewPoParts(p,only){ensP(p);
     if(only&&!only.startsWith('paint:'))return '';if(only){const c=only.slice(6);return cos.includes(c)?sec(only):sec(only)}
     const parts=cos.sort().map(c=>sec('paint:'+c)).join('');
     return (noCo?`<div class="note">⚠️ هندەک سبغێن هەلبژارتی کۆمپانیا وان (Pulver / IBA ...) نەهاتیە دیارکرن — ل تابا «جۆرێن سبغێ» دیار بکە.</div>`:'')+(parts||sec('paint:'))})()}
-  ${(()=>{if(only&&only!=='tape')return '';const legacy=Object.keys(p.po||{}).filter(k=>k.startsWith('tape:')&&k!=='tape:*'&&p.po[k]&&p.po[k].sent);return sec('tape:*')+legacy.map(k=>sec(k)).join('')})()}`;
+  ${(()=>{if(only&&only!=='tape')return '';const legacy=Object.keys(p.po||{}).filter(k=>k.startsWith('tape:')&&k!=='tape:*'&&!k.includes('@')&&p.po[k]&&p.po[k].sent);return sec('tape:*')+legacy.map(k=>sec(k)).join('')})()}`;
 }
 
 function poCards(p){const r=compute(p);const C=[];
@@ -4071,8 +4078,8 @@ function rcvLen(f,k,o){return toNum((f.l||{})[k])||(f.lenSet?0:toNum(rcvItem(o,k
 function rcvRolls(o,f,k){return toNum((f.r||{})[k])||toNum(rcvItem(o,k).rolls)||rpbOf(tapeItemParts(o,k).w)}
 function poRcvCard(o){const id=o.p.id+'~'+o.kind;const f=rcvF(id);const isP=isPaintKind(o.kind);const P={stock:S.inv||normStock({})};const U=isP?'تۆن':'م²';const dec=isP?3:1;
   const tot=o.items.reduce((s,i)=>s+i.qty,0),rc=o.items.reduce((s,i)=>s+Math.min(i.qty,i.rcv),0);const pct=tot>0?Math.min(100,rc/tot*100):0;
-  const sup=isP?(o.po.supplier||o.kind.slice(6)):(o.po.supplier||tapeBrandName(o.p,o.kind.slice(5)));
-  const recs=(S.tx.in||[]).filter(t=>t.po&&t.po.pid===o.p.id&&t.po.kind===o.kind).sort((a,b)=>cmpS(b.at,a.at));
+  const sup=isP?(o.po.supplier||bK(o.kind).slice(6)):(o.po.supplier||tapeBrandName(o.p,bK(o.kind).slice(5)));
+  const recs=(S.tx.in||[]).filter(t=>o.p.__man?(t.po&&t.po.pid===o.p.id&&t.po.kind===o.kind):poTxOf(o.p.id,o.kind,t)).sort((a,b)=>cmpS(b.at,a.at));
   const remT=o.items.reduce((s,i)=>s+Math.max(0,i.qty-i.rcv),0);const isOpen=!!(S.poOpen||{})[id];
   return `<details class="card pocard" style="background:var(--bg)" data-poid="${esc(id)}" ${isOpen?'open':''}>
    <summary><div class="row" style="align-items:center;gap:10px"><span class="pochev">▸</span><div class="grow"><b class="ltr">${esc(o.po.no||'PO')}</b> · <b class="ltr">${esc(sup||'—')}</b>
@@ -4179,7 +4186,7 @@ function batchIn(){const f=binF();const isP=S.invKind==='paint';const brands=S.s
      <label>ژمارا فاتۆرێ<br><input data-binf="fat" value="${esc(f.fat||'')}" class="ltr" style="width:150px" placeholder="123"></label>
      <label class="grow">تێبینی (بۆ هەمی ڕیزان)<br><input data-binf="note" value="${esc(f.note)}" style="width:100%" placeholder="بۆ نموونە: ژ کۆمپانیا Pulver"></label>
      <button class="btn pri" data-act="binSave">${I('check','sm')} تۆمارکرنا هەمیان</button></div></div>`}
-function poCoName(o){return isPaintKind(o.kind)?(o.kind.slice(6)||o.po.supplier||''):(o.po.supplier||tapeBrandName(o.p,o.kind.slice(5))||'')}
+function poCoName(o){return isPaintKind(o.kind)?(bK(o.kind).slice(6)||o.po.supplier||''):(o.po.supplier||tapeBrandName(o.p,bK(o.kind).slice(5))||'')}
 function leadOf(o){return toNum((S.settings.lead||{})[norm(poCoName(o))])}
 function etaOf(o){const t=Date.parse(o.po.sent||'');return isNaN(t)?0:t+leadOf(o)*86400000}
 function poDue(o){return o.po.early||!leadOf(o)||Date.now()>=etaOf(o)-12*3600000}
@@ -4545,7 +4552,7 @@ function poDocxXml(p,kind,ITEMS,bodyOnly){const isP=isPaintKind(kind);if(!isP&&!
  const hd=(ar,tr)=>para(run(ar,{sz:15,c:'6B7280',rtl:true}),{jc:'center'})+para(run(tr,{b:1,sz:17,c:'1A1A1A'}),{jc:'center'});
  const H=['ت|NO','تفاصيل|AÇIKLAMA','القياس|M.M',isP?'الكمية|TON':'الكمية|M²','كود|KOD','اسم الشركة|ŞİRKET ADI','ملاحظات|NOTE'];
  let rows=`<w:tr><w:trPr><w:tblHeader/><w:trHeight w:val="620" w:hRule="atLeast"/></w:trPr>${H.map((h,i)=>{const [a,t]=h.split('|');return cell(W[i],hd(a,t),{fill:'ECEFF3'})}).join('')}</w:tr>`;
- const co=isP?String(p&&kind.slice(6)||d.supplier||'').toUpperCase():String(d.supplier||'').toUpperCase();
+ const co=isP?String(p&&bK(kind).slice(6)||d.supplier||'').toUpperCase():String(d.supplier||'').toUpperCase();
  const qf=q=>isP?fmt(q,3):fmt(q,1);
  const N=items.length;
  for(let i=0;i<N;i++){const it=items[i];const z=i%2?'F5F5F5':'FFFFFF';const c=(w,b,f)=>cell(w,b||para(''),{fill:f||z});
@@ -6095,6 +6102,13 @@ $('#main').addEventListener('click',async e=>{
     if(!items.length){toast('⚠️ چ ژمارەکا داخوازیێ نینە');return}
     const d=poDefaults(p,kind);po.no=po.no||d.no;po.date=po.date||d.date;po.supplier=po.supplier||d.supplier;
     po.items=items;po.sent=po.sent||new Date().toISOString();po.closed='';save('periods/'+p.id,100);render();toast(`📦 ${items.length} تشت ل ڕێنە — دەمێ گەهشتن ل «مەخزەن ← داخلکرن» وەربگرە.`)}
+  else if(act==='poSendNew'&&p){if(!can('periods')){toast('⚠️ ئەڤ کار بۆ تە نەهاتیە ڤەکرن');return}const kind=t0.dataset.kind;const po=getPo(p,kind);
+    const items=poItems(p,kind).filter(x=>x.qty>0).sort(byNeed).map(x=>({key:x.key,name:x.name,type:x.type,w:x.w||0,qty:x.qty,unit:x.unit}));
+    if(!items.length){toast('⚠️ چ ژمارەکا داخوازیێ نینە');return}const isP=isPaintKind(kind);const tot=items.reduce((a,x)=>a+x.qty,0);
+    dialog(`<p><b>داخوازیەکا نوو</b>: ${items.length} تشت — <b>${fmt(tot,isP?3:1)} ${isP?'تۆن':'م²'}</b>.</p><p class="muted">داخوازیا بەری نوکە (<span class="ltr">${esc(po.no||'PO')}</span> · <span class="ltr">${esc(String(po.sent||'').slice(0,10))}</span>) ژی هەر وەک «ل ڕێیە» دمینیت، حەتا دگەهیت یان تو دادخەی.</p>`,()=>{
+      const now=new Date().toISOString();const nk=kind+'@'+Date.now().toString(36);p.po[nk]={...JSON.parse(JSON.stringify(po)),base:kind,until:now};
+      p.po[kind]={...poOne(),note:po.note||'',supplier:po.supplier||'',items,sent:now,rFrom:now};const d=poDefaults(p,kind);p.po[kind].no=d.no+(String(po.no||'')===d.no?'-2':'');p.po[kind].date=today();
+      save('periods/'+p.id,100);render();toast(`📦 داخوازیا نوو هات هنارتن — ${items.length} تشت ل ڕێنە. یا کەڤن ژی هێشتا ل ڕێیە.`)},'بهنێرە')}
   else if(act==='poUnsend'&&p){const kind=t0.dataset.kind;const po=getPo(p,kind);if(po.items.some(i=>poRcvd(p.id,kind,i.key)>0)){toast('⚠️ هندەک ژ ڤێ داخوازیێ گەهشتینە — نەشێی ڤەکێشی. ل جهێ وێ «داخستن» بکە.');return}
     dialog('<p>ئەڤ داخوازیە ژ «ل ڕێیە» ڤەکێشە؟</p>',()=>{po.sent='';po.items=[];po.closed='';save('periods/'+p.id,100);render()},'ڤەکێشان')}
   else if(act==='poClose'||act==='poReopen'){const id=t0.dataset.id;const o=openPos().find(x=>x.p.id+'~'+x.kind===id);if(!o)return;
