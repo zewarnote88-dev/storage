@@ -2278,7 +2278,11 @@ async function flushInv(sec,key){const mk=sec+':'+key;
   }catch(e){setStatus(e&&e.code==='invalid_argument'?'⚠️ تو دەستووری گوهۆڕینا مەخزەنێ نینە':'⚠️ مەخزەن پاشەکەفت نەبوو: '+(e&&e.code||e),true)}
   finally{pendingInv.delete(mk)}
 }
-function effP(p){if(p.locked||p.__inv)return p;if(!S.inv)recomputeInv();return {...p,stock:withPoInc(S.inv)}}
+/* frozen period: stock stays as on the lock day; «ل ڕێیە» = still open now + what arrived after the lock day (so the requested amount never disappears) */
+function rcvdAfter(pid,kind,key,since){return (S.tx.in||[]).filter(t=>t.po&&t.po.pid===pid&&t.po.kind===kind&&t.po.key===key&&String(t.at||'')>since).reduce((s,t)=>s+toNum(t.poAmt),0)}
+function lockIncItems(which,since){const out=[];openPos(which).forEach(o=>{const cl=!!o.po.closed;o.items.forEach(i=>{const amt=(cl?0:Math.max(0,i.rem))+rcvdAfter(o.p.id,o.kind,i.key,since||'');if(amt>1e-9)out.push({o,i,amt})})});return out}
+function lockPaintInc(since){const inc={};lockIncItems('paint',since).forEach(x=>{inc[x.i.key]=(inc[x.i.key]||0)+x.amt*1000});return inc}
+function effP(p){if(p.__inv)return p;if(p.locked){if(p.__li)return p;return {...p,__li:1,stock:{...p.stock,inc:lockPaintInc(p.lockedAt||'')}}}if(!S.inv)recomputeInv();return {...p,stock:withPoInc(S.inv)}}
 /* ---- Purchase orders on the way (ل ڕێیە) ---- */
 function poRcvd(pid,kind,key){return (S.tx.in||[]).filter(t=>t.po&&t.po.pid===pid&&t.po.kind===kind&&t.po.key===key).reduce((s,t)=>s+toNum(t.poAmt),0)}
 /* ---- Manual "on the way" entries (not from a period PO) ---- */
@@ -2629,7 +2633,7 @@ function compute0(period){
     } else [[p.b1,p.s1||1],[p.b2,p.s2||1]].forEach(([w,sd])=>{if(w>0)addT(w,meters*sd)});
   });
   // tape on the way (open tape POs, remaining m²)
-  const tInc={},tIncB={};if(!period.locked&&!period.__inv){try{openPos('tape').forEach(o=>{if(o.done)return;o.items.forEach(i=>{if(!(i.rem>0))return;const tp=tapeItemParts(o,i.key);const k=tp.w+'|'+tp.t;tInc[k]=(tInc[k]||0)+i.rem;const kb=tp.bk+'|'+k;tIncB[kb]=(tIncB[kb]||0)+i.rem})})}catch(e){}}
+  const tInc={},tIncB={};if(!period.__inv){try{const addI=(o,i,a)=>{const tp=tapeItemParts(o,i.key);const k=tp.w+'|'+tp.t;tInc[k]=(tInc[k]||0)+a;const kb=tp.bk+'|'+k;tIncB[kb]=(tIncB[kb]||0)+a};if(period.locked)lockIncItems('tape',period.lockedAt||'').forEach(x=>addI(x.o,x.i,x.amt));else openPos('tape').forEach(o=>{if(o.done)return;o.items.forEach(i=>{if(i.rem>0)addI(o,i,i.rem)})})}catch(e){}}
   // tape rows
   const bd=periodBrands(period);
   const agg={};
@@ -3588,7 +3592,7 @@ function bindQBars(m,p){m.querySelectorAll('[data-qbar]').forEach(w=>{const id=w
 function prevPeriod(p){return sortedPeriods().find(x=>x.id!==p.id&&(x.start||'')<=(p.start||''))}
 function freezeStock(p){if(!S.inv)recomputeInv();p.stock=normStock(JSON.parse(JSON.stringify(S.inv||{})));p.locked=true;p.lockedAt=new Date().toISOString()}
 function lockBar(p){
-  if(p.locked)return `<div class="note" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="grow">🔒 مەخزەنا ڤێ ماوەیێ قفلکرییە${p.lockedAt?' ل <span class="ltr">'+esc(whenTxt(p.lockedAt))+'</span>':''} — ئەنجام ب وێ مەخزەنێ دهێنە حیسابکرن یا وێ دەمێ.</span><button class="btn" data-act="refreezeP">🔄 مەخزەنا ئەڤرۆ دانە ل جهـ</button></div>`;
+  if(p.locked)return `<div class="note" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="grow">🔒 مەخزەنا ڤێ ماوەیێ قفلکرییە${p.lockedAt?' ل <span class="ltr">'+esc(whenTxt(p.lockedAt))+'</span>':''} — ئەنجام ب وێ مەخزەنێ دهێنە حیسابکرن یا وێ دەمێ. «ل ڕێیە» ژ داخوازیێن تە دهێت و تشتێ پشتی ڤێ ڕۆژێ گەهشتی ژی تێدا دمینیت.</span><button class="btn" data-act="refreezeP">🔄 مەخزەنا ئەڤرۆ دانە ل جهـ</button></div>`;
   return `<div class="info" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="grow">${I('box','sm')} ئەنجام ب <b>مەخزەنا زیندی</b> دهێنە حیسابکرن و دگوهۆڕن. «قفلکرن» بکە دا سبغ، لسق، لاستیک و نایلۆنا مەخزەنێ یا نوکە د ڤێ ماوەیێ دا بمینیت و نەگوهۆڕیت. (ماوێن نوی دەمێ ئۆردەر دهێنە نڤیسین ب خۆ دهێنە قفلکرن.)</span><button class="btn" data-act="lockP">🔒 قفلکرن</button><button class="btn" data-tab-go="invPaint">بچە مەخزەنێ</button></div>`;
 }
 function copyBtn(p,what){const prev=prevPeriod(p);return prev?`<div class="row" style="margin-bottom:8px"><button class="btn" data-act="copyStock" data-what="${what}" data-from="${prev.id}">کۆپیکرن ژ «${esc(prev.name)}»</button></div>`:''}
