@@ -2008,6 +2008,19 @@ html[data-sys=plant][data-accent=aurora] .rpcard{padding:18px 18px 8px!important
  .sethubc:has(.sethub){display:flex;flex-direction:column;min-height:calc(100vh - 212px)}.sethub{flex:1;grid-template-columns:repeat(3,minmax(0,1fr))!important;grid-auto-rows:1fr}.sethub .settile{padding:20px 26px!important;gap:22px}.sethub .setic{zoom:1.5}.sethub .settile b{font-size:1.25rem}.sethub .settile small{font-size:.95rem}
  .g2sfx{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-bottom:14px}.g2sfx .g2sf{flex:1 1 560px;margin:0}.g2sfx .g2xh{flex:none;margin:0}.g2sfx .g2xh .grow{display:none}.g2ih .isubs{margin:0;padding:0}
 }
+/* ---- rights of a person ---- */
+.pe{display:flex;flex-direction:column;gap:10px;margin-top:6px}.pe h4{margin:10px 0 0;font-size:1.02rem;font-weight:800;color:var(--ink)}.pe h4 small{display:block;font-weight:400;font-size:.86rem;color:var(--muted);margin-top:2px}
+.psum{margin:0;padding:12px 16px;border-radius:18px;background:var(--g2soft);font-size:.95rem;line-height:1.8;color:var(--ink)}
+.pnote{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:12px 16px;border-radius:18px;border:1px solid var(--g2amber);background:color-mix(in srgb,var(--g2amber) 12%,transparent);color:var(--ink)}.pnote span{flex:1 1 260px;line-height:1.7}
+.pgr{display:flex;flex-wrap:wrap;gap:8px}.pgr .pt{flex:1 1 auto}
+.pt{display:inline-flex;align-items:center;gap:9px;min-height:44px;padding:6px 16px 6px 18px;border:1px solid var(--g2line);border-radius:22px;background:var(--g2soft);color:var(--muted);font:inherit;font-size:.93rem;text-align:start;cursor:pointer;touch-action:manipulation}
+.pt i{flex:none;width:20px;height:20px;border-radius:7px;border:2px solid color-mix(in srgb,var(--muted) 60%,transparent);position:relative}.pt small{display:block;font-size:.8rem;color:var(--muted);font-weight:400}
+.pt[aria-pressed=true]{background:color-mix(in srgb,var(--g2teal) 16%,transparent);border-color:color-mix(in srgb,var(--g2teal) 70%,transparent);color:var(--ink);font-weight:700}.pt[aria-pressed=true] i{background:var(--g2teal);border-color:var(--g2teal)}.pt[aria-pressed=true] i:after{content:"";position:absolute;left:5px;top:1px;width:5px;height:10px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
+.pt.pw[aria-pressed=true]{background:color-mix(in srgb,var(--accent) 16%,transparent);border-color:var(--accent)}.pt.pw[aria-pressed=true] i{background:var(--accent);border-color:var(--accent)}.pt:disabled{opacity:.5;cursor:default}.pt:focus-visible{outline:3px solid var(--g2teal);outline-offset:2px}
+.psc{border:1px solid var(--g2line);border-radius:22px;overflow:hidden}.psr{display:grid;grid-template-columns:minmax(120px,170px) minmax(0,1fr) 74px;align-items:center;gap:8px 14px;padding:9px 16px;border-top:1px solid var(--g2line)}.psr:first-child{border-top:0}.psr>b{font-size:1rem}.psr.on>b{color:var(--g2teal)}.psr>div{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}.psr .pt{width:100%;padding:6px 12px}.psr>.btn{min-height:40px;padding:4px 10px;justify-content:center}.pall{background:var(--g2soft)}.pno:after{content:"—";display:block;text-align:center;color:var(--muted);opacity:.6}
+.pft{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px;margin-top:8px}.pft label{flex:1 1 260px;display:flex;flex-direction:column;gap:6px;font-weight:700;font-size:.92rem}.pft select{min-height:46px;border-radius:14px}
+@media(max-width:1200px){.psr{grid-template-columns:minmax(0,1fr) 74px}.psr>b{grid-column:1;grid-row:1}.psr>.btn,.psr>span{grid-column:2;grid-row:1}.psr>div{grid-column:1/-1;display:flex;flex-wrap:wrap}.psr .pt{flex:1 1 128px;width:auto}.pno{display:none}}
+@media(max-width:600px){.ubody{padding:4px 8px 12px}.psr{padding:10px 10px}.psr>div{gap:7px}.psr .pt{flex:1 1 30%;padding:6px 9px;gap:7px;font-size:.86rem}.psr .pt i{width:18px;height:18px}.psr .pt,.pgr .pt{min-height:46px}.pgr .pt{flex:1 1 44%;padding:6px 12px}.pft>*{flex:1 1 100%}}
 /* ---- paper ---- */
 @media print{
 #printArea{font-family:Vazirmatn,"IBM Plex Sans Arabic","Noto Sans Arabic",Tahoma,sans-serif!important;color:#10211F;--rpP:#0E3B43;--rpH:#0E3B43;--rpA:#17A39B;--rpT:#DDF0EF;--rpB:#EEF6F6}
@@ -2680,13 +2693,13 @@ const PERMS=[['admin','بەرپرس (هەمی تشت)'],['w_paint','👨‍🔧 
 function curApp(){if(!S.session||!S.session.id)return null;return S.appUsers.find(u=>u.id===S.session.id)||null}
 function myUid(){const u=curApp();return u?'a:'+u.id:(me.id||null)}
 function myStatus(){if(isAdmin)return 'admin';if(!curApp())return 'none';const u=curApp();return u?(u.status||'active'):'none'}
-function wMode(){if(isAdmin)return null;const u=typeof curApp==='function'&&curApp();if(!u||u.status!=='active')return null;const p=u.perms||{};if(p.admin)return null;const L=[...(p.w_paint?['invPaint']:[]),...(p.w_tape?['invTape']:[]),...(p.w_saj?['invRub','invNyl']:[]),...(p.w_chem?['invChem']:[]),...(p.w_paint&&(S.miscItems||[]).some(x=>x&&x.pw)?['invMisc']:[])];if(p.w_paint&&typeof CRN_TABS!=='undefined')Object.entries(CRN_TABS).forEach(([tab,g])=>{if(L.includes(tab))return;if(pwGrpAll(g)||(S.crnItems||[]).some(x=>x&&x.pw&&(x.grp||'chem')===g))L.push(tab)});return L.length?L:null}
+function wMode(){if(isAdmin)return null;const u=typeof curApp==='function'&&curApp();if(!u||u.status!=='active')return null;const p=u.perms||{};if(p.admin)return null;if(p.v2)return pSolo(p);const L=[...(p.w_paint?['invPaint']:[]),...(p.w_tape?['invTape']:[]),...(p.w_saj?['invRub','invNyl']:[]),...(p.w_chem?['invChem']:[]),...(p.w_paint&&(S.miscItems||[]).some(x=>x&&x.pw)?['invMisc']:[])];if(p.w_paint&&typeof CRN_TABS!=='undefined')Object.entries(CRN_TABS).forEach(([tab,g])=>{if(L.includes(tab))return;if(pwGrpAll(g)||(S.crnItems||[]).some(x=>x&&x.pw&&(x.grp||'chem')===g))L.push(tab)});return L.length?L:null}
 /* custom section marked as 'for paint workers' — all its items */
 function pwGrpAll(g){const c=String(g||'').startsWith('c_')&&customSecs().find(x=>'c_'+x.id===g);return !!(c&&c.pw)}
 /* worker sees the whole group only if it is his own role; otherwise only items marked for paint workers */
 function wOwnGrp(g){const u=curApp();const p=(u&&u.perms)||{};return (p.w_saj&&(g==='rub'||g==='nyl'))||(p.w_chem&&g==='chem')||pwGrpAll(g)}
-function wChem(){const w=wMode();return !!(w&&w.includes('invChem')&&S.invKind==='crn'&&(S.crnGrp||'chem')==='chem')}
-function can(k){if(isAdmin)return true;const u=curApp();if(!u||u.status!=='active')return false;if(wLog())return k==='inv_view';{const w=wMode();if(w)return k==='inv_out'||(k==='inv_view'&&wChem())}{const sp=spOf(u),c=SPK[k];if(sp&&c){const t=spCtxTab();return t?!!(sp[t]||{})[c]:Object.values(sp).some(x=>x&&x[c])}}if(PERM_GONE.has(k))return !!(u.perms||{}).admin;return !!((u.perms||{})[k]||(u.perms||{}).admin)}
+function wChem(){const w=wMode();const v=curV2();return !!(w&&w.includes('invChem')&&(!v||(pEf(v).invChem||{}).v)&&S.invKind==='crn'&&(S.crnGrp||'chem')==='chem')}
+function can(k){if(isAdmin)return true;const u=curApp();if(!u||u.status!=='active')return false;if(isV2(u.perms))return pCan(u.perms,k);if(k==='inv_log'||k==='inv_rep')k='inv_view';if(k==='inv_req')return can('inv_in')||can('inv_view');if(wLog())return k==='inv_view';{const w=wMode();if(w)return k==='inv_out'||(k==='inv_view'&&wChem())}{const sp=spOf(u),c=SPK[k];if(sp&&c){const t=spCtxTab();return t?!!(sp[t]||{})[c]:Object.values(sp).some(x=>x&&x[c])}}if(PERM_GONE.has(k))return !!(u.perms||{}).admin;return !!((u.perms||{})[k]||(u.perms||{}).admin)}
 async function verifyMyPw(pw){const u=curApp();if(!u)return !S.appUsers||!S.appUsers.length;
   if(SB_ON&&sb){try{const salt=await rpc('app_salt',{p_username:u.username});const oh=await hashPw(pw,salt);const r=await rpc('app_update_self',{p_token:getTok(),p_old_hash:oh,p_name:u.name||'',p_username:u.username,p_new_salt:'',p_new_hash:''});return !(r&&r.error)}catch(e){return false}}
   if(!u.hash)return true;try{return (await hashPw(pw,u.salt))===u.hash}catch(e){return false}}
@@ -2752,25 +2765,25 @@ async function doLogin(){if(SB_ON){location.reload();return}const un=norm($('#lg
   showMe();applyRole();render()}
 function canInv(){return can('inv_view')||can('inv_out')||can('inv_in')||can('inv_count')}
 /* کیژ مەخزەن: ئەگەر چ ژ هەردووکان نەهاتبیتە نیشانکرن = هەردوو */
-function canKind(k){if(isAdmin)return true;const u=curApp();if(!u||u.status!=='active')return false;const p=u.perms||{};if(p.admin)return true;if(wLog())return true;{const w=wMode();if(w)return (k==='misc'&&w.includes('invMisc'))||(k==='crn'&&w.some(t=>CRN_TABS[t]))||(k==='paint'&&w.includes('invPaint'))||(k==='tape'&&w.includes('invTape'))||(k==='crn'&&(w.includes('invRub')||w.includes('invNyl')||w.includes('invChem')))}{const sp=spOf(u);if(sp){const T=k==='paint'?['invPaint']:k==='tape'?['invTape']:k==='misc'?['invMisc']:Object.keys(CRN_TABS);return T.some(t=>spAny(sp[t]))}}return true}
+function canKind(k){if(isAdmin)return true;const u=curApp();if(!u||u.status!=='active')return false;const p=u.perms||{};if(p.admin)return true;if(isV2(p)){const e=pEf(p),T=k==='paint'?['invPaint']:k==='tape'?['invTape']:k==='misc'?['invMisc']:Object.keys(CRN_TABS);return T.some(t=>spAny(e[t]))}if(wLog())return true;{const w=wMode();if(w)return (k==='misc'&&w.includes('invMisc'))||(k==='crn'&&w.some(t=>CRN_TABS[t]))||(k==='paint'&&w.includes('invPaint'))||(k==='tape'&&w.includes('invTape'))||(k==='crn'&&(w.includes('invRub')||w.includes('invNyl')||w.includes('invChem')))}{const sp=spOf(u);if(sp){const T=k==='paint'?['invPaint']:k==='tape'?['invTape']:k==='misc'?['invMisc']:Object.keys(CRN_TABS);return T.some(t=>spAny(sp[t]))}}return true}
 const TAB_PERM={home:()=>true,g_stock:()=>fVis('stock'),g_pwh:()=>fVis('pwh'),g_hall:()=>grpItems('hall').length>0,g_work:()=>fVis('work'),g_data:()=>fVis('data'),g_admin:()=>fVis('admin'),period:()=>can('periods'),invPaint:()=>canInv()&&canKind('paint'),invTape:()=>canInv()&&canKind('tape'),invMisc:()=>canInv()&&canKind('misc'),invCrn:()=>canInv()&&canKind('crn'),invChem:()=>canInv()&&canKind('crn'),invRub:()=>canInv()&&canKind('crn'),invNyl:()=>canInv()&&canKind('crn'),history:()=>can('history'),profiles:()=>can('master')||can('m_profiles'),paints:()=>can('master')||can('m_paints'),tapes:()=>can('master')||can('m_tapes'),settings:()=>can('master')||can('m_settings'),users:()=>isAdmin,sections:()=>isAdmin,layout:()=>isAdmin};
 TAB_PERM.repHub=()=>{const w=typeof wMode==='function'&&wMode();if(w||wLog())return false;return repHubSecs().length>0};
 ['invPaint','invTape','invMisc','invChem','invRub','invNyl'].forEach(k=>{const f=TAB_PERM[k];TAB_PERM[k]=()=>!secOff(k)&&f()});
 Object.keys(TAB_PERM).forEach(k=>{const f=TAB_PERM[k];TAB_PERM[k]=()=>{const w=wMode();if(w)return w.includes(k);if(wLog())return k==='home'||k.startsWith('g_')?f():(k==='invPaint'||k==='invTape'||!!(typeof CRN_TABS!=='undefined'&&CRN_TABS[k]));return f()}});
-const SPK={inv_view:'v',inv_out:'o',inv_in:'i',inv_count:'c'};
+const SPK={inv_view:'v',inv_out:'o',inv_in:'i',inv_count:'c',inv_log:'l',inv_rep:'r',inv_req:'q'};
 /* removed from the users form: store sections, proxy, view/out/in and periods. Store rights now live only in «دەستوورێن هەر بەشەکێ». */
 const PERM_GONE=new Set(['inv_paint','inv_tape','inv_misc','inv_crn','inv_proxy','inv_view','inv_out','inv_in','periods']);
-function spMig(u){const p=u&&u.perms;if(!p||p.admin||p.__spm)return;try{Object.defineProperty(p,'__spm',{value:1,enumerable:false})}catch(e){}if(p.sp&&Object.values(p.sp).some(spAny))return;
+function spMig(u){const p=u&&u.perms;if(!p||p.admin||p.v2||p.__spm)return;try{Object.defineProperty(p,'__spm',{value:1,enumerable:false})}catch(e){}if(p.sp&&Object.values(p.sp).some(spAny))return;
   const f={v:!!p.inv_view,o:!!p.inv_out,i:!!p.inv_in,c:!!p.inv_count};if(!f.v&&!f.o&&!f.i&&!f.c)return;
   const K=['paint','tape','misc','crn'].filter(k=>p['inv_'+k]);const ks=K.length?K:['paint','tape','misc','crn'];
   const sp={};try{spSecs().forEach(x=>{const k=x.tab==='invPaint'?'paint':x.tab==='invTape'?'tape':x.tab==='invMisc'?'misc':'crn';if(ks.includes(k))sp[x.tab]={...f}})}catch(e){}if(Object.keys(sp).length)p.sp=sp}
-function spAny(x){return !!(x&&(x.v||x.o||x.i||x.c))}
-function spOf(u){spMig(u);const p=(u&&u.perms)||{};if(p.admin||!p.sp||typeof p.sp!=='object')return null;return Object.values(p.sp).some(spAny)?p.sp:null}
+function spAny(x){return !!(x&&(x.v||x.o||x.i||x.c||x.l||x.r||x.q))}
+function spOf(u){spMig(u);const p=(u&&u.perms)||{};if(isV2(p)){const e=pEf(p);return Object.keys(e).length?e:null}if(p.admin||!p.sp||typeof p.sp!=='object')return null;return Object.values(p.sp).some(spAny)?p.sp:null}
 function spCur(){if(isAdmin)return null;const u=curApp();if(!u||u.status!=='active')return null;if(wMode()||wLog())return null;return spOf(u)}
 function spKindTab(){const k=S.invKind;if(k==='paint')return 'invPaint';if(k==='tape')return 'invTape';if(k==='misc')return 'invMisc';if(k==='crn')return Object.keys(CRN_TABS).find(t=>CRN_TABS[t]===(S.crnGrp||'chem'))||null;return null}
 function spCtxTab(){if(window.__ictx>0)return spKindTab();if(typeof isHub==='function'&&isHub())return spKindTab();if(typeof isInvTab==='function'&&isInvTab()&&S.tab!=='invCrn'&&S.tab!=='inventory')return S.tab;return null}
 ['invPaint','invTape','invMisc','invChem','invRub','invNyl'].forEach(k=>{const f=TAB_PERM[k];TAB_PERM[k]=()=>{const sp=spCur();if(sp)return !secOff(k)&&spAny(sp[k]);return f()}});
-function wLog(){if(isAdmin)return false;const u=curApp();const p=(u&&u.perms)||{};return !!(p.w_log&&!p.admin)}
+function wLog(){if(isAdmin)return false;const u=curApp();const p=(u&&u.perms)||{};return !!(p.w_log&&!p.admin&&!p.v2)}
 function firstTab(){return ['home','period','invPaint','invTape','invRub','invNyl','invChem','invMisc','history','profiles','paints','tapes','settings','users'].find(t=>TAB_PERM[t]())||null}
 const subKey=()=>S.invKind==='crn'?'crn_'+(S.crnGrp||'chem'):S.invKind;
 Object.defineProperty(S,'invSub',{get(){return S.invSubK[subKey()]||'menu'},set(v){S.invSubK[subKey()]=v},enumerable:false});
@@ -2799,7 +2812,7 @@ function migrateStk(){if(!isAdmin||!S.inv)return;const L=S.settings.stockTape||[
   Object.keys(S.inv.box||{}).forEach(k=>{if(isStkKey(k)||!L.includes(oldKey(k)))return;const n=toNum(S.inv.box[k]);if(n>0){const sk=toStk(k);setInv('box',k,'');setInv('box',sk,String(+(toNum(S.inv.box[sk])+n).toFixed(2)));if(I[oldKey(k)]&&!I[sk])I[sk]=I[oldKey(k)]}});
   S.settings.stockTape=[];S.settings.stockTapeInfo=I;save('cfg/settings',300);render()}
 function invSubList(){const ok=invSubs().filter(x=>x!=='|').map(x=>x[0]);return SUBORDER.filter(k=>ok.includes(k))}
-function invSubs(){if(wLog())return [['outlog','تۆمارێن دەرئێخستنێ','clock',true]];if(wMode())return [['out','دەرئێخستن','up',true],['outlog','تۆمارێن من','clock',true]];return [['stock','مەخزەن','box',can('inv_view')||can('inv_count')],'|',['in','داخلکرن (IN)','down',can('inv_in')],['out','دەرئێخستن (OUT)','up',can('inv_out')],['rcv','گەهشتن','file',can('inv_in')||can('inv_view')],'|',['outlog','تۆمار','clock',can('inv_view')]].filter(s=>s==='|'||s[3])}
+function invSubs(){if(wLog())return [['outlog','تۆمارێن دەرئێخستنێ','clock',true]];if(wMode())return [['out','دەرئێخستن','up',true],['outlog','تۆمارێن من','clock',true]];return [['stock','مەخزەن','box',can('inv_view')||can('inv_count')],'|',['in','داخلکرن (IN)','down',can('inv_in')],['out','دەرئێخستن (OUT)','up',can('inv_out')],['rcv','گەهشتن','file',can('inv_in')||!curV2()&&can('inv_view')],'|',['outlog','تۆمار','clock',can('inv_log')||pOwnLog()]].filter(s=>s==='|'||s[3])}
 function recalcAdmin(){const u=curApp();isAdmin=!!(u&&u.status==='active'&&(u.perms||{}).admin)}
 function applyRole(){recalcAdmin();showMe();loadUserAccent();
   document.querySelectorAll('#tabs button').forEach(b=>{const f=TAB_PERM[b.dataset.tab];b.style.display=(f&&f())?'':'none'});
@@ -3234,7 +3247,7 @@ function grpAlerts(g){let h='';
 function grpBadge(g){try{if(g==='work'&&can('periods')){const l=sortedPeriods()[0];if(l){const r=compute(l);return r.paintShortN+r.tapeShortN}}
   if(g==='stock'&&can('inv_in'))return openPos().filter(o=>!o.done&&canKind(isPaintKind(o.kind)?'paint':'tape')).length}catch(e){}return 0}
 function grpStat(g){try{
-  if(g==='stock'){const r=reportData();const a=[];if(canKind('paint'))a.push(`${fmt(r.totKg,0)} <small>کیلۆ سبغ</small>`);if(canKind('tape'))a.push(`${fmt(r.totM2,0)} <small>م² لسق</small>`);return a.join('<br>')}
+  if(g==='stock'){const r=reportData();const a=[];if(canKind('paint')&&pSee('invPaint','vc'))a.push(`${fmt(r.totKg,0)} <small>کیلۆ سبغ</small>`);if(canKind('tape')&&pSee('invTape','vc'))a.push(`${fmt(r.totM2,0)} <small>م² لسق</small>`);return a.join('<br>')}
   if(g==='work'){const l=sortedPeriods()[0];return l?`<span style="font-size:.95rem">${esc(l.name)}</span>`:'<small>هێشتا چ ماوە نینن</small>'}
   if(g==='data')return `${S.profiles.length} <small>پڕۆفایل</small> · ${S.paints.length} <small>سبغ</small>`;
   if(g==='admin')return `${(S.appUsers||[]).length} <small>بکارهێنەر</small>`}catch(e){}return ''}
@@ -3348,7 +3361,7 @@ function g2spark(v,c,id){const n=v.length,W=180,H=38,mx=Math.max(1e-9,...v),mn=M
   return `<svg class="g2sp" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true" style="--tc:${c}"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:${c};stop-opacity:.5"/><stop offset="1" style="stop-color:${c};stop-opacity:0"/></linearGradient></defs><path d="${d} V${H} H0Z" fill="url(#${id})"/><path class="ln" d="${d}"/></svg><i class="g2dot" style="--tc:${c};left:${(e[0]/W*100).toFixed(1)}%;top:${(e[1]/H*100).toFixed(1)}%"></i>`}
 function auHome(){const u=curApp();const nm=(u&&(u.name||u.username))||(me&&me.name)||'';const now=new Date(),h=now.getHours();
   const hi=h<12?'بەیانی باش':h<18?'ڕۆژا تە باش':'ئێڤارا تە باش';const days=['یەکشەمب','دووشەمب','سێشەمب','چارشەمب','پێنجشەمب','ئەینی','شەمبی'];
-  const kp=isAdmin||canKind('paint'),kt=isAdmin||canKind('tape');const N=S.auN||14;const K=kp&&(S.auK||'paint')==='paint'?'paint':kt?'tape':'paint';const wk=TAB_PERM.period&&TAB_PERM.period();
+  const kp=isAdmin||canKind('paint')&&pSee('invPaint','vc'),kt=isAdmin||canKind('tape')&&pSee('invTape','vc'),cp=isAdmin||canKind('paint')&&pSee('invPaint','vlr'),ct=isAdmin||canKind('tape')&&pSee('invTape','vlr');const N=S.auN||14;const K=cp&&(S.auK||'paint')==='paint'?'paint':ct?'tape':'paint';const wk=TAB_PERM.period&&TAB_PERM.period();
   const Z=auSeries(30),Zn=auSeries(N),r=reportData(),sum=a=>a.reduce((x,y)=>x+y,0);const {U,span}=g2use();const pl=sortedPeriods()[0];
   const seg=(a,cur,opts)=>`<div class="auseg">${opts.map(([v,l])=>`<button data-act="${a}" data-v="${v}" aria-pressed="${String(cur)===String(v)}" class="${String(cur)===String(v)?'on':''}">${l}</button>`).join('')}</div>`;
   /* sphere */
@@ -3361,18 +3374,18 @@ function auHome(){const u=curApp();const nm=(u&&(u.name||u.username))||(me&&me.n
   const A=[['in','داخلکرن','down','var(--g2teal)'],['rcv','گەهشتن','file','var(--g2blue)']].filter(a=>pwKinds(a[0]).length).map(([a,l,i,c])=>`<button type="button" data-act="pwAct" data-a="${a}" style="--tc:${c}"><i>${I(i)}</i>${l}</button>`);
   if(isAdmin&&(kp||kt))A.push(`<button type="button" data-act="g2Count" data-t="${kp?'invPaint':'invTape'}" style="--tc:var(--g2violet)"><i>${I('clip')}</i>ژمارتن</button>`);else if(pwKinds('log').length)A.push(`<button type="button" data-act="pwAct" data-a="log" style="--tc:var(--g2violet)"><i>${I('clock')}</i>تۆمار</button>`);
   if(TAB_PERM.repHub&&TAB_PERM.repHub())A.push(`<button type="button" data-go="repHub" style="--tc:var(--g2amber)"><i>${I('chart')}</i>ڕاپۆرت</button>`);
-  [['stock','مەخزەن','box','var(--g2teal)'],['log','تۆمار','clock','var(--g2blue)']].forEach(([a,l,i,c])=>{if(A.length<4&&pwKinds(a).length&&!A.some(x=>x.includes('data-a="'+a+'"')))A.push(`<button type="button" data-act="pwAct" data-a="${a}" style="--tc:${c}"><i>${I(i)}</i>${l}</button>`)});if(A.length<4&&wk)A.push(`<button type="button" data-go="period" style="--tc:var(--g2teal)"><i>${I('calendar')}</i>ماوە</button>`);
+  [['stock','مەخزەن','box','var(--g2teal)'],['log','تۆمار','clock','var(--g2blue)']].forEach(([a,l,i,c])=>{if(A.length<4&&pwKinds(a).length&&!A.some(x=>x.includes('data-a="'+a+'"')))A.push(`<button type="button" data-act="pwAct" data-a="${a}" style="--tc:${c}"><i>${I(i)}</i>${l}</button>`)});if(curV2())spSecs().sort((a,b)=>{const e=pEf(curV2()),w=x=>{const y=e[x.tab]||{};return (y.o?2:0)+(y.i?1:0)};return w(b)-w(a)}).forEach(x=>{if(A.length<4&&TAB_PERM[x.tab]&&TAB_PERM[x.tab]()&&nodeVis('t:'+x.tab))A.push(`<button type="button" data-go="${x.tab}" data-gsub="${landSub(x.tab)}" style="--tc:${x.c||'var(--g2teal)'}"><i>${I(x.ic||'box')}</i>${esc(x.t)}</button>`)});if(A.length<4&&wk)A.push(`<button type="button" data-go="period" style="--tc:var(--g2teal)"><i>${I('calendar')}</i>ماوە</button>`);
   /* today + other sections */
   const t14=k=>Z[k].slice(-14),T=[];const tile=(id,c,ic,l,v,un,k,go,sub)=>T.push(`<button type="button" class="aucard g2k" data-go="${go}"${sub?` data-gsub="${sub}"`:''} style="--tc:${c}"><span class="g2kl">${I(ic,'sm')}${l}</span><b class="ltr">${v} <small>${un}</small></b><span class="g2ks">${g2spark(t14(k),c,'g2s'+id)}</span></button>`);
-  if(kp)tile('p','var(--accent)','drop','سبغ دەرکەفت ئەڤرۆ',fmt(Z.paint[29],0),'کیلۆ','paint','invPaint','outlog');if(kt)tile('t','var(--g2blue)','tape','لسق دەرکەفت ئەڤرۆ',fmt(Z.tape[29],0),'م²','tape','invTape','outlog');
-  [['chem','invChem','var(--g2teal)','کرۆمات و تێزاب'],['rub','invRub','var(--g2amber)','لاستیک'],['nyl','invNyl','#5CCB95','نایلۆن'],['misc','invMisc','var(--g2violet)','کەرەستێن دی']].forEach(([k,tab,c,l])=>{if(SECTIONS.some(x=>x.tab===tab)&&TAB_PERM[tab]&&TAB_PERM[tab]())tile(k,c,'layers',l+'، 7 ڕۆژ',fmt(sum(Z[k].slice(-7)),0),'جار',k,tab,'')});
+  if(cp)tile('p','var(--accent)','drop','سبغ دەرکەفت ئەڤرۆ',fmt(Z.paint[29],0),'کیلۆ','paint','invPaint','outlog');if(ct)tile('t','var(--g2blue)','tape','لسق دەرکەفت ئەڤرۆ',fmt(Z.tape[29],0),'م²','tape','invTape','outlog');
+  [['chem','invChem','var(--g2teal)','کرۆمات و تێزاب'],['rub','invRub','var(--g2amber)','لاستیک'],['nyl','invNyl','#5CCB95','نایلۆن'],['misc','invMisc','var(--g2violet)','کەرەستێن دی']].forEach(([k,tab,c,l])=>{if(SECTIONS.some(x=>x.tab===tab)&&TAB_PERM[tab]&&TAB_PERM[tab]()&&pSee(tab,'vlr'))tile(k,c,'layers',l+'، 7 ڕۆژ',fmt(sum(Z[k].slice(-7)),0),'جار',k,tab,'')});
   /* chart */
   const ser=Zn[K],mx=Math.max(1,...ser),un=K==='tape'?'م²':'کیلۆ';
-  const chart=kp||kt?`<section class="aucard g2ch"><div class="g2h"><div><h2>${K==='tape'?'لسق دەرکەفتی':'سبغ دەرکەفتی'}</h2><b class="g2cn ltr">${fmt(sum(ser),0)}</b> <span class="muted">${un} د <span class="ltr">${N}</span> ڕۆژان دا</span></div><div class="g2sg">${kp&&kt?seg('auK',K,[['paint','سبغ'],['tape','لسق']]):''}${seg('auN',N,[[7,'7 ڕۆژ'],[14,'14 ڕۆژ'],[30,'مەهـ']])}</div></div>
+  const chart=cp||ct?`<section class="aucard g2ch"><div class="g2h"><div><h2>${K==='tape'?'لسق دەرکەفتی':'سبغ دەرکەفتی'}</h2><b class="g2cn ltr">${fmt(sum(ser),0)}</b> <span class="muted">${un} د <span class="ltr">${N}</span> ڕۆژان دا</span></div><div class="g2sg">${cp&&ct?seg('auK',K,[['paint','سبغ'],['tape','لسق']]):''}${seg('auN',N,[[7,'7 ڕۆژ'],[14,'14 ڕۆژ'],[30,'مەهـ']])}</div></div>
     <div class="g2bars" dir="ltr">${ser.map((v,i)=>{const on=i===N-1;return `<div class="${on?'on':''}" title="${dmy(Zn.days[i])} · ${fmt(v,0)} ${un}">${on&&v?`<b>${fmt(v,0)}</b>`:''}<i style="height:${Math.max(v?5:2,v/mx*100).toFixed(1)}%"></i><span>${N<=14||(N-1-i)%4===0?+Zn.days[i].slice(8):''}</span></div>`}).join('')}</div></section>`:'';
-  const tod=g2todCard(),per=wk&&pl?g2perCard(pl):'';
-  const k2=K==='tape'?'paint':'tape',v2=Z[k2];
-  const flow=kp&&kt?`<section class="aucard"><div class="g2h"><h2>ڕەوتێ دەرئێخستنا ${k2==='tape'?'لسقێ':'سبغێ'}، 30 ڕۆژ</h2><span class="muted ltr">${fmt(sum(v2),0)} ${k2==='tape'?'م²':'کیلۆ'}</span></div>${auArea(v2,k2==='tape'?'#3FD0C9':'#F2707F','aug'+k2)}<div class="auax"><span class="ltr">${dmy(Z.days[0])}</span><span class="ltr">${dmy(Z.days[29])}</span></div></section>`:'';
+  const v2=curV2(),no2=!!v2&&!spOf(u);const tod=no2?(PG.some(([k])=>v2[k])?'':'<section class="aucard"><h2 style="margin:0 0 6px">هێشتا چ بۆ تە نەهاتیە ڤەکرن</h2><p class="muted" style="margin:0">ژ بەرپرسی بخوازە دا دەستوورێن تە هەلبژێریت.</p></section>'):v2&&!Object.values(pEf(v2)).some(x=>x.o||x.l||x.i)?'':g2todCard(),per=wk&&pl?g2perCard(pl):'';
+  const k2=K==='tape'?'paint':'tape',z2=Z[k2];
+  const flow=cp&&ct?`<section class="aucard"><div class="g2h"><h2>ڕەوتێ دەرئێخستنا ${k2==='tape'?'لسقێ':'سبغێ'}، 30 ڕۆژ</h2><span class="muted ltr">${fmt(sum(z2),0)} ${k2==='tape'?'م²':'کیلۆ'}</span></div>${auArea(z2,k2==='tape'?'#3FD0C9':'#F2707F','aug'+k2)}<div class="auax"><span class="ltr">${dmy(Z.days[0])}</span><span class="ltr">${dmy(Z.days[29])}</span></div></section>`:'';
   const tt=kt?g2tapeCard(r):'';
   return `<div class="g2home"><header class="g2hd"><div><p>${days[now.getDay()]}، <span class="ltr">${dmy(ymdLocal(now))}</span></p><h1>${hi}${nm?'، '+esc(nm):''}</h1></div>${isAdmin?`<button class="aupill" data-act="arrTog">${I('grid','sm')} ڕێکخستن</button>`:''}<b class="auclock ltr" data-auclock>${p2(h)}:${p2(now.getMinutes())}</b></header>
    <div class="g2a">${hero}${chart}</div>${A.length?`<div class="g2act" style="--n:${Math.min(4,A.length)}">${A.slice(0,4).join('')}</div>`:''}<div class="g2b">${low}${tod}${per}</div>${T.length?`<div class="g2c">${T.join('')}</div>`:''}${flow||tt||kp?`<div class="g2d">${kp?auTopPaints(r):''}${flow}${tt}</div>`:''}</div>`}
@@ -3394,9 +3407,9 @@ function g2fill(){const m=document.getElementById('main');if(!m)return;
 document.addEventListener('input',e=>{if(e.target&&/^(g2q|msStockQ|pfSearch|msSearch)$/.test(e.target.id||''))setTimeout(g2fill,0)});
 /* records of one section; a worker who may not see the log gets only his own */
 const g2inK=(t,K,g)=>!K?true:K==='paint'?t.sec==='cart'||t.sec==='paint':K==='tape'?t.sec==='box':K==='misc'?t.sec==='misc':t.sec==='crn'&&((xItem('crn',t.key)||{}).grp||'chem')===g;
-const g2own=()=>!!wMode()||!can('inv_view');
+const g2own=()=>!!wMode()||!can('inv_log');
 const g2kOf=t=>t.sec==='box'?'tape':t.sec==='crn'?'crn':t.sec==='misc'?'misc':'paint';
-function g2recs(dir,K,g){const o=g2own(),u=myUid();return (S.tx[dir]||[]).filter(t=>t&&t.at&&(K?g2inK(t,K,g):canKind(g2kOf(t)))&&(!o||t.u===u)).sort((a,b)=>cmpS(b.at,a.at))}
+function g2recs(dir,K,g){const o=g2own(),u=myUid();return (S.tx[dir]||[]).filter(t=>t&&t.at&&(K?g2inK(t,K,g):canKind(g2kOf(t)))&&pRec(t)&&(!o||t.u===u)).sort((a,b)=>cmpS(b.at,a.at))}
 const g2when=at=>{const d=ymdLocal(new Date(at));return d===ymdLocal(new Date())?hm(at):whenTxt(at)};
 const g2row=(t,time)=>`<li>${g2ico(t)}<b dir="ltr">${esc(txLabel(t.sec,t.key)||'')}</b><small>${esc(uName(t.u)||'')}، <span class="ltr">${time?time(t.at):hm(t.at)}</span></small><em>${g2qty(t)}</em></li>`;
 /* bars of 30 days for one section or one item of it */
@@ -3418,7 +3431,7 @@ function g2perCard(pl,full){try{const n=g2need(pl,'paint'),nt=g2need(pl,'tape'),
 function g2lowCard(r,hub){const {U,span}=g2use(),big=g2pc();const A=r.paints.map(x=>({...x,d:g2days(x.kg,U[x.key]||0,span),ld:g2lead(x.key)})),L=A.filter(x=>x.d!=null).sort((a,b)=>a.d-b.d),wk=TAB_PERM.period&&TAB_PERM.period(),pl=sortedPeriods()[0];if(!L.length)return '';
   const lowN=L.filter(x=>x.d<x.ld).length,N=big?8:4;let L4=L.slice(0,N);if(big&&L4.length<8&&L4.length!==4)L4=L4.concat(A.filter(x=>x.d==null).sort((a,b)=>a.kg-b.kg)).slice(0,L4.length+A.length-L.length>=8?8:4);const s=hub?L4.length>4?80:104:L4.length>4?60:big?86:58;
   return `<section class="aucard g2low"><div class="g2h"><h2>${lowN?'زوو خلاس دبن':'یێن کێمترین'}</h2>${lowN&&wk&&pl?`<button type="button" class="g2pb" data-act="g2Per">داخوازیێ بکە</button>`:lowN?'':'<span class="g2pl">هەمی بەسن ✓</span>'}</div><div class="g2l4">${L4.map(x=>`<button type="button" data-act="g2Item" data-k="${esc(x.key)}">${g2ring(g2ball(x.name,Math.round(s*.66)),s,x.d==null?1:x.d/x.ld,x.d==null?'var(--g2mute)':g2dc(x.d,x.ld))}<b dir="ltr">${esc(x.name.replace(/^RAL\s*/i,''))}</b>${x.d==null?'<span>بکارنەهاتیە</span>':`<span${x.d<x.ld/2?' class="bad"':''}><span class="ltr">${x.d}</span> ڕۆژ</span>`}<small><span class="ltr">${fmt(x.kg,0)}</span> کیلۆ</small></button>`).join('')}</div></section>`}
-function g2todCard(){const now=ymdLocal(new Date());const outs=(S.tx.out||[]).filter(t=>t&&t.at&&ymdLocal(new Date(t.at))===now&&canKind(g2kOf(t))).sort((a,b)=>cmpS(b.at,a.at));
+function g2todCard(){const now=ymdLocal(new Date());const outs=(S.tx.out||[]).filter(t=>t&&t.at&&ymdLocal(new Date(t.at))===now&&canKind(g2kOf(t))&&pRec(t)).sort((a,b)=>cmpS(b.at,a.at));
   if(!outs.length&&(g2pc()||S.tab!=='home')&&(S.tx.out||[]).length)return g2last('out',g2recs('out'));
   return `<section class="aucard g2td g2lst"><div class="g2h"><h2>ئەڤرۆ دەرکەفتین</h2><span class="muted"><span class="ltr">${outs.length}</span> جار</span></div>${outs.length?`<ul class="g2wr">${outs.slice(0,g2pc()?24:4).map(t=>g2row(t)).join('')}</ul>`:'<p class="muted">هێشتا چ دەرئێخستن نەبوون.</p>'}</section>`}
 /* tape in the store: the two kinds, then the biggest widths */
@@ -3439,10 +3452,10 @@ function g2dataCard(){const by=(L,f)=>Object.entries(L.reduce((m,x)=>{const k=f(
   return `<section class="aucard g2tt"><div class="g2h"><h2>زانیاریێن پڕۆگرامی</h2></div>${g2stats([['پڕۆفایل',fmt(S.profiles.length,0),'var(--g2violet)',''],['سبغێن Normal',fmt(S.paints.length-Pn,0),'var(--g2teal)',''],['سبغێن Rough',fmt(Pn,0),'var(--accent)',''],['کۆمپانیێن لسقێ',fmt((S.settings.brands||[]).length,0),'var(--g2amber)','']])}${co.length?`<div class="g2tw">${co.map(([k,n])=>`<div class="aumeter"><span dir="ltr">${esc(k)}</span><span class="aumt"><i style="width:${(n/mx*100).toFixed(1)}%;background:var(--g2teal)"></i></span><b class="ltr">${n}</b></div>`).join('')}</div>`:''}</section>`}
 /* what stands under the buttons of a folder page */
 function g2under(g){if(arrOn()||wLog()||wMode()||!g2pc()&&(visKids(g).length>4||S.tab==='g_pwh'))return '';try{const see=isAdmin||can('inv_view');if(g==='work'){const pl=sortedPeriods()[0];return can('periods')&&pl?`<div class="g2b">${g2perCard(pl,1)}${g2perList()}</div>`:''}
-  if(g==='admin')return isAdmin?`<div class="g2b">${g2whoCard()}${g2cntCard()||g2todCard()}</div>`:'';if(g==='data')return `<div class="g2b">${g2palette()}${g2dataCard()}</div>`;if(!see){const R=g2recs('out');return R.length?`<div class="g2b">${g2last('out',R)}</div>`:''}const r=reportData();return `<div class="g2b">${canKind('paint')?g2lowCard(r,1):''}${g2todCard()}${canKind('tape')?g2tapeCard(r,1):''}</div>`}catch(e){return ''}}
+  if(g==='admin')return isAdmin?`<div class="g2b">${g2whoCard()}${g2cntCard()||g2todCard()}</div>`:'';if(g==='data')return `<div class="g2b">${g2palette()}${g2dataCard()}</div>`;if(!see){const R=g2recs('out');return R.length?`<div class="g2b">${g2last('out',R)}</div>`:''}const r=reportData();return `<div class="g2b">${canKind('paint')&&pSee('invPaint','vc')?g2lowCard(r,1):''}${g2todCard()}${canKind('tape')&&pSee('invTape','vc')?g2tapeCard(r,1):''}</div>`}catch(e){return ''}}
 /* number and unit first, the second number on its own line */
 const g2st=h=>String(h||'').replace(/^[\d,.]{9,}/,m=>`<span class="g2lg">${m}</span>`).replace(/<small>([^<]*?) · (.*?)<\/small>/,(m,a,b)=>`<small>${a}</small><small class="g2s2">${b.replace(/ · /g,'، ')}</small>`);
-function g2hubT(g,G){if(!g2pc())return '';let t='';try{const pl=sortedPeriods()[0];if(g==='work')t=pl?(()=>{const d=g2left(pl);return esc(pl.name||'')+(d!=null?`، <span class="ltr">${d}</span> ڕۆژ ماینە`:'')})():'';else if(g==='admin')t=`<span class="ltr">${(S.appUsers||[]).length}</span> بکارهێنەر`;else if(g==='data')t=`<span class="ltr">${S.profiles.length}</span> پڕۆفایل، <span class="ltr">${S.paints.length}</span> سبغ`;else{const r=reportData();t=[canKind('paint')?`<span class="ltr">${fmt(r.totKg,0)}</span> کیلۆ سبغ`:'',canKind('tape')?`<span class="ltr">${fmt(r.totM2,0)}</span> م² لسق`:''].filter(Boolean).join('، ')}}catch(e){}
+function g2hubT(g,G){if(!g2pc())return '';let t='';try{const pl=sortedPeriods()[0];if(g==='work')t=pl?(()=>{const d=g2left(pl);return esc(pl.name||'')+(d!=null?`، <span class="ltr">${d}</span> ڕۆژ ماینە`:'')})():'';else if(g==='admin')t=`<span class="ltr">${(S.appUsers||[]).length}</span> بکارهێنەر`;else if(g==='data')t=`<span class="ltr">${S.profiles.length}</span> پڕۆفایل، <span class="ltr">${S.paints.length}</span> سبغ`;else{const r=reportData();t=[canKind('paint')&&pSee('invPaint','vc')?`<span class="ltr">${fmt(r.totKg,0)}</span> کیلۆ سبغ`:'',canKind('tape')&&pSee('invTape','vc')?`<span class="ltr">${fmt(r.totM2,0)}</span> م² لسق`:''].filter(Boolean).join('، ')}}catch(e){}
   return `<div class="g2ht1"><h1>${esc(G?G.t:'')}</h1><p>${t}</p></div>`}
 /* ---- store as cards ---- */
 function g2stock(K){const r=reportData();const fl=(S.g2F=S.g2F||{})[K]||'';let L;
@@ -3525,7 +3538,7 @@ function g2me(){const u=curApp();if(!u)return;const st=$('#status'),t=document.d
 setInterval(()=>{const c=document.querySelector('[data-auclock]');if(c){const d=new Date();c.textContent=p2(d.getHours())+':'+p2(d.getMinutes())}},20000);
 /* ===== second app: «ئۆردەرێن کارگەهێ» (orders.html) shown inside this one ===== */
 function koRole(){if(!isAdmin&&!curApp())return null;if(isAdmin)return 'both';const u=curApp();if(!u||u.status!=='active')return null;const P=u.perms||{};if(P.admin)return 'both';const a=!!P.ko_prod,b=!!P.ko_load;return a&&b?'both':a?'prod':b?'load':null}
-function koOnly(){if(isAdmin)return false;const u=curApp();if(!u)return false;const P=u.perms||{};if(Object.keys(P).some(k=>P[k]&&!/^ko_/.test(k)))return false;let sp=null;try{sp=spOf(u)}catch(e){}return !(sp&&Object.keys(sp).length)&&!!koRole()}
+function koOnly(){if(isAdmin)return false;const u=curApp();if(!u)return false;const P=u.perms||{};if(P.v2)return !!koRole()&&!spOf(u)&&!PG.some(([k])=>P[k]&&!/^ko_/.test(k));if(Object.keys(P).some(k=>P[k]&&!/^ko_/.test(k)))return false;let sp=null;try{sp=spOf(u)}catch(e){}return !(sp&&Object.keys(sp).length)&&!!koRole()}
 let KOC={t:0,m:null};
 function koFind(no){const k=String(no||'').trim().toLowerCase();if(!k)return null;const {prof}=maps();let r=null;
   Object.values(S.periods||{}).forEach(p=>{(p.orders||[]).forEach(o=>{if(!String(o.cno||'').split(/[\s,،\/;+]+/).some(x=>x.trim().toLowerCase()===k))return;const nm=(p.name||'')||((p.start||'')+' → '+(p.end||''));if(!r)r={per:nm,pid:p.id,rows:0,kg:0,list:[]};r.rows++;const kg=ordKg(o,prof);r.kg+=kg;if(!r.co&&o.co)r.co=String(o.co);r.list.push({code:o.code||'',paint:o.paint||'',qty:toNum(o.qty),unit:o.unit==='m'?'m':'bar',len:o.len||'',kg:Math.round(kg*10)/10,ord:o.ord||''})})});
@@ -3763,7 +3776,7 @@ function viewRcvHub(){if(!S.inv)recomputeInv();const L=rcvHubSecs();if(!L.length
   let cur=S.rcvK==='tape'?'invTape':S.rcvK==='paint'?'invPaint':S.rcvTab;if(!L.some(x=>x.tab===cur))cur=L[0].tab;S.rcvTab=cur;const x=L.find(z=>z.tab===cur);hubCtx(x);S.rcvK=null;
   return `<div class="card hubcard"><div class="hubhd"><h2 style="margin:0">${I('down')} گەهشتن</h2><span class="muted">هەمی بارێن گەهشتی ل ئێک جهـ — بەشێ خۆ هەلبژێرە</span></div>${L.length>1?hubChips(L,cur,'rcvTab'):''}</div><div class="card">${viewRcv()}</div>`}
 function repList(x){const R=[];if(x.k==='paint'||x.k==='tape'){R.push(['rep','📄 ڕاپۆرتا مەخزەنێ']);R.push(['m','🗓 ڕاپۆرتا مەهانە'])}else{R.push(['m','🗓 ڕاپۆرتا مەهانە']);if(x.k==='misc')R.push(['day','📅 ڕۆژانە'])}return R}
-function repHubSecs(){return hubSecs().filter(x=>hubCan(x,['inv_view']))}
+function repHubSecs(){return hubSecs().filter(x=>hubCan(x,['inv_rep']))}
 const REP_COL={invPaint:'#C2410C',invTape:'#15202B',invChem:'#0B6E69',invRub:'#5B4FA0',invNyl:'#2F6FA8',invMisc:'#B4570F'};
 function repMeta(x){try{if(x.k==='paint'||x.k==='tape'){const r=inCtx(x.k,null,()=>reportData());return x.k==='paint'?`${fmt(r.totKg,0)} کیلۆ · ${fmt(r.totCart,0)} کارتۆن ل مەخزەنێ`:`${fmt(r.totBoxes,0)} کارتۆن · ${fmt(r.totM2,0)} م² ل مەخزەنێ`}const n=inCtx(x.k,x.g||null,()=>MIv().length);return `${fmt(n,0)} کەرەستە`}catch(e){return ''}}
 function viewRepHub(){if(!S.inv)recomputeInv();const L=repHubSecs();if(!L.length)return '<div class="card muted">چ ڕاپۆرت بۆ تە نینن.</div>';
@@ -3852,7 +3865,7 @@ function applyLayout(){try{LAYOUT=effLayout();FOLDERS={};GROUPS.forEach(G=>{FOLD
   SECTIONS.forEach(x=>{x.g=PARENT['t:'+x.tab]||'root';if(x.t0===undefined)x.t0=x.t;const n=LAYOUT.names['t:'+x.tab]||{};x.t=n.t||x.t0;x.emo=n.ic||null;if(PW_KIND[x.tab])PW_KIND[x.tab][0]=x.t});
   Object.keys(FOLDERS).forEach(f=>{const k='g_'+f;if(!TAB_PERM[k]||f.startsWith('f_'))TAB_PERM[k]=()=>{const w=wMode();if(w)return false;return fVis(f)};if(f.startsWith('f_'))HASH[k]='folder-'+f.slice(2)})}catch(e){console.error(e)}}
 function kidsOf(f){return (LAYOUT&&LAYOUT.kids[f])||[]}
-function nodeVis(id){if(id==='t:layout')return false;if(id.startsWith('t:')){const f=TAB_PERM[id.slice(2)];return !!(f&&f())}return fVis(id.slice(2))}
+function nodeVis(id){if(id==='t:layout')return false;if(/^t:inv/.test(id)&&!pSee(id.slice(2),'voiclq'))return false;if(id.startsWith('t:')){const f=TAB_PERM[id.slice(2)];return !!(f&&f())}return fVis(id.slice(2))}
 function fVis(f,d){if((d||0)>8)return false;return kidsOf(f).some(id=>id.startsWith('t:')?nodeVis(id):fVis(id.slice(2),(d||0)+1))}
 function visKids(f){return kidsOf(f).filter(nodeVis)}
 function rootItems(){return ((LAYOUT&&LAYOUT.root)||[]).filter(nodeVis).map(id=>id.startsWith('g:')?{f:id.slice(2)}:{t:id.slice(2)})}
@@ -3866,7 +3879,7 @@ function nodeCard(id){if(id.startsWith('g:')){const f=id.slice(2),F=FOLDERS[f];i
     const sub=F.custom||f==='pwh'||!F.s?V.map(x=>x.startsWith('g:')?(FOLDERS[x.slice(2)]||{}).t:(SECTIONS.find(z=>z.tab===x.slice(2))||{}).t).filter(Boolean).join('، '):F.s;
     return `<button class="bigc${arrOn()?' arr':''}" data-nid="${id}" data-go="g_${f}" style="--tc:${F.c};--tc-soft:${F.c}22">${arrBar(id)}${b?`<span class="bdg">${b}</span>`:''}<span class="bic">${F.emo?`<span style="font-size:1.7rem">${F.emo}</span>`:ILL_GRP[f]?hIll(ILL_GRP[f]):I(F.ic)}</span><span class="bt">${esc(F.t)}</span><span class="bs">${esc(sub)}</span><span class="bv">${stat}</span><span class="bgo">${I('arrow','sm')}</span></button>`}
   const x=SECTIONS.find(z=>z.tab===id.slice(2));if(!x)return '';const inv=/^inv/.test(x.tab);
-  return `<button class="bigc${arrOn()?' arr':''}" data-nid="${id}" data-go="${x.tab}"${inv?` data-gsub="${landSub(x.tab)}"`:''} style="--tc:${x.c};--tc-soft:${x.c}22">${arrBar(id)}<span class="bic">${x.emo?`<span style="font-size:1.7rem">${x.emo}</span>`:x.custom&&CRN_G[CRN_TABS[x.tab]]?`<span style="font-size:1.7rem">${CRN_G[CRN_TABS[x.tab]].ic}</span>`:ILL_TAB[x.tab]?hIll(ILL_TAB[x.tab]):I(x.ic)}</span><span class="bt">${esc(x.t)}</span><span class="bs">${esc(x.s)}</span><span class="bv">${g2st(tileStat(x.tab))}</span><span class="bgo">${I('arrow','sm')}</span></button>`}
+  return `<button class="bigc${arrOn()?' arr':''}" data-nid="${id}" data-go="${x.tab}"${inv?` data-gsub="${landSub(x.tab)}"`:''} style="--tc:${x.c};--tc-soft:${x.c}22">${arrBar(id)}<span class="bic">${x.emo?`<span style="font-size:1.7rem">${x.emo}</span>`:x.custom&&CRN_G[CRN_TABS[x.tab]]?`<span style="font-size:1.7rem">${CRN_G[CRN_TABS[x.tab]].ic}</span>`:ILL_TAB[x.tab]?hIll(ILL_TAB[x.tab]):I(x.ic)}</span><span class="bt">${esc(x.t)}</span><span class="bs">${esc(x.s)}</span><span class="bv">${/^inv/.test(x.tab)&&!pSee(x.tab,'vc')?'':g2st(tileStat(x.tab))}</span><span class="bgo">${I('arrow','sm')}</span></button>`}
 
 /* status chips on cards are filled right after the page shows (they need the heavy order calculations) */
 function lzSt(k){return `<span class="lzst" data-lz="${k}"></span>`}
@@ -3968,8 +3981,8 @@ function updateChrome(){
   const ro=rootOf(S.tab);
   const items=[['home','سەرەکی','grid',S.tab==='home',''],...rootItems().map(x=>x.f?['g_'+x.f,FOLDERS[x.f].t,FOLDERS[x.f].ic,ro==='g:'+x.f,FOLDERS[x.f].emo||'']:[x.t,(SECTIONS.find(z=>z.tab===x.t)||{}).t||'',(SECTIONS.find(z=>z.tab===x.t)||{}).ic||'grid',ro==='t:'+x.t,(SECTIONS.find(z=>z.tab===x.t)||{}).emo||''])];
   const lg=document.querySelector('.topbar .logo');const bh=`<div class="sbrand">${lg?lg.outerHTML:''}<div><b>حیسابێ سبغ و لسقێ</b><small>کارگەها ئالەمینیۆمێ</small></div></div><div class="sbl">بەش</div>`+items.map(([t,l,ic,on,emo])=>{const nid=t.startsWith('g_')?'g:'+t.slice(2):t==='home'?'':'t:'+t;const tr=nid?navTree(nid,1):'';return `<button data-bn="${t}" class="${on?'on':''}${tr?' hastr':''}"${tr?` aria-expanded="${navIsOpen(nid)}"`:''}>${emo?`<span class="ico bemo">${emo}</span>`:I(ic)}<span>${esc(l)}</span>${tr?`<i class="ncar" aria-hidden="true"></i>`:''}</button>${tr&&navIsOpen(nid)?tr:''}`}).join('');document.body.classList.add('hasnav');
-  const bk=bh+(pwKinds('out').length?1:0)+(S.invSub==='out'&&isInvTab()?1:0);if(bn.__k===bk&&bn.firstChild)return;bn.__k=bk;bn.innerHTML=bh;
-  {const b=pwKinds('out').length?document.createElement('button'):null;if(b){b.type='button';b.className='g2out'+(S.invSub==='out'&&isInvTab()?' on':'');b.innerHTML=I('up')+'<span>دەرئێخستن</span>';b.onclick=()=>pwPick('out');const B=bn.querySelectorAll(':scope>[data-bn]');bn.insertBefore(b,B[Math.min(2,Math.ceil(B.length/2))]||null)}bn.classList.toggle('many',items.length>5)}
+  const bk=bh+(pwKinds('out').length?1:outAlt())+(S.invSub==='out'&&isInvTab()?1:0);if(bn.__k===bk&&bn.firstChild)return;bn.__k=bk;bn.innerHTML=bh;
+  {const oa=pwKinds('out').length?'':outAlt();const b=oa||pwKinds('out').length?document.createElement('button'):null;if(b){b.type='button';b.className='g2out'+(S.invSub==='out'&&isInvTab()?' on':'');b.innerHTML=I('up')+'<span>دەرئێخستن</span>';b.onclick=()=>oa?go(oa,'out'):pwPick('out');const B=bn.querySelectorAll(':scope>[data-bn]');bn.insertBefore(b,B[Math.min(2,Math.ceil(B.length/2))]||null)}bn.classList.toggle('many',items.length>5)}
   bn.querySelectorAll('[data-bn]').forEach(b=>b.onclick=()=>{const t=b.dataset.bn;if(b.classList.contains('hastr')&&navTreeOn()){const nid=t.startsWith('g_')?'g:'+t.slice(2):'t:'+t;navToggle(nid,true);navRe();return}if(/^inv/.test(t))go(t,landSub(t));else go(t)});
   bn.querySelectorAll('[data-nt]').forEach(b=>b.onclick=()=>{const t=b.dataset.nt,sb=b.dataset.ns,nid=b.dataset.nid;if(nid&&b.dataset.kids){navToggle(nid,true);navRe();return}if(sb)go(t,sb);else if(/^inv/.test(t))go(t,landSub(t));else go(t)});
 }
@@ -4528,7 +4541,7 @@ function tapeForm(dir,f){const isIn=dir==='in';const tS=(a,b,c,d)=>tapeStock(a,b
 /* ======================= Record on behalf of others + admin edit ======================= */
 function canProxy(){return isAdmin||can('inv_proxy')}
 function activeUsers(){return (S.appUsers||[]).filter(u=>u.status==='active').sort((a,b)=>String(a.name||a.username).localeCompare(String(b.name||b.username)))}
-function userKind(u,k){const p=u.perms||{};if(p.admin)return false;if(p.w_paint||p.w_tape||p.w_saj||p.w_chem)return k==='paint'?!!p.w_paint:k==='tape'?!!p.w_tape:k==='misc'?false:!!(p.w_saj||p.w_chem);
+function userKind(u,k){const p=u.perms||{};if(p.admin)return false;if(p.v2){const e=pEf(p),T=k==='paint'?['invPaint']:k==='tape'?['invTape']:k==='misc'?['invMisc']:Object.keys(CRN_TABS);return T.some(t=>e[t]&&e[t].o)}if(p.w_paint||p.w_tape||p.w_saj||p.w_chem)return k==='paint'?!!p.w_paint:k==='tape'?!!p.w_tape:k==='misc'?false:!!(p.w_saj||p.w_chem);
   const sp=spOf(u);if(sp){const T=k==='paint'?['invPaint']:k==='tape'?['invTape']:k==='misc'?['invMisc']:Object.keys(CRN_TABS);return T.some(t=>spAny(sp[t]))}return true}
 function takerStep(dir,f,n){if(dir!=='out'||!canProxy())return '';const meU=myUid();const K=f.kind==='paint'?'paint':XSEC[f.kind]?f.kind:'tape';
   const us=activeUsers().filter(u=>'a:'+u.id===meU||userKind(u,K));
@@ -4856,12 +4869,85 @@ function userEvents(){const ev=[];
   (S.invLog||[]).forEach(l=>ev.push({at:l.at,u:l.u,kind:'count',txt:txLabel(l.sec==='box'?'box':'cart',l.key)+(l.sec==='kgc'?' (kg/carton)':l.sec==='inc'?' (ل ڕێیە)':''),q:`${l.from??'—'} → ${l.to??'—'}`,note:''}));
   return ev.sort((a,b)=>cmpS(b.at,a.at))}
 function spSecs(){return SECTIONS.filter(x=>/^inv/.test(x.tab)&&x.tab!=='invCrn')}
-function spEditor(u,i,st){spMig(u);const sp=(u.perms||{}).sp||{};const on=!!spOf(u);const dis=st==='active'?'':'disabled';const C=[['v','دیتن'],['o','دەرێخستن'],['i','داخلکرن'],['c','ژمارتن']];
-  const L=spSecs();const land=(u.perms||{}).land||'';
-  const lopts=[['','خۆکار'],['home','سەرەکی'],...L.flatMap(x=>[[x.tab+'|out',x.t+' — دەرێخستن'],[x.tab+'|in',x.t+' — داخلکرن'],[x.tab+'|stock',x.t+' — مەخزەن'],[x.tab+'|'+(/^inv(Paint|Tape)$/.test(x.tab)?'outlog':'mlog'),x.t+' — تۆمار']])];
-  return `<div class="spbox${on?' on':''}"><div class="sph"><b>🗂 دەستوورێن هەر بەشەکێ</b><small>${on?'✓ هەر بەشەکێ نیشانکری، ئەڤ کەسە دشێت وێ بکەت.':'هێشتا چ نەهاتینە نیشانکرن — ئەڤ کەسە چ بەشێن مەخزەنێ نابینیت.'}</small></div>
-   <div class="spwrap"><table class="sptbl"><thead><tr><th>بەش</th>${C.map(([,l])=>`<th>${l}</th>`).join('')}<th></th></tr></thead><tbody>${L.map(x=>{const r=sp[x.tab]||{};const all=C.every(([k])=>r[k]);return `<tr${secOff(x.tab)?' class="off"':''}><td><b>${esc(x.t)}</b>${secOff(x.tab)?' <small class="muted">(گرتی)</small>':''}</td>${C.map(([k,l])=>`<td><label class="spck"><input type="checkbox" data-asp="${i}" data-tab="${x.tab}" data-k="${k}" ${r[k]?'checked':''} ${dis} aria-label="${esc(x.t)} — ${l}"></label></td>`).join('')}<td><button type="button" class="btn spall" data-act="spAll" data-i="${i}" data-tab="${x.tab}" ${dis}>${all?'هیچ':'هەمی'}</button></td></tr>`}).join('')}</tbody></table></div>
-   <label class="spland">📱 لاپەرا ئێکێ دەمێ پرۆگرام ڤەدبیت<select data-aland="${i}" ${dis}>${lopts.map(([v,l])=>`<option value="${esc(v)}"${land===v?' selected':''}>${esc(l)}</option>`).join('')}</select></label></div>`}
+/* ===== exact rights of every person (v2): what is ticked is what the person can do. A ready role only ticks for you, it closes nothing. =====
+   sp[section] = {o out, i in, v store, l everybody's log, r report, q purchase request, c count}. Without l a person sees only his own records.
+   Persons saved before v2 keep working exactly as before until the admin changes something in their form. */
+const PR=[['o','دەرئێخستن'],['i','داخلکرن'],['v','مەخزەن'],['l','تۆمار'],['r','ڕاپۆرت'],['q','داخوازی'],['c','ژمارتن']];
+const prFor=tab=>/^inv(Paint|Tape)$/.test(tab)?PR.filter(x=>x[0]!=='q'):PR;
+const PJ=[['w_paint','وەستایێ سبغێ',{invPaint:'o'}],['w_tape','وەستایێ لسقێ',{invTape:'o'}],['w_saj','وەستایێ ساجێ',{invRub:'o',invNyl:'o'}],['w_chem','وەستایێ کرۆماتێ',{invChem:'ovq'}],['w_log','هۆستایێ مەخزەنێ',null]];
+const PG=[['periods','ماوە و ئۆردەر','ئۆردەر، ئەنجام و داخوازیا سبغ و لسقێ'],['history','مێژوو','ماوێن کەڤن'],['ko_prod','ئۆردەرێن کارگەهێ، ئامادەکرن','سبغ، لسق، دان بۆ مەخزەنێ'],['ko_load','ئۆردەرێن کارگەهێ، بارکرن','بۆ کەسێ مەخزەنێ'],['inv_proxy','تۆمارکرن ل سەر ناڤێ کەسێن دی','دەمێ دەرئێخستنێ ناڤی هەلدبژێریت'],['m_profiles','پڕۆفایل','د ناڤ «زانیاری» دا'],['m_paints','جۆرێن سبغێ','د ناڤ «زانیاری» دا'],['m_tapes','جۆرێن لسقێ','د ناڤ «زانیاری» دا'],['m_settings','ڕێکخستن','د ناڤ «بەرپرس» دا']];
+const isV2=p=>!!(p&&p.v2&&!p.admin);
+const curV2=()=>{if(isAdmin)return null;const u=curApp();return u&&isV2(u.perms)?u.perms:null};
+/* a role as ticks; the store foreman = the log of every section */
+function pjMap(k){const j=PJ.find(x=>x[0]===k);const m={};if(!j)return m;if(j[2])Object.entries(j[2]).forEach(([t,s])=>{m[t]=Object.fromEntries([...s].map(c=>[c,true]))});else spSecs().forEach(x=>{if(x.tab!=='invMisc')m[x.tab]={l:true}});return m}
+const pMerge=(...M)=>{const o={};M.forEach(m=>Object.entries(m||{}).forEach(([t,e])=>{o[t]={...(o[t]||{}),...Object.fromEntries(Object.entries(e||{}).filter(x=>x[1]))}}));return o};
+const pHas=(a,b)=>Object.entries(b).every(([t,e])=>Object.keys(e).every(k=>a[t]&&a[t][k]));
+/* the sections a v2 person really has (a painter also gets the few things marked "for paint workers") */
+const PEC=new WeakMap();
+function pEf(p){const c=PEC.get(p),n=typeof CRN_TABS==='undefined'?0:Object.keys(CRN_TABS).length;if(c&&c.m===S.miscItems&&c.c===S.crnItems&&c.n===n)return c.e;const e={};Object.entries(p.sp||{}).forEach(([t,x])=>{if(spAny(x))e[t]={...x}});
+  if(p.job&&p.job.w_paint){if(!(e.invMisc&&e.invMisc.o)&&(S.miscItems||[]).some(x=>x&&x.pw))e.invMisc={...(e.invMisc||{}),o:true,pw:true};if(n)Object.entries(CRN_TABS).forEach(([t,g])=>{if(t==='invCrn'||e[t]&&e[t].o)return;if(pwGrpAll(g))e[t]={...(e[t]||{}),o:true};else if((S.crnItems||[]).some(x=>x&&x.pw&&(x.grp||'chem')===g))e[t]={...(e[t]||{}),o:true,pw:true}})}
+  PEC.set(p,{e,m:S.miscItems,c:S.crnItems,n});return e}
+function pCan(p,k){const c=SPK[k];if(c){const e=pEf(p),t=spCtxTab();return t?!!(e[t]||{})[c]:Object.values(e).some(x=>x[c])}if(k==='master')return PG.filter(x=>/^m_/.test(x[0])).every(x=>p[x[0]]);return !!p[k]}
+/* only take-out and nothing else: the simple worker screen */
+function pSolo(p){if(PG.some(([k])=>p[k]&&!/^ko_/.test(k)))return null;const e=pEf(p),T=Object.keys(e);if(!T.length||!T.every(t=>{const x=e[t];return x.o&&!x.i&&!x.c&&!x.l&&!x.r&&(t==='invChem'?!!x.v===!!x.q:!x.v&&!x.q)}))return null;const O=['invPaint','invTape','invRub','invNyl','invChem','invMisc'],ix=t=>{const i=O.indexOf(t);return i<0?9:i};return T.sort((a,b)=>ix(a)-ix(b))}
+/* may this person see the store numbers / the movement of a section on the shared pages */
+const pSee=(tab,ks)=>{if(isAdmin)return true;const p=curV2();if(!p)return true;const x=pEf(p)[tab];return !!(x&&[...ks].some(k=>x[k]))};
+/* somebody who may take out only other materials or an own section */
+function outAlt(){const p=curV2();if(!p)return '';const e=pEf(p);return Object.keys(e).find(t=>e[t].o&&!PW_KIND[t]&&TAB_PERM[t]&&TAB_PERM[t]())||''}
+/* the log shows only his own records */
+const olOwn=()=>!!wMode()||!!curV2()&&!can('inv_log');
+const pOwnLog=()=>!!curV2()&&(can('inv_out')||can('inv_in'));
+const pTabOf=t=>t.sec==='box'?'invTape':t.sec==='misc'?'invMisc':t.sec==='crn'?(()=>{const g=(xItem('crn',t.key)||{}).grp||'chem';return Object.keys(CRN_TABS).find(x=>x!=='invCrn'&&CRN_TABS[x]===g)||''})():'invPaint';
+/* record of somebody else: only with the log right of that section */
+const pRec=t=>{const p=curV2();return !p||t.u===myUid()||!!(pEf(p)[pTabOf(t)]||{}).l};
+/* only the things marked for paint workers */
+function miPw(tab){if(isAdmin)return false;const p=curV2();if(p){const x=pEf(p)[tab];return !!(x&&x.pw&&!x.v&&!x.i&&!x.l)}return !!wMode()&&(tab==='invMisc'||!wOwnGrp(CRN_TABS[tab]))}
+const pJob=(u,k)=>{const p=(u&&u.perms)||{};return p.v2?!!(p.job||{})[k]:!!p[k]};
+/* what the form shows. x: an old role kept some ticks asleep; they wake up only when the admin says so */
+function pConv(u){const p=(u&&u.perms)||{};const G=f=>Object.fromEntries(PG.map(([k])=>[k,f(k)]));if(p.v2)return {p:{...G(k=>!!p[k]),sp:pMerge(p.sp),job:{...(p.job||{})},land:p.land||'',admin:!!p.admin},x:false};
+  if(p.admin)return {p:{...G(()=>false),sp:{},job:{},land:p.land||'',admin:true},x:false};
+  spMig(u);const base={};Object.entries(p.sp||{}).forEach(([t,e])=>{if(!spAny(e))return;const y={};['o','i','v','c'].forEach(k=>{if(e[k])y[k]=true});if(e.v){y.l=true;y.r=true}if((e.v||e.i)&&!/^inv(Paint|Tape)$/.test(t))y.q=true;base[t]=y});
+  const J=PJ.map(x=>x[0]).filter(k=>p[k]),rs=pMerge(...J.map(pjMap)),g=G(k=>PERM_GONE.has(k)?false:!!(p[k]||(p.master&&/^m_/.test(k))));
+  return {p:{...g,sp:pMerge(base,rs),job:Object.fromEntries(J.map(k=>[k,true])),land:p.land||'',admin:false},x:J.length>0&&(!pHas(rs,base)||J.length>1&&J.includes('w_log')||PG.some(([k])=>g[k]&&!/^ko_/.test(k)))}}
+/* save. The old names are filled in too, for phones that still have the older program open */
+function pSave(u,n){const sp={};Object.entries(n.sp||{}).forEach(([t,x])=>{const y={};prFor(t).forEach(([k])=>{if(x&&x[k])y[k]=true});if(Object.keys(y).length)sp[t]=y});const job={};PJ.forEach(([k])=>{if((n.job||{})[k]&&pHas(sp,pjMap(k)))job[k]=true});
+  const q={v2:1,admin:!!n.admin,sp,job,land:n.land||''};PG.forEach(([k])=>{q[k]=!!n[k]});q.master=PG.filter(x=>/^m_/.test(x[0])).every(x=>q[x[0]]);
+  const any=c=>Object.values(sp).some(x=>x[c]);q.inv_view=any('v');q.inv_out=any('o');q.inv_in=any('i');q.inv_count=any('c');q.inv_paint=!!sp.invPaint;q.inv_tape=!!sp.invTape;q.inv_misc=!!sp.invMisc;q.inv_crn=Object.keys(sp).some(t=>!/^inv(Paint|Tape|Misc)$/.test(t));
+  const J=Object.keys(job),pure=J.length>0&&pHas(pMerge(...J.map(pjMap)),sp)&&!PG.some(([k])=>q[k]&&!/^ko_/.test(k))&&(!job.w_log||J.length===1);PJ.forEach(([k])=>{q[k]=!!(pure&&job[k])});
+  u.perms=q;return saveAppUsers()}
+function pTags(u){const p=(u&&u.perms)||{};if(p.admin)return '<span class="pill" style="background:var(--accent);color:#fff">بەرپرس</span>';const {p:n,x}=pConv(u);const a=PJ.filter(([k])=>n.job[k]).map(([,l])=>l);const sx=spSecs().filter(s=>spAny(n.sp[s.tab])).length,gx=PG.filter(([k])=>n[k]).length;
+  return [...(a.length?[`<span class="pill" style="background:#c2410c;color:#fff">${a.join(' + ')}</span>`]:[]),sx&&!x?`<span class="ltr">${sx}</span> بەش`:'',gx&&!x?`<span class="ltr">${gx}</span> تشتێن دی`:''].filter(Boolean).join('، ')||'<span class="muted">چ دەستوور نینن</span>'}
+function peEditor(u,i,st){const {p:n,x}=pConv(u);const off=st==='active'?'':' disabled';const L=spSecs();
+  const T=(act,on,l,o)=>`<button type="button" class="pt${o&&o.cls?' '+o.cls:''}" data-act="pe" data-i="${i}" ${act} aria-pressed="${!!on}"${o&&o.al?` aria-label="${esc(o.al)}"`:''}${off}><i aria-hidden="true"></i><span>${l}${o&&o.s?`<small>${o.s}</small>`:''}</span></button>`;
+  const self=curApp()&&curApp().id===u.id;const adm=T('data-k="admin"',n.admin,'بەرپرس',{s:'هەمی تشتان دبینیت و دشێت بکەت',cls:'pw'});
+  if(n.admin)return `<div class="pe"><div class="pgr">${adm}</div>${self?'':'<p class="muted">دا دەستوورێن ڤی کەسی ئێک ب ئێک هەلبژێری، «بەرپرس» ڤەمرینە.</p>'}</div>`;
+  const txt=L.filter(s=>spAny(n.sp[s.tab])).map(s=>`<b>${esc(s.t)}</b> (${prFor(s.tab).filter(([k])=>n.sp[s.tab][k]).map(([,l])=>l).join('، ')})`).concat(PG.filter(([k])=>n[k]).map(([,l])=>`<b>${l}</b>`));
+  const os=(S.appUsers||[]).filter(z=>z.id!==u.id&&!(z.perms||{}).admin);
+  const lo=[['','خۆکار'],['home','سەرەکی'],...L.flatMap(s=>{const e=n.sp[s.tab]||{},pt=/^inv(Paint|Tape)$/.test(s.tab);return [[e.o,'out','دەرئێخستن'],[e.i,'in','داخلکرن'],[e.v||e.c,'stock','مەخزەن'],[e.l||e.o,pt?'outlog':'mlog','تۆمار']].filter(z=>z[0]).map(z=>[s.tab+'|'+z[1],s.t+'، '+z[2]])})];
+  return `<div class="pe">
+   ${x?`<div class="pnote"><span>ئەڤ کەسە نوکە تەنێ ب ڕۆلا «${PJ.filter(([k])=>n.job[k]).map(([,l])=>l).join(' + ')}» کار دکەت. تشتێن دی یێن ل خوارێ نیشانکری هێشتا کار ناکەن.</span><button type="button" class="btn pri" data-act="pe" data-i="${i}" data-k="on"${off}>هەمیێن نیشانکری چالاک بکە</button></div>`:''}
+   <p class="psum">${txt.length?(x?'پشتی چالاککرنێ دێ شێت: ':'ئەڤ کەسە دشێت: ')+txt.join('، '):'ئەڤ کەسە هێشتا چ نابینیت. ل خوارێ هەلبژێرە.'}</p>
+   <h4>ڕۆلێن ئامادە <small>ب ئێک کلیکێ چەند نیشانان ددانیت. دشێی چەند ڕۆلان پێکڤە هەلبژێری و پاشی زێدە و کێم بکەی.</small></h4>
+   <div class="pgr">${PJ.map(([k,l])=>T(`data-k="job" data-v="${k}"`,n.job[k]&&pHas(n.sp,pjMap(k)),l)).join('')}</div>
+   <h4>بەشێن مەخزەنێ <small>«تۆمار» = تۆمارێن هەمی کەسان. بێی وێ، تەنێ تۆمارێن خۆ دبینیت.</small></h4>
+   <div class="psc"><div class="psr pall"><b>هەمی بەش</b><div>${PR.map(([k,l])=>T(`data-k="col" data-v="${k}"`,L.every(s=>!prFor(s.tab).some(z=>z[0]===k)||(n.sp[s.tab]||{})[k]),l,{al:'هەمی بەش، '+l})).join('')}</div><span></span></div>
+   ${L.map(s=>{const e=n.sp[s.tab]||{},F=prFor(s.tab),all=F.every(([k])=>e[k]);return `<div class="psr${spAny(e)?' on':''}"><b>${esc(s.t)}${secOff(s.tab)?' <small class="muted">(گرتی)</small>':''}</b><div>${PR.map(([k,l])=>F.some(z=>z[0]===k)?T(`data-k="sp" data-t="${s.tab}" data-v="${k}"`,e[k],l,{al:s.t+'، '+l}):'<i class="pno"></i>').join('')}</div><button type="button" class="btn" data-act="pe" data-i="${i}" data-k="row" data-t="${s.tab}"${off}>${all?'هیچ':'هەمی'}</button></div>`}).join('')}</div>
+   <h4>تشتێن دی</h4>
+   <div class="pgr">${PG.map(([k,l,s])=>T(`data-k="g" data-v="${k}"`,n[k],l,{s})).join('')}${adm}</div>
+   <div class="pft"><label>لاپەڕێ ئێکێ دەمێ پڕۆگرام ڤەدبیت<select data-aland="${i}"${off}>${lo.map(([v,l])=>`<option value="${esc(v)}"${n.land===v?' selected':''}>${esc(l)}</option>`).join('')}</select></label>
+   ${os.length?`<label>وەکی کەسەکێ دی لێ بکە<select data-pcp="${i}"${off}><option value="">کەسەکی هەلبژێرە</option>${os.map(z=>`<option value="${esc(z.id)}">${esc(z.name||z.username)}</option>`).join('')}</select></label>`:''}
+   <button type="button" class="btn danger" data-act="pe" data-i="${i}" data-k="none"${off}>هەمیان بگرە</button></div></div>`}
+function peDo(d){const u=S.appUsers[+d.i];if(!u)return;const n=pConv(u).p,k=d.k,v=d.v,t=d.t;const me1=curApp()&&curApp().id===u.id;
+  if(k==='admin'){if(n.admin&&me1){toast('⚠️ تو نەشێی دەستوورا بەرپرسی ژ خۆ ببەی');return}const go=()=>{n.admin=!n.admin;pSave(u,n);render()};if(!n.admin){dialog(`<h3 style="margin-top:0">${esc(u.name||u.username)} ببیتە بەرپرس؟</h3><p>بەرپرس هەمی تشتان دبینیت، دشێت بکارهێنەران و دەستووران ژی بگوهۆڕیت.</p>`,go,'بکە بەرپرس');return}go();return}
+  if(n.admin)return;
+  if(k==='sp'){n.sp[t]={...(n.sp[t]||{}),[v]:!(n.sp[t]||{})[v]}}
+  else if(k==='row'){const F=prFor(t),all=F.every(([c])=>(n.sp[t]||{})[c]);n.sp[t]=all?{}:Object.fromEntries(F.map(([c])=>[c,true]))}
+  else if(k==='col'){const L=spSecs().filter(s=>prFor(s.tab).some(z=>z[0]===v)),all=L.every(s=>(n.sp[s.tab]||{})[v]);L.forEach(s=>{n.sp[s.tab]={...(n.sp[s.tab]||{}),[v]:!all}})}
+  else if(k==='job'){const m=pjMap(v),on=n.job[v]&&pHas(n.sp,m);n.job[v]=!on;if(!on)n.sp=pMerge(n.sp,m);else{const keep=pMerge(...PJ.map(x=>x[0]).filter(z=>z!==v&&n.job[z]).map(pjMap));Object.entries(m).forEach(([a,e])=>Object.keys(e).forEach(c=>{if(!(keep[a]&&keep[a][c])&&n.sp[a])delete n.sp[a][c]}))}}
+  else if(k==='g')n[v]=!n[v];
+  else if(k==='none'){n.sp={};n.job={};PG.forEach(([c])=>{n[c]=false})}
+  pSave(u,n);render()}
+function peCopy(i,id){const u=S.appUsers[+i],z=S.appUsers.find(y=>y.id===id);if(!u||!z)return;const n=pConv(z);dialog(`<h3 style="margin-top:0">دەستوورێن «${esc(z.name||z.username)}» بۆ «${esc(u.name||u.username)}»؟</h3><p>دەستوورێن نوکە یێن «${esc(u.name||u.username)}» دێ هێنە گوهۆڕین.</p>`,()=>{pSave(u,{...n.p,admin:false});render()},'وەکی وی لێ بکە')}
 async function saveAppUsers(){if(!db){localSave();setStatus('✓ بکارهێنەر هاتنە پاشەکەفتکرن');return}try{await db.doc('perm/appusers').set({list:S.appUsers,recovery:S.recovery||null});setStatus('✓ بکارهێنەر هاتنە پاشەکەفتکرن')}catch(e){setStatus('⚠️ پاشەکەفت نەبوو: '+(e&&e.code||e),true)}}
 function viewUsers(){
   if(!isAdmin)return '<div class="card muted">ئەڤ پشکە تەنێ بۆ بەرپرسی یە.</div>';
@@ -4884,11 +4970,11 @@ function viewUsers(){
    <label>پەیڤا نهێنی<br><input id="nuPass" class="ltr" style="text-align:left" placeholder="کێمتر نە ژ ٤ پیتان"></label>
    <button class="btn pri" data-act="addAppUser">${I('plus','sm')} دروستکرن</button>
   </div>
-  <div class="muted" style="margin:6px 0">🎨/🧻: ئەگەر تەنێ «مەخزەنا سبغێ» نیشان بکەی، ئەو بکارهێنەر تەنێ سبغێ دبینیت (و یا لسقێ ب هەمان ڕەنگ). ئەگەر چ ژ هەردووکان نیشان نەکەی = هەردوو. پاشی کارێ وی هەلبژێرە، بۆ نموونە تەنێ «دەرئێخستن (OUT)».</div>
+  <div class="muted" style="margin:6px 0">پشتی دروستکرنێ، فۆرما دەستوورێن وی ڤەدبیت. هەتا تو تشتەکی نیشان نەکەی، ئەو چ نابینیت.</div>
   <h3>${I('users','sm')} بکارهێنەر (${aus.length})</h3>
   <input type="search" id="uQ" value="${esc(S.uQ||'')}" placeholder="🔍 لێگەڕیان ب ناڤی" style="width:100%;margin-bottom:8px">
   <div class="ulist">${aus.map((u,i)=>({u,i})).filter(({u})=>!S.uQ||normQ((u.name||'')+' '+u.username).includes(normQ(S.uQ))).map(({u,i})=>{const st=u.status||'active';const pr=u.perms||{};const on=S.openUser===u.id;
-    const tags=pr.admin?'<span class="pill" style="background:var(--accent);color:#fff">بەرپرس</span>':(pr.w_paint||pr.w_tape||pr.w_saj||pr.w_chem||pr.w_log)?`<span class="pill" style="background:#c2410c;color:#fff">👨‍🔧 ${[pr.w_paint?'وەستایێ سبغێ':'',pr.w_tape?'وەستایێ لسقێ':'',pr.w_saj?'وەستایێ ساجێ':'',pr.w_chem?'وەستایێ کرۆماتێ':'',pr.w_log?'هۆستایێ مەخزەنێ':''].filter(Boolean).join(' + ')}</span>`:(()=>{const sp=spOf(u);const n=sp?Object.keys(sp).filter(k=>spAny(sp[k])).length:0;return [n?'🗂 '+n+' بەش':'',pr.ko_prod?'📋 ئامادەکرن':'',pr.ko_load?'🚚 بارکرن':'',pr.history?'مێژوو':''].filter(Boolean).join(' · ')})()||'<span class="muted">چ دەستوور نینن</span>';
+    const tags=pTags(u);
     return `<div class="urow${on?' open':''}${st!=='active'?' blk':''}"><button class="uhead" data-act="uOpen" data-id="${esc(u.id)}">
       <span class="uav">${esc(((u.name||u.username||'?').trim()[0]||'?').toUpperCase())}</span>
       <span class="grow" style="text-align:right"><b>${esc(u.name||u.username)}</b> ${st!=='active'?'<span class="pill" style="background:var(--bad);color:#fff">⛔ گرتی</span>':''}<div class="muted" style="font-size:.8rem"><span dir="ltr">@${esc(u.username)}</span> · ${tags}</div></span>
@@ -4896,7 +4982,7 @@ function viewUsers(){
      ${on?`<div class="ubody">
        <div class="row" style="gap:8px;align-items:center;margin-bottom:10px"><label>ڕەوش: <select data-ast="${i}"><option value="active" ${st==='active'?'selected':''}>✓ چالاک</option><option value="blocked" ${st==='blocked'?'selected':''}>⛔ گرتی</option></select></label>
          <span class="grow"></span><button class="btn" data-act="pwAppUser" data-i="${i}">🔑 پەیڤا نهێنی</button><button class="btn danger" data-act="delAppUser" data-i="${i}">${I('trash','sm')} ژێبرن</button></div>
-       <div class="uperms" style="${st==='active'?'':'opacity:.45'}">${PERMS.filter(([k])=>!PERM_GONE.has(k)).map(([k,l])=>`<label class="uperm${pr[k]?' on':''}"><input type="checkbox" data-apu="${i}" data-pk="${k}" ${pr[k]?'checked':''} ${st==='active'?'':'disabled'}> ${l}</label>`).join('')}</div>${pr.admin?'':spEditor(u,i,st)}</div>`:''}
+       ${peEditor(u,i,st)}</div>`:''}
     </div>`}).join('')||'<div class="muted">هێشتا چ بکارهێنەر نەهاتینە دروستکرن.</div>'}</div>
   <h3>${I('clock','sm')} چالاکی${sel?' — <span data-uid="'+esc(sel)+'">…</span>':''} ${sel?'<button class="btn" data-act="userSel" data-u="'+esc(sel)+'" style="padding:2px 10px">هەمی</button>':''}</h3>
   <div class="row" style="gap:6px;margin-bottom:8px">${aus.map(u=>`<button class="btn" data-act="userSel" data-u="a:${esc(u.id)}" style="padding:3px 10px;${sel==='a:'+u.id?'border-color:var(--accent);color:var(--accent)':''}">${esc(u.name||u.username)}</button>`).join('')}</div>
@@ -4962,7 +5048,7 @@ function uName(u){if(!u)return '—';if(String(u).startsWith('a:')){const x=S.ap
 function shiftWin(){const n=new Date(),e=new Date(n);e.setHours(8,0,0,0);if(n<e)e.setDate(e.getDate()-1);const st=new Date(e);st.setDate(st.getDate()-1);return {st,e,key:ymdLocal(st)}}
 function dayWorkers(){const W=shiftWin(),T=W.key;const di=S.settings.dayIgn;const ig=di&&di.d===T?(di.u||[]):[];const done={};
   (S.tx.out||[]).forEach(t=>{if(!t||!t.at)return;const d=new Date(t.at);if(!(d>=W.st&&d<W.e))return;[t.u,t.rec].forEach(u=>{if(!u)return;const x=done[u]=done[u]||{n:0,last:''};x.n++;if(t.at>x.last)x.last=t.at})});
-  const G=[['🎨 وەستایێن سبغێ','w_paint'],['🧻 وەستایێن لسقێ','w_tape']].map(([t,pm])=>({t,L:(S.appUsers||[]).filter(u=>u.status==='active'&&(u.perms||{})[pm]&&!(u.perms||{}).admin).map(u=>{const id='a:'+u.id;return {id,nm:u.name||u.username,d:done[id],ig:ig.includes(id)}}).sort((a,b)=>(!!a.d-!!b.d)||String(a.nm).localeCompare(String(b.nm)))})).filter(g=>g.L.length);
+  const G=[['🎨 وەستایێن سبغێ','w_paint'],['🧻 وەستایێن لسقێ','w_tape']].map(([t,pm])=>({t,L:(S.appUsers||[]).filter(u=>u.status==='active'&&pJob(u,pm)&&!(u.perms||{}).admin).map(u=>{const id='a:'+u.id;return {id,nm:u.name||u.username,d:done[id],ig:ig.includes(id)}}).sort((a,b)=>(!!a.d-!!b.d)||String(a.nm).localeCompare(String(b.nm)))})).filter(g=>g.L.length);
   const miss=new Map();G.forEach(g=>g.L.forEach(x=>{if(!x.d&&!x.ig)miss.set(x.id,x)}));return {G,miss:[...miss.values()],T,W}}
 function updBell(){const b=$('#dayBell');if(!b)return;const w=b.closest('.dbellw');const show=!!(isAdmin&&S.loaded);w.hidden=!show;if(!show)return;const {G,miss}=dayWorkers();if(!G.length){w.hidden=true;return}
   b.querySelector('.bdg').textContent=miss.length?String(miss.length):'';b.classList.toggle('hot',miss.length>0);b.title=miss.length?miss.length+' کەسان داتایێن دەوامێ (8 → 8) نەنڤیسینە':'هەمی وەستایان داتا نڤیسینە'}
@@ -4975,10 +5061,10 @@ function openBell(){const {G,miss,T,W}=dayWorkers();const dl=d=>String(d.getDate
   document.querySelectorAll('#dlg [data-dign]').forEach(b=>b.onclick=()=>toggleDayIgn(b.dataset.dign))}
 const LD=()=>S.logMode==='in'&&!wMode()?'in':'out';
 function olF(){S.olf=S.olf||{};const K=S.invKind;if(!S.olf[K])S.olf[K]=wLog()?{from:today(),to:today(),u:'',q:''}:{from:today().slice(0,8)+'01',to:today(),u:'',q:''};return S.olf[K]}
-function outRows(){const K=S.invKind,f=olF(),dir=LD();const P={stock:S.inv||normStock({})};const qs=normQ(f.q).trim().split(' ').filter(Boolean);
+function outRows(){const K=S.invKind,f=olF(),dir=LD(),own=olOwn();const P={stock:S.inv||normStock({})};const qs=normQ(f.q).trim().split(' ').filter(Boolean);
   return (S.tx[dir]||[]).filter(t=>!XSEC[t.sec]&&(t.sec==='box')===(K==='tape')).map(t=>{const d=t.at?ymdLocal(new Date(t.at)):'';const isP=t.sec!=='box';
       const kg=isP?(t.kg!=null?toNum(t.kg):toNum(t.qty)*kgcOf(P,t.key)):null;return {t,d,who:uName(t.u),item:txLabel(t.sec,t.key),kg,qty:toNum(t.qty)}})
-    .filter(r=>(!wMode()||r.t.u===myUid())&&olIn(f,r.t.at,r.d)&&(!f.u||r.t.u===f.u)&&(!qs.length||qs.every(x=>normQ(r.item+' '+r.who+' '+(r.t.note||'')+' '+(r.t.fat||'')+' '+((paintDef(r.t.key)||{}).pul||'')).includes(x))))
+    .filter(r=>(!own||r.t.u===myUid())&&olIn(f,r.t.at,r.d)&&(!f.u||r.t.u===f.u)&&(!qs.length||qs.every(x=>normQ(r.item+' '+r.who+' '+(r.t.note||'')+' '+(r.t.fat||'')+' '+((paintDef(r.t.key)||{}).pul||'')).includes(x))))
     .sort((a,b)=>(b.t.at||'').localeCompare(a.t.at||''))}
 function outGroups(rows){const by=(fn)=>{const m=new Map();rows.forEach(r=>{const k=fn(r);const g=m.get(k)||{k,kg:0,qty:0,n:0};g.kg+=r.kg||0;g.qty+=r.qty;g.n++;m.set(k,g)});return [...m.values()].sort((a,b)=>(b.kg||b.qty)-(a.kg||a.qty))};
   return {items:by(r=>r.item),people:by(r=>r.who)}}
@@ -5020,12 +5106,12 @@ function fbar(f,users,o){const QK=[['today','ئەڤرۆ'],['shift','٨ سپێد�
   const qa=f.ft==='08:00'&&f.tt==='08:00'&&f.to===addDays(f.from,1)&&f.from===shiftStart()?'shift':f.ft||f.tt?'':f.from===today()&&f.to===today()?'today':f.from===today().slice(0,8)+'01'&&f.to===today()?'month':!f.from&&!f.to?'all':(f.to===today()&&f.from===ymdLocal(new Date(Date.now()-6*86400000)))?'7':'';
   return `<div class="fbar">
    <div class="fcell fdates"><div class="flrow"><span class="flbl">ماوە</span><div class="fquick">${QK.map(([v,l])=>`<button type="button" class="${qa===v?'on':''}" data-act="olQuick" data-r="${v}">${l}</button>`).join('')}</div></div><div class="fdrow fdrow2"><span class="fdt"><span class="fdl">ژ</span><input type="date" data-olf="from" value="${esc(f.from||'')}" aria-label="ژ ڕۆژا"><input type="time" data-olf="ft" value="${esc(f.ft||'')}" aria-label="ژ دەمژمێرا"></span><span class="fdt"><span class="fdl">هەتا</span><input type="date" data-olf="to" value="${esc(f.to||'')}" aria-label="هەتا ڕۆژا"><input type="time" data-olf="tt" value="${esc(f.tt||'')}" aria-label="هەتا دەمژمێرا"></span></div>${f.ft||f.tt?`<div class="fdnote">🕗 <span dir="ltr">${olRangeTxt(f)}</span> <button type="button" class="linkbtn" data-act="olNoTime">بێ دەمژمێر</button></div>`:''}</div>
-   ${wMode()?'':`<label class="fcell"><span class="flbl">${o.who||'ناڤێ کەسی'}</span><select data-olf="u"><option value="">هەمی</option>${users.map(u=>`<option value="${esc(u)}" ${u===f.u?'selected':''}>${esc(uName(u))}</option>`).join('')}</select></label>`}
+   ${olOwn()?'':`<label class="fcell"><span class="flbl">${o.who||'ناڤێ کەسی'}</span><select data-olf="u"><option value="">هەمی</option>${users.map(u=>`<option value="${esc(u)}" ${u===f.u?'selected':''}>${esc(uName(u))}</option>`).join('')}</select></label>`}
    ${o.views?`<label class="fcell"><span class="flbl">نیشاندان</span><select data-olf="view">${o.views}</select></label>`:''}
    <label class="fcell fgrow"><span class="flbl">لێگەڕیان</span><input type="search" data-olf="q" value="${esc(f.q||'')}" placeholder="${o.ph||''}"></label>
    <div class="fcell fpdf"><button class="btn pri" data-act="${o.pdf}">${I('file','sm')} PDF / چاپ</button></div></div>`}
 function viewOutLog(){const K=S.invKind,isP=K==='paint',f=olF();const view=olView();const rows=olRowsX();const dir=LD();
-  const users=wMode()?[]:[...new Set((S.tx[dir]||[]).filter(t=>!XSEC[t.sec]&&(t.sec==='box')===!isP).map(t=>t.u).filter(Boolean))];
+  const users=olOwn()?[]:[...new Set((S.tx[dir]||[]).filter(t=>!XSEC[t.sec]&&(t.sec==='box')===!isP).map(t=>t.u).filter(Boolean))];
   const kg=rows.reduce((s,r)=>s+(r.kg||0),0),q=rows.reduce((s,r)=>s+r.qty,0),m2=rows.reduce((s,r)=>s+(r.tp?r.tp.m2:0),0);
   const people=new Set(rows.map(r=>r.who)).size,items=new Set(rows.map(r=>r.item)).size;
   return `<p class="muted" style="margin:8px 0">${dir==='in'?'هەمی داخلکرنێن':'هەمی دەرئێخستنێن'} ${isP?'سبغێ':'لسقێ'}: ناڤێ کەسی، چ، چەند و کەنگی${isAdmin?' — ✎ بۆ گوهۆڕینێ':''}.</p>
@@ -5344,7 +5430,7 @@ function MX(){return MCTX[S.invKind==='crn'?'crn':'misc']}
 function MI(){const k=MX().items;return S[k]||(S[k]=[])}
 function MR(){const k=MX().req;return S[k]||(S[k]=[])}
 const isCrn=()=>S.invKind==='crn';
-function MIv(){const L=MI();if(isCrn()){const g=S.crnGrp||'chem';const R=L.filter(x=>(x.grp||'chem')===g);return wMode()&&!wOwnGrp(g)?R.filter(x=>x&&x.pw):R}return wMode()?L.filter(x=>x&&x.pw):L}
+function MIv(){const L=MI();if(isCrn()){const g=S.crnGrp||'chem';const R=L.filter(x=>(x.grp||'chem')===g);return miPw(Object.keys(CRN_TABS).find(t=>t!=='invCrn'&&CRN_TABS[t]===g))?R.filter(x=>x&&x.pw):R}return miPw('invMisc')?L.filter(x=>x&&x.pw):L}
 const CRN_TABS={invChem:'chem',invRub:'rub',invNyl:'nyl'};
 function xItem(sec,id){return (S[(MCTX[sec]||MCTX.misc).items]||[]).find(x=>x.id===id)}
 function xQty(sec,id){return toNum(((S.inv||{})[sec]||{})[id])}
@@ -5357,7 +5443,7 @@ function miLow(x){const m=toNum(x.min);if(m>0&&miQty(x.id)<=m)return true;if(isC
 function miCats(){return [...new Set([...(isCrn()?CRN_CATS:MISC_CATS),...MIv().map(x=>x.cat).filter(Boolean)])]}
 function miF(dir){S.msf=S.msf||{};if(!S.msf[dir])S.msf[dir]={item:'',qty:'',note:'',taker:'',kind:'misc'};return S.msf[dir]}
 function miCanEdit(){return isAdmin||can('inv_in')}
-function miscSubList(){if(wLog())return ['mlog'];if(wChem())return ['out','stock','mreq','mlog'];if(wMode())return ['out','mlog'];const o=[];if(can('inv_out'))o.push('out');if(can('inv_in'))o.push('in');if(can('inv_view')||can('inv_count'))o.push('stock');if(can('inv_view'))o.push('mlog');if(miCanEdit()||can('inv_view'))o.push(...(isCrn()?['mreq']:['mreq','items']));return o}
+function miscSubList(){if(wLog())return ['mlog'];if(wChem())return ['out','stock','mreq','mlog'];if(wMode())return ['out','mlog'];const o=[];if(can('inv_out'))o.push('out');if(can('inv_in'))o.push('in');if(can('inv_view')||can('inv_count'))o.push('stock');if(can('inv_log')||pOwnLog())o.push('mlog');if(curV2()){if(can('inv_req'))o.push('mreq');if(!isCrn()&&can('inv_in'))o.push('items')}else if(miCanEdit()||can('inv_view'))o.push(...(isCrn()?['mreq']:['mreq','items']));return o}
 function miNormItem(x){const o={id:String(x.id),name:String(x.name||''),code:String(x.code||''),unit:String(x.unit||'دانە'),cat:String(x.cat||''),min:toNum(x.min)||0,loc:String(x.loc||'')};if(x.grp)o.grp=String(x.grp);if(toNum(x.roll)>0)o.roll=toNum(x.roll);if(toNum(x.tank)>0)o.tank=toNum(x.tank);if(toNum(x.ppr)>0)o.ppr=toNum(x.ppr);if(toNum(x.plen)>0)o.plen=toNum(x.plen);if(x.paint)o.paint=String(x.paint);if(toNum(x.split)>0)o.split=toNum(x.split);if(typeof x.img==='string'&&x.img.startsWith('data:image/'))o.img=x.img;if(x.pw)o.pw=1;if(x.cf&&typeof x.cf==='object'){const cf={};Object.entries(x.cf).forEach(([k,v])=>{if(isFinite(toNum(v)))cf[String(k)]=toNum(v)});if(Object.keys(cf).length)o.cf=cf}if(toNum(x.price)>0)o.price=toNum(x.price);return o}
 const CRN_G={chem:{t:'کرۆمات و تێزاب',ic:'🧪',units:['کیلۆ','لیتر','جەرکەن','بەرمیل','تەنەکە']},rub:{t:'لاستیک',ic:'⚫'},nyl:{t:'نایلۆن',ic:'🎞'}};
 const CRN_CATS=['تێزاب','کرۆمات','موساعیدێ کرۆماتێ'];
@@ -5624,7 +5710,7 @@ function viewMiscStock(){const R=miStockRows(1);const L=MIv();const cats=[...new
 function msView(){return S.msView||(isCrn()||innerWidth<700?'cards':'table')}
 /* --- log --- */
 function mlD(){const f=S.msLogF=S.msLogF||{dir:'',q:''};if(f.dir!=='in'||wLog()||wMode())f.dir='out';return f.dir}
-function mlRows(){const dir=mlD(),f=olF();const qs=normQ(f.q||'').trim().split(' ').filter(Boolean);return miRows(dir).filter(t=>{if(wMode()&&t.u!==myUid())return false;const d=t.at?ymdLocal(new Date(t.at)):'';if(!olIn(f,t.at,d))return false;if(f.u&&t.u!==f.u)return false;if(!qs.length)return true;const x=miItem(t.key);const h=normQ((x?x.name+' '+x.code+' '+(x.cat||''):t.key)+' '+uName(t.u)+' '+(t.hall||'')+' '+(t.person||'')+' '+(t.note||''));return qs.every(z=>h.includes(z))})}
+function mlRows(){const dir=mlD(),f=olF(),own=olOwn();const qs=normQ(f.q||'').trim().split(' ').filter(Boolean);return miRows(dir).filter(t=>{if(own&&t.u!==myUid())return false;const d=t.at?ymdLocal(new Date(t.at)):'';if(!olIn(f,t.at,d))return false;if(f.u&&t.u!==f.u)return false;if(!qs.length)return true;const x=miItem(t.key);const h=normQ((x?x.name+' '+x.code+' '+(x.cat||''):t.key)+' '+uName(t.u)+' '+(t.hall||'')+' '+(t.person||'')+' '+(t.note||''));return qs.every(z=>h.includes(z))})}
 const mlKg=t=>{const x=miItem(t.key);return t.kgq!=null?toNum(t.kgq):kgOf(x,toNum(t.qty))};
 const mlChem=()=>curSecTab()==='invChem';
 const mlU=t=>{const x=miItem(t.key);return x?(mlChem()&&tkU(x)?'کیلۆ':x.unit):''};
@@ -5639,8 +5725,8 @@ function mlCols(dir,print){const C=[{h:tr('ڕۆژ','التاريخ','Date'),v:t=
   if(!print)C.push({h:'',v:t=>`<span style="white-space:nowrap">${miMine(t)?`<button class="x" data-act="msTxEdit" data-dir="${t.dir}" data-id="${esc(t.id)}" title="گوهۆڕین">✎</button><button class="x" data-act="msTxDel" data-dir="${t.dir}" data-id="${esc(t.id)}" title="ژێبرن">✕</button>`:''}</span>`});return C}
 function mlTable(R,dir,print){const C=mlCols(dir,print);const ki=C.findIndex(c=>c.k==='q');
   return `<div class="tbl-scroll" data-nosrch><table class="txc"><thead><tr>${C.map(c=>`<th class="${c.c==='n'?'n':''}">${c.h}</th>`).join('')}</tr></thead><tbody>${R.slice(0,print?5000:500).map(t=>`<tr>${C.map(c=>`<td class="${c.c||''}">${c.v(t)}</td>`).join('')}</tr>`).join('')||`<tr><td colspan="${C.length}" class="muted">د ڤێ ماوەیێ دا چ تۆمار نینن.</td></tr>`}</tbody>${R.length?`<tfoot><tr>${C.map((c,i)=>i===0?`<td><b>${tr('کۆم','المجموع','Total')}</b></td>`:i===ki?`<td class="n"><b>${mlSum(R)}</b></td>`:'<td></td>').join('')}</tr></tfoot>`:''}</table></div>`}
-function viewCrnLog(){const dir=mlD(),f=olF();const R=mlRows();const users=wMode()?[]:[...new Set(miRows(dir).map(t=>t.u).filter(Boolean))];const kg=R.reduce((a,t)=>a+mlKg(t),0),tk=R.reduce((a,t)=>a+toNum(t.tanks),0);
-  return `${wMode()?'<p class="muted" style="margin:6px 0">📋 ئەڤە تەنێ ئەو دەرئێخستنن یێن تە ب خۆ کرین — تەنێ بۆ دیتنێ نە، ناهێنە گوهۆڕین.</p>':''}<div class="useg segm"${wLog()||wMode()?' style="display:none"':''}>${[['out','📤 دەرئێخستن'],['in','📥 داخلکرن']].map(([v,l])=>`<button type="button" class="chip${dir===v?' on':''}" data-act="msLogDir" data-v="${v}">${l}</button>`).join('')}</div>
+function viewCrnLog(){const dir=mlD(),f=olF();const R=mlRows();const users=olOwn()?[]:[...new Set(miRows(dir).map(t=>t.u).filter(Boolean))];const kg=R.reduce((a,t)=>a+mlKg(t),0),tk=R.reduce((a,t)=>a+toNum(t.tanks),0);
+  return `${olOwn()?'<p class="muted" style="margin:6px 0">📋 ئەڤە تەنێ ئەو دەرئێخستنن یێن تە ب خۆ کرین — تەنێ بۆ دیتنێ نە، ناهێنە گوهۆڕین.</p>':''}<div class="useg segm"${wLog()||wMode()?' style="display:none"':''}>${[['out','📤 دەرئێخستن'],['in','📥 داخلکرن']].map(([v,l])=>`<button type="button" class="chip${dir===v?' on':''}" data-act="msLogDir" data-v="${v}">${l}</button>`).join('')}</div>
   <p class="muted" style="margin:8px 0">${dir==='in'?'هەمی داخلکرنێن':'هەمی دەرئێخستنێن'} ${esc(secTitle())}: ناڤێ کەسی، چ، چەند و کەنگی.</p>
   ${fbar(f,users,{who:dir==='in'?'ناڤێ تۆمارکەری':'ناڤێ تۆمارکەری',ph:dir==='in'?'ناڤ، کۆد، فاتۆرە، تێبینی':'ناڤ، کۆد، هۆڵ، کەس، تێبینی',pdf:'msLogPdf'})}
   <div class="kpis" style="margin:12px 0;grid-template-columns:repeat(auto-fit,minmax(130px,1fr))"><div class="kpi"><div class="v">${R.length}</div><div class="l">تۆمار</div></div>${mlSum(R)?`<div class="kpi"><div class="v">${mlSum(R)}</div><div class="l">${dir==='in'?'هاتین':'چووین'}</div></div>`:''}${tk?`<div class="kpi"><div class="v">${fmt(tk,2)}</div><div class="l">تانک</div></div>`:''}<div class="kpi"><div class="v">${new Set(R.map(t=>t.key)).size}</div><div class="l">کەرەستە</div></div></div>
@@ -5770,7 +5856,7 @@ function mrqNew(){const no=Math.max(0,...MR().map(r=>toNum(r.no)))+1;const u=cur
 function mrqRow(x,q){return {item:x?x.id:'',name:x?x.name:'',code:x?x.code:'',unit:x?x.unit:(isCrn()&&(S.crnGrp||'chem')==='chem'?'کیلۆ':'دانە'),qty:q?String(q):'',note:''}}
 const MRQ_ST={draft:['ڕەشنڤیس','#6b7280'],sent:['هاتیە هنارتن','#1f5f9e'],partial:['هندەک گەهشتن','#b45309'],received:['گەهشت','#15803d']};
 function mrqSugg(x){const m=toNum(x.min),q=miQty(x.id);return Math.max(1,Math.ceil(m*2-q))}
-function viewMiscReq(){const ed=S.mrqEdit;if(ed)return viewMrqEdit(ed);const L=mrqList();const can_=miCanEdit();
+function viewMiscReq(){const ed=S.mrqEdit;if(ed)return viewMrqEdit(ed);const L=mrqList();const can_=miCanEdit()||!!curV2()&&can('inv_req');
   return `${can_||wChem()?`<div class="row" style="margin-bottom:12px;gap:8px;flex-wrap:wrap"><button class="btn pri" data-act="mrqNew">➕ داخوازیەکا نوو</button><button class="btn" data-act="mrqNewLow">⚠️ داخوازی ژ کەرەستێن کێم (${MIv().filter(miLow).length})</button></div>`:''}
    ${isCrn()?mrqTiles(L):`<div class="mrqs">${L.map(r=>mrqCard(r,can_)).join('')||'<div class="muted">هێشتا چ داخوازی نینن. داخوازیەکێ چێبکە و بۆ وی کەسێ دکڕیت بهنێرە (PDF یان WhatsApp).</div>'}</div>`}`}
 function mrqTiles(L){const k=S.mrqSel&&L.some(r=>r.id===S.mrqSel)?S.mrqSel:'';if(!L.length)return '<div class="muted">هێشتا چ داخوازی نینن. داخوازیەکێ چێبکە و بۆ کۆمپانیێ بهنێرە (PDF یان Word).</div>';
@@ -5974,7 +6060,7 @@ function viewInv(){
   else if(S.invSub==='out')body=txForm(S.invSub);
   else if(S.invSub==='outlog'&&wLog()){S.logMode='';body=viewOutLog()}
   else if(S.invSub==='outlog'&&wMode())body=`<p class="muted" style="margin:6px 0">📋 ئەڤە تەنێ ئەو دەرئێخستنن یێن تە ب خۆ کرین — تەنێ بۆ دیتنێ نە، ناهێنە گوهۆڕین.</p>`+viewOutLog();
-  else if(S.invSub==='outlog')hs=segMode('logMode',[['','📤 دەرئێخستن'],['in','📥 داخلکرن'],...(isAdmin?[['cnt','✏️ ڕاستکرنێن مەخزەنێ']]:[])]),body=(isAdmin&&S.logMode==='cnt'?invLogHtml(K):viewOutLog());
+  else if(S.invSub==='outlog')hs=segMode('logMode',[['','📤 دەرئێخستن'],['in','📥 داخلکرن'],...(isAdmin?[['cnt','✏️ ڕاستکرنێن مەخزەنێ']]:[])]),body=(olOwn()?'<p class="muted" style="margin:6px 0">ئەڤە تەنێ تۆمارێن تە ب خۆ نە.</p>':'')+(isAdmin&&S.logMode==='cnt'?invLogHtml(K):viewOutLog());
   else if(S.invSub==='report')body=segMode('repMode',[['','📄 ڕاپۆرتا مەخزەنێ'],['m','🗓 ڕاپۆرتا مەهانە']])+(S.repMode==='m'?viewMRep():viewReport());
   else if(S.invSub==='tstk'){S.invSub='stock';S.stkMode='stk';body=viewTapeStockMark()}
   else body=invLogHtml(K);
@@ -6360,9 +6446,8 @@ function bind(){
   }
   if(S.tab==='users'&&isAdmin){
     m.querySelectorAll('select[data-ast]').forEach(el=>el.onchange=()=>{const u=S.appUsers[+el.dataset.ast];if(curApp()&&u.id===curApp().id&&el.value!=='active'){toast('⚠️ تو نەشێی هەژمارا خۆ بگری');el.value='active';return}u.status=el.value;saveAppUsers();render()});
-    m.querySelectorAll('input[data-asp]').forEach(el=>el.onchange=()=>{const u=S.appUsers[+el.dataset.asp];const sp={...((u.perms||{}).sp||{})};sp[el.dataset.tab]={...(sp[el.dataset.tab]||{}),[el.dataset.k]:el.checked};u.perms={...(u.perms||{}),sp};saveAppUsers();render()});
+    m.querySelectorAll('select[data-pcp]').forEach(el=>el.onchange=()=>{if(el.value)peCopy(el.dataset.pcp,el.value);el.value=''});
     m.querySelectorAll('select[data-aland]').forEach(el=>el.onchange=()=>{const u=S.appUsers[+el.dataset.aland];u.perms={...(u.perms||{}),land:el.value};saveAppUsers();toast('✓ دەمێ ئەو دچیتە ژوور، ئەڤ لاپەرە دێ ڤەبیت')});
-    m.querySelectorAll('input[data-apu]').forEach(el=>el.onchange=()=>{const u=S.appUsers[+el.dataset.apu];if(curApp()&&u.id===curApp().id&&el.dataset.pk==='admin'&&!el.checked){toast('⚠️ تو نەشێی دەستوورا بەرپرسی ژ خۆ ببەی');el.checked=true;return}u.perms={...(u.perms||{}),[el.dataset.pk]:el.checked};saveAppUsers()});
   }
   m.querySelectorAll('[data-tab-go]').forEach(b=>b.onclick=()=>go(b.dataset.tabGo));
   // profiles
@@ -6648,7 +6733,7 @@ async function mainAct(e){
   else if(act==='addAppUser'){const name=$('#nuName').value.trim(),un=$('#nuUser').value.trim(),pw=$('#nuPass').value;
     if(!un||!pw){toast('⚠️ ناڤێ بکارهێنەری و پەیڤا نهێنی بنڤیسە');return}if(pw.length<4){toast('⚠️ پەیڤا نهێنی دڤێت ٤ پیت یان پتر بیت');return}
     if(S.appUsers.some(x=>norm(x.username)===norm(un))){toast('⚠️ ئەڤ ناڤێ بکارهێنەری بەری نوکە هەیە');return}
-    const salt=rndHex(16);const hash=await hashPw(pw,salt);const nid=rndHex(6);S.openUser=nid;S.appUsers.push({id:nid,name:name||un,username:un,salt,hash,status:'active',perms:{inv_view:true,inv_out:true},created:nowIso()});
+    const salt=rndHex(16);const hash=await hashPw(pw,salt);const nid=rndHex(6);S.openUser=nid;S.appUsers.push({id:nid,name:name||un,username:un,salt,hash,status:'active',perms:{v2:1,sp:{},job:{}},created:nowIso()});
     await saveAppUsers();toast(`✓ بکارهێنەر «${esc(name||un)}» هاتە دروستکرن — ناڤ: ${esc(un)}`);render()}
   else if(act==='pwAppUser'){const u=S.appUsers[+t0.dataset.i];dialog(`<h2>پەیڤا نهێنی یا نوو — ${esc(u.name||u.username)}</h2><input id="npw" class="ltr" style="width:100%;text-align:left" placeholder="پەیڤا نهێنی یا نوو">`,()=>{const pw=$('#npw').value;if(!pw||pw.length<4){toast('⚠️ پەیڤا نهێنی دڤێت ٤ پیت یان پتر بیت');return false}
       (async()=>{u.salt=rndHex(16);u.hash=await hashPw(pw,u.salt);await saveAppUsers();toast('✓ پەیڤا نهێنی هاتە گوهۆڕین')})()},'پاشەکەفتکرن')}
@@ -6928,7 +7013,7 @@ async function mainAct(e){
   else if(act==='pwKind'){pwGo(t0.dataset.t,S.fromPwh)}
   else if(act==='secTog'){const t=t0.dataset.t;const o={...(S.settings.secOff||{})};if(o[t])delete o[t];else o[t]=true;S.settings.secOff=o;save('cfg/settings',0);render();toast(o[t]?'🔒 بەش هاتە گرتن':'✓ بەش هاتە ڤەکرن')}
   else if(act==='secNew'){secDialog(null)}
-  else if(act==='spAll'){const u=S.appUsers[+t0.dataset.i];const sp={...((u.perms||{}).sp||{})};const r=sp[t0.dataset.tab]||{};const all=['v','o','i','c'].every(k=>r[k]);sp[t0.dataset.tab]=all?{}:{v:true,o:true,i:true,c:true};u.perms={...(u.perms||{}),sp};saveAppUsers();render()}
+  else if(act==='pe')peDo(t0.dataset);
   else if(act==='secCfg'){secCfgDlg(t0.dataset.t)}
   else if(act==='secEdit'){const c=customSecs().find(x=>x.id===t0.dataset.id);if(c)secDialog(c)}
   else if(act==='secDel'){const c=customSecs().find(x=>x.id===t0.dataset.id);if(!c)return;if(secHasData('c_'+c.id)){dialog(`<p>بەشێ «${esc(c.name)}» کەرەستە تێدا هەنە. دا داتا نەچن، ل جهێ ژێبرنێ <b>بگرە</b>.</p>`,()=>{},'باشە');return}
