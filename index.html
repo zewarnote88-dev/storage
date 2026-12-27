@@ -1799,7 +1799,7 @@ td.koag{white-space:nowrap;font-size:.85rem}td.koag b{font-weight:600}td.koag sm
 [hidden]{display:none!important}
 .cin.crl{display:flex;align-items:flex-end;gap:6px}.cin.crl .cfl{display:flex;flex-direction:column;gap:2px;margin:0;font-size:.72rem;font-weight:700;color:var(--muted,#64748b)}.cin.crl .cfl span{padding-inline-start:4px}.cin.crl .cfl input{width:84px}@media(max-width:560px){.cin.crl .cfl input{width:68px}}
 .spk3{grid-template-columns:repeat(3,minmax(0,1fr))!important}.stkin{margin-top:6px}.spg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:12px;margin-top:6px}html[data-sys=plant][data-accent=aurora] .spc{display:flex;flex-direction:column;gap:12px;padding:15px;margin:0;min-width:0}.spv{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap}.spv label{display:grid;gap:4px;font-size:.82rem;color:var(--muted)}.spv label .num{width:96px}.spv label b{font-size:1.25rem;color:var(--g2num)}.spx{color:var(--muted);padding-bottom:12px}.spk2{padding-bottom:9px;margin-inline-start:auto;white-space:nowrap;color:var(--muted)}.spk2 b{font-size:1.3rem;font-weight:800;color:var(--g2num)}.spw{line-height:1.7}.spb{display:flex;gap:8px;margin-top:auto}.spb .btn:first-child{flex:1;justify-content:center}.spd{display:flex;align-items:center;gap:12px;margin:4px 0 10px}.spd b,.spd span{display:block}.spd b{font-size:1.15rem}.spq2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.spq2 input,.spq2 select{width:100%!important}
-.g2xbs{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}@media(max-width:600px){.mistkb .mistk .qin{width:100%}}html[data-sys=plant][data-accent=aurora] .g2xbs .btn.btn{flex:1 1 170px;width:auto;justify-content:center;margin:0}.mistkb{margin:0 0 14px!important}.mistkb .qin .num{font-size:1.35rem;font-weight:800}.mistkv{font-size:1.35rem;white-space:nowrap}#msNMin::placeholder{font-weight:400;font-size:.9rem;opacity:.75}html[data-sys=plant][data-accent=aurora] .qed{border:0;background:none;box-shadow:none;padding:7px 12px;margin:-7px -12px;min-height:40px;border-radius:12px;font:inherit;cursor:pointer}html[data-sys=plant][data-accent=aurora] .qed b{border-bottom:1.5px dashed color-mix(in srgb,currentColor 45%,transparent);padding-bottom:2px}@media(hover:hover){html[data-sys=plant][data-accent=aurora] .qed:hover{background:color-mix(in srgb,var(--g2teal) 14%,transparent)}}.mied{width:60px;text-align:left}html[data-sys=plant][data-accent=aurora] .mied .btn{width:42px;min-height:42px;padding:0;justify-content:center}
+.g2xbs{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}@media(max-width:600px){.mistkb .mistk .qin{width:100%}}html[data-sys=plant][data-accent=aurora] .g2xbs .btn.btn{flex:1 1 170px;width:auto;justify-content:center;margin:0}.mgone{margin-top:18px}.mgone>summary{cursor:pointer;min-height:46px;display:flex;align-items:center;font-weight:700;color:var(--muted)}.mgone[open]>summary{margin-bottom:6px}.mistkb{margin:0 0 14px!important}.mistkb .qin .num{font-size:1.35rem;font-weight:800}.mistkv{font-size:1.35rem;white-space:nowrap}#msNMin::placeholder{font-weight:400;font-size:.9rem;opacity:.75}html[data-sys=plant][data-accent=aurora] .qed{border:0;background:none;box-shadow:none;padding:7px 12px;margin:-7px -12px;min-height:40px;border-radius:12px;font:inherit;cursor:pointer}html[data-sys=plant][data-accent=aurora] .qed b{border-bottom:1.5px dashed color-mix(in srgb,currentColor 45%,transparent);padding-bottom:2px}@media(hover:hover){html[data-sys=plant][data-accent=aurora] .qed:hover{background:color-mix(in srgb,var(--g2teal) 14%,transparent)}}.mied{width:60px;text-align:left}html[data-sys=plant][data-accent=aurora] .mied .btn{width:42px;min-height:42px;padding:0;justify-content:center}
 .stkr{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.stkr>.muted{font-weight:800}@media(max-width:560px){.stkr{flex-direction:column;align-items:stretch}.stkr>.muted{display:none}}
 /* ===================== GLASS 2 (2026-12) — the sphere, paint balls and rings ===================== */
 html[data-sys=plant][data-accent=aurora][data-theme]{--g2bg:#071113;--g2num:#fff;--g2mute:#5d7073;--muted:#9DB0B2;--th-ink:#9DB0B2;--sub-ink:#9DB0B2;--g2teal:#3FD0C9;--g2tealT:#6FE6DF;--g2coralT:#FF9AA5;--g2amber:#FFB86B;--g2amberT:#FFB86B;--g2blue:#6AABFF;--g2violet:#B9A0FF;
@@ -2142,7 +2142,7 @@ const S={
   paints:[],      // {name,type:'N'|'P'}
   profiles:[],    // {code,b1,b2,w,wrap,per}  w = kg per meter, per = perimeter mm
   periods:{},     // id -> {id,name,start,end,orders:[{ord,code,paint,qty,unit}],stock:{tape:{},paint:{}},note,createdAt}
-  tab:'home', cur:null, sub:'resPaint', invKind:'paint', invSubK:{paint:'menu',tape:'menu',misc:'menu',crn:'menu'}, miscItems:[], miscReq:[], crnItems:[], crnReq:[],
+  tab:'home', cur:null, sub:'resPaint', invKind:'paint', invSubK:{paint:'menu',tape:'menu',misc:'menu',crn:'menu'}, miscItems:[], miscReq:[], crnItems:[], crnReq:[], miscGone:[], crnGone:[],
   visits:[], userSel:'', perm:{}, permLoaded:false, appUsers:[], logins:[], session:null, inv:null, invBase:null, invMeta:{}, invLog:[], invLogAll:null, cntSessions:[], cntDraft:(()=>{try{return JSON.parse(localStorage.getItem('bandorder-cntdraft')||'{}')||{}}catch(e){return {}}})(), tx:{in:[],out:[]}, txf:{},
   dbOk:false, loaded:false
 };
@@ -2217,9 +2217,9 @@ function docData(path){
   if(path==='cfg/paints')return {list:S.paints};
   if(path==='cfg/profiles')return {list:S.profiles};
   if(path==='inv/incoming')return {list:S.manInc||[]};
-  if(path==='cfg/misc')return {list:S.miscItems||[]};
+  if(path==='cfg/misc')return miDoc(S.miscItems,S.miscGone);
   if(path==='inv/miscreq')return {list:S.miscReq||[]};
-  if(path==='cfg/crn')return {list:S.crnItems||[]};
+  if(path==='cfg/crn')return miDoc(S.crnItems,S.crnGone);
   if(path==='inv/crnreq')return {list:S.crnReq||[]};
   if(path.startsWith('periods/')){const p=S.periods[path.slice(8)];return p?JSON.parse(JSON.stringify(p)):null}
 }
@@ -2238,7 +2238,7 @@ function undoOnSave(path){if(undoing||!userActive()){if(!undoing)UNDO_LBL='';ret
   const e={kind:'doc',path,before,label:lbl||('گوهۆڕین ل '+undoPathLbl(path))};undoPush(e);UNDO_OPEN[path]={t:Date.now(),e,tm:setTimeout(()=>{delete UNDO_OPEN[path]},5000)}}
 function applyDoc(path,d){if(!d)return;
   if(path==='cfg/settings')S.settings=d;else if(path==='cfg/paints')S.paints=d.list||[];else if(path==='cfg/profiles')S.profiles=d.list||[];else if(path==='inv/incoming')S.manInc=d.list||[];
-  else if(path==='cfg/misc')S.miscItems=d.list||[];else if(path==='inv/miscreq')S.miscReq=d.list||[];else if(path==='cfg/crn')S.crnItems=d.list||[];else if(path==='inv/crnreq')S.crnReq=d.list||[];
+  else if(path==='cfg/misc'){S.miscItems=d.list||[];S.miscGone=d.gone||[]}else if(path==='inv/miscreq')S.miscReq=d.list||[];else if(path==='cfg/crn'){S.crnItems=d.list||[];S.crnGone=d.gone||[]}else if(path==='inv/crnreq')S.crnReq=d.list||[];
   else if(path.startsWith('periods/'))S.periods[path.slice(8)]=d}
 function invUndoLbl(sec,key){if(sec==='box'){const [b,w,t,l]=key.split('|');const bo=brandObj(b);return `${bo?bo.name:b} ${w}mm ${t==='P'?'Rough':'Normal'}${l?' '+l+'m':''}${isStkKey(key)?' · Stock':''}`}const d=paintDef(key);return (d?d.name:baseP(key))+(isStkP(key)?' · Stock':'')}
 function undoOnInv(sec,key,old){if(undoing||!userActive())return;const mk='inv:'+sec+':'+key;const o=UNDO_OPEN[mk];
@@ -2346,7 +2346,7 @@ function merge3(b,l,r){const sb=stabJ(b),sl=stabJ(l),sr=stabJ(r);if(sl===sr||sr=
 /* raw server copy → the same shape as docData(path) */
 function normDoc(path,d){if(d===undefined||d===null)return undefined;
   if(path==='cfg/settings')return normSettings(d);if(path==='cfg/paints')return {list:normPaints(d.list)};if(path==='cfg/profiles')return {list:normProfiles(d.list)};
-  if(path==='cfg/misc'||path==='cfg/crn')return {list:(d.list||[]).filter(x=>x&&x.id).map(miNormItem)};
+  if(path==='cfg/misc'||path==='cfg/crn')return miDoc((d.list||[]).filter(x=>x&&x.id).map(miNormItem),miGoneN(d.gone));
   if(path.startsWith('periods/'))return normPeriod(path.slice(8),d);return {list:d.list||[]}}
 /* new content in the same period object, so an open form keeps writing to the live one */
 function putPeriod(id,n){const c=S.periods[id];if(!c){S.periods[id]=n;return}Object.keys(c).forEach(k=>{if(!(k in n))delete c[k]});Object.assign(c,n)}
@@ -2377,8 +2377,8 @@ const OFFLINE=false;
 function localLoad(){try{const d=JSON.parse(localStorage.getItem(LS)||'null');if(!d)return;
   if(d.settings)S.settings={...S.settings,...d.settings};if(d.paints)S.paints=d.paints;if(d.profiles)S.profiles=d.profiles;
   if(d.periods)Object.values(d.periods).forEach(v=>{S.periods[v.id]={...v,stock:normStock(v.stock),sel:normSel(v.sel),po:normPo(v.po),locked:v.locked!==undefined?!!v.locked:hasStock(v.stock)}});
-  if(Array.isArray(d.cntSessions))S.cntSessions=d.cntSessions;if(d.invBase||d.inv)S.invBase=normStock(d.invBase||d.inv);if(d.invMeta)S.invMeta=d.invMeta;if(d.tx)S.tx={in:d.tx.in||[],out:d.tx.out||[]};if(d.appUsers)S.appUsers=d.appUsers;S.recovery=d.recovery||null;if(d.manInc)S.manInc=d.manInc;if(Array.isArray(d.miscItems))S.miscItems=d.miscItems.map(miNormItem);if(Array.isArray(d.miscReq))S.miscReq=d.miscReq;if(Array.isArray(d.crnItems))S.crnItems=d.crnItems.map(miNormItem);if(Array.isArray(d.crnReq))S.crnReq=d.crnReq;if(d.invLog)S.invLog=d.invLog;if(d.logins)S.logins=d.logins;recomputeInv()}catch(e){}}
-function localSave(){try{localStorage.setItem(LS,JSON.stringify({settings:S.settings,paints:S.paints,profiles:S.profiles,periods:S.periods,invBase:S.invBase,invMeta:S.invMeta,tx:S.tx,appUsers:S.appUsers,recovery:S.recovery||null,manInc:S.manInc||[],miscItems:S.miscItems||[],miscReq:S.miscReq||[],crnItems:S.crnItems||[],crnReq:S.crnReq||[],cntSessions:S.cntSessions||[],invLog:(S.invLog||[]).slice(0,3000),logins:(S.logins||[]).slice(0,500)}))}catch(e){toast('⚠️ پاشەکەفتکرن ل سەر ڤی کۆمپیوتەری نەبوو — Backup بکە!')}}
+  if(Array.isArray(d.cntSessions))S.cntSessions=d.cntSessions;if(d.invBase||d.inv)S.invBase=normStock(d.invBase||d.inv);if(d.invMeta)S.invMeta=d.invMeta;if(d.tx)S.tx={in:d.tx.in||[],out:d.tx.out||[]};if(d.appUsers)S.appUsers=d.appUsers;S.recovery=d.recovery||null;if(d.manInc)S.manInc=d.manInc;if(Array.isArray(d.miscItems)){S.miscItems=d.miscItems.map(miNormItem);S.miscGone=miGoneN(d.miscGone)}if(Array.isArray(d.miscReq))S.miscReq=d.miscReq;if(Array.isArray(d.crnItems)){S.crnItems=d.crnItems.map(miNormItem);S.crnGone=miGoneN(d.crnGone)}if(Array.isArray(d.crnReq))S.crnReq=d.crnReq;if(d.invLog)S.invLog=d.invLog;if(d.logins)S.logins=d.logins;recomputeInv()}catch(e){}}
+function localSave(){try{localStorage.setItem(LS,JSON.stringify({settings:S.settings,paints:S.paints,profiles:S.profiles,periods:S.periods,invBase:S.invBase,invMeta:S.invMeta,tx:S.tx,appUsers:S.appUsers,recovery:S.recovery||null,manInc:S.manInc||[],miscItems:S.miscItems||[],miscReq:S.miscReq||[],crnItems:S.crnItems||[],crnReq:S.crnReq||[],miscGone:S.miscGone||[],crnGone:S.crnGone||[],cntSessions:S.cntSessions||[],invLog:(S.invLog||[]).slice(0,3000),logins:(S.logins||[]).slice(0,500)}))}catch(e){toast('⚠️ پاشەکەفتکرن ل سەر ڤی کۆمپیوتەری نەبوو — Backup بکە!')}}
 async function waitClaude(ms){const t0=Date.now();while(!(window.claude&&window.claude.use)&&Date.now()-t0<ms)await new Promise(r=>setTimeout(r,100));return !!(window.claude&&window.claude.use)}
 /* ======================= Supabase (online database) =======================
    ئەڤان هەردوو ژمارێن خۆ یێن Supabase ل ڤێرە دانێ:
@@ -2527,8 +2527,8 @@ async function initDb(){
   db.collection('invcnt').orderBy('at','desc').onSnapshot(q=>{S.cntSessions=q.docs.map(d=>({id:d.id,...d.data()}));if(S.loaded&&(isInvTab()||S.tab.startsWith('g_')))softRender()},()=>{});
   if(me&&me.id){(async()=>{try{const ref=db.doc('visits/'+me.id);const s=await ref.get();const now=nowIso();const d=s.exists?s.data():{};
     await ref.set({u:me.id,first:d.first||now,last:now,n:toNum(d.n)+1})}catch(e){}})()}
-  db.doc('cfg/misc').onSnapshot(s=>{if(dirty['cfg/misc']||writing['cfg/misc'])return;S.miscItems=s.exists?(((s.data()||{}).list)||[]).filter(x=>x&&x.id).map(miNormItem):[];if(S.loaded)softRender()},()=>{});
-  db.doc('cfg/crn').onSnapshot(s=>{if(dirty['cfg/crn']||writing['cfg/crn'])return;S.crnItems=s.exists?(((s.data()||{}).list)||[]).filter(x=>x&&x.id).map(miNormItem):[];if(S.loaded)softRender()},()=>{});
+  db.doc('cfg/misc').onSnapshot(s=>{if(dirty['cfg/misc']||writing['cfg/misc'])return;S.miscItems=s.exists?(((s.data()||{}).list)||[]).filter(x=>x&&x.id).map(miNormItem):[];S.miscGone=s.exists?miGoneN((s.data()||{}).gone):[];if(S.loaded)softRender()},()=>{});
+  db.doc('cfg/crn').onSnapshot(s=>{if(dirty['cfg/crn']||writing['cfg/crn'])return;S.crnItems=s.exists?(((s.data()||{}).list)||[]).filter(x=>x&&x.id).map(miNormItem):[];S.crnGone=s.exists?miGoneN((s.data()||{}).gone):[];if(S.loaded)softRender()},()=>{});
   db.doc('inv/crnreq').onSnapshot(s=>{if(dirty['inv/crnreq']||writing['inv/crnreq'])return;S.crnReq=s.exists?(((s.data()||{}).list)||[]):[];if(S.loaded)softRender()},()=>{});
   db.doc('inv/miscreq').onSnapshot(s=>{if(dirty['inv/miscreq']||writing['inv/miscreq'])return;S.miscReq=s.exists?(((s.data()||{}).list)||[]):[];if(S.loaded)softRender()},()=>{});
   db.doc('inv/incoming').onSnapshot(s=>{if(dirty['inv/incoming']||writing['inv/incoming'])return;S.manInc=s.exists?((s.data()||{}).list||[]):[];if(S.loaded)softRender()},()=>{});
@@ -3894,7 +3894,7 @@ async function repXlsxMStock(){const R=miStockRows();const c=secCfg(curSecTab())
   await xlsxSave(`stock-${secTitle()}-${today().replace(/-/g,'')}.xlsx`,[[secTitle(),[['#','ناڤ','کۆد','پشک','جه','یەکە','ژمارە','کەمترین',...C.map(k=>k.n+(k.u?' ('+k.u+')':''))],...R.map((x,i)=>{const q=miQty(x.id);const V=fxVars(x,q,c);return [i+1,x.name,x.code||'',x.cat||'',x.loc||'',x.unit||'',+(+q).toFixed(3),x.min||'',...C.map(k=>{const v=fxEval(k.e,V);return isNaN(v)?'':+v.toFixed(3)})]})]]])}
 async function repXlsxDay(isPT,dy){if(isPT){const R=olRowsX();const f=olF();
     await xlsxSave(`out-${S.invKind}-${f.from}${f.ft?'_'+f.ft.replace(':',''):''}.xlsx`,[[S.invKind==='paint'?'Paint OUT':'Tape OUT',[['ڕۆژ','دەم','کەرەستە','ژمارە','یەکە','کێش (kg)','وەرگر','تۆمارکەر','تێبینی'],...R.map(r=>{const t=r.t;const d=t.at?new Date(t.at):null;return [d?ymdLocal(d):r.d,d?ap(d):'',txLabel(t.sec,t.key),toNum(t.qty),t.sec==='cart'||t.sec==='box'?'کارتۆن':t.sec==='kgc'?'کیلۆ':'',t.kg?+(+t.kg).toFixed(2):'',t.person||'',uName(t.u),t.note||'']})]]])}
-  else{const R=miDayRows(dy);await xlsxSave(`daily-${secTitle()}-${dy}.xlsx`,[[secTitle(),[['ڕۆژ','دەم','IN/OUT','ناڤ','کۆد','ژمارە','یەکە','هۆڵ','وەرگر','تۆمارکەر','تێبینی'],...R.map(t=>{const x=miItem(t.key);const d=t.at?new Date(t.at):null;return [d?ymdLocal(d):'',d?ap(d):'',t.dir==='in'?'IN':'OUT',x?x.name:t.key,x?x.code:'',(t.dir==='in'?1:-1)*toNum(t.qty),x?x.unit:'',t.hall||'',t.person||'',uName(t.u),t.note||'']})]]])}}
+  else{const R=miDayRows(dy);await xlsxSave(`daily-${secTitle()}-${dy}.xlsx`,[[secTitle(),[['ڕۆژ','دەم','IN/OUT','ناڤ','کۆد','ژمارە','یەکە','هۆڵ','وەرگر','تۆمارکەر','تێبینی'],...R.map(t=>{const x=miItemL(t.key);const d=t.at?new Date(t.at):null;return [d?ymdLocal(d):'',d?ap(d):'',t.dir==='in'?'IN':'OUT',x?x.name:t.key,x?x.code:'',(t.dir==='in'?1:-1)*toNum(t.qty),x?x.unit:'',t.hall||'',t.person||'',uName(t.u),t.note||'']})]]])}}
 /* ===== warehouse sections: close / open built-ins, add custom ones ===== */
 function landSub(tab){try{const g=CRN_TABS[tab];const L=g?inCtx('crn',g,()=>miscSubList()):tab==='invMisc'?inCtx('misc',null,()=>miscSubList()):inCtx(tab==='invPaint'?'paint':'tape',null,()=>invSubList());return L.includes('out')?'out':(L[0]||'menu')}catch(e){return 'menu'}}
 const crnSpec=g=>g==='rub'||g==='nyl';
@@ -5533,19 +5533,24 @@ function viewInvMenu(ok){const K=S.invKind;const op=can('inv_in')?(XSEC[K]?mrqOp
 
 /* ===================== مەخزەنا کەرەستێن دی (misc) + کرۆمات/لاستیک/نایلۆن (crn) ===================== */
 const XSEC={misc:1,crn:1};
-const MCTX={misc:{sec:'misc',items:'miscItems',req:'miscReq',doc:'cfg/misc',rdoc:'inv/miscreq'},crn:{sec:'crn',items:'crnItems',req:'crnReq',doc:'cfg/crn',rdoc:'inv/crnreq'}};
+/* a deleted material: who, when and how much was left; the newest 300 are kept (photos only of the newest 30) */
+const miDoc=(L,G)=>G&&G.length?{list:L||[],gone:G}:{list:L||[]};
+function miGoneN(G){const seen=new Set();return (Array.isArray(G)?G:[]).filter(x=>x&&x.id&&x.del&&!seen.has(x.id)&&seen.add(x.id)).map(x=>({...miNormItem(x),del:{at:String(x.del.at||''),by:x.del.by||null,q:toNum(x.del.q)}}))}
+const MCTX={misc:{gone:'miscGone',sec:'misc',items:'miscItems',req:'miscReq',doc:'cfg/misc',rdoc:'inv/miscreq'},crn:{gone:'crnGone',sec:'crn',items:'crnItems',req:'crnReq',doc:'cfg/crn',rdoc:'inv/crnreq'}};
 function MX(){return MCTX[S.invKind==='crn'?'crn':'misc']}
 function MI(){const k=MX().items;return S[k]||(S[k]=[])}
 function MR(){const k=MX().req;return S[k]||(S[k]=[])}
 const isCrn=()=>S.invKind==='crn';
 function MIv(){const L=MI();if(isCrn()){const g=S.crnGrp||'chem';const R=L.filter(x=>(x.grp||'chem')===g);return miPw(Object.keys(CRN_TABS).find(t=>t!=='invCrn'&&CRN_TABS[t]===g))?R.filter(x=>x&&x.pw):R}return miPw('invMisc')?L.filter(x=>x&&x.pw):L}
 const CRN_TABS={invChem:'chem',invRub:'rub',invNyl:'nyl'};
-function xItem(sec,id){return (S[(MCTX[sec]||MCTX.misc).items]||[]).find(x=>x.id===id)}
+function xItem(sec,id){const c=MCTX[sec]||MCTX.misc;return (S[c.items]||[]).find(x=>x.id===id)||(S[c.gone]||[]).find(x=>x.id===id)}
 function xQty(sec,id){return toNum(((S.inv||{})[sec]||{})[id])}
 const MISC_UNITS=['دانە','کیلۆ','گرام','مەتر','لیتر','کارتۆن','پاکەت','ڕۆل','جووت','سێت','تۆن','بەرمیل'];
 const MISC_CATS=['بۆیلەر','زنجیر و گێڕ','کارەبا','ئامێر و ئالەت','پێچ و بزمار','ڕۆن و گریس','پاقژکرن','سەلامەتی','پلاستیک و پاکێج','کەرەستێن نڤیسینگەهێ','یێن دی'];
 function miItem(id){return MIv().find(x=>x.id===id)}
-function miUnit(id){const x=miItem(id);return x?x.unit||'':''}
+/* for the records: also finds a material that was deleted */
+function miItemL(id){return miItem(id)||xItem(MX().sec,id)}
+function miUnit(id){const x=miItemL(id);return x?x.unit||'':''}
 /* Long lists of materials: 10 at first, more only when asked for, so that a weak phone draws little. The search and the PDF / Excel always look through everything.
    A short list of chemicals, rubber or nylon (up to 15) is shown whole. */
 const MI10=10;
@@ -5555,7 +5560,7 @@ function miMore(k,all,shown){if(all<=(isCrn()?15:MI10))return '';const B=(v,l)=>
   return `<div class="pgm"><span class="muted">${r>0?`<b class="ltr">${shown}</b> ژ <b class="ltr">${all}</b> کەرەستەیان دیارن`:`هەمی <b class="ltr">${all}</b> کەرەستە دیارن`}</span>${r>0?B('20','پتر نیشان بدە')+(r>20?B('all','هەمیان نیشان بدە'):''):B('0','تنێ <span class="ltr">10</span> نیشان بدە')}</div>`}
 const miHit=(x,q)=>{const n=normQ(x.name+' '+x.code+' '+x.cat+' '+x.loc);return q.every(z=>n.includes(z))},miQs=v=>normQ(v||'').trim().split(' ').filter(Boolean);
 /* only the list is drawn again, the page around it stays as it is */
-const MIDRAW={st:()=>miStockList(),pk:()=>miAt().out?g2xgrid():miPickGrid('in'),it:()=>miItemList()};
+const MIDRAW={gn:()=>miGoneList(),st:()=>miStockList(),pk:()=>miAt().out?g2xgrid():miPickGrid('in'),it:()=>miItemList()};
 function miDraw(k){const e=document.querySelector(`#main [data-mil="${k}"]`);if(!e)return;e.innerHTML=MIDRAW[k]();g2fill()}
 function miQty(id){return toNum(((S.inv||{})[MX().sec]||{})[id])}
 function miLow(x){const m=toNum(x.min);if(m>0&&miQty(x.id)<=m)return true;if(isCrn()&&x.grp==='chem'){const d=miDaysLeft(x);return d<crnDays()}return false}
@@ -5566,7 +5571,7 @@ function miCanEdit(){return isAdmin||can('inv_in')}
 const miCanCnt=()=>isAdmin||!isCrn()&&can('inv_count');
 const miSetQ=(x,v)=>{UNDO_LBL='مەخزەن: '+(x.name||x.code);setInv(MX().sec,x.id,String(toNum(v)));toast(`✓ هاتە پاشەکەفتکرن — ژمارا مەخزەنێ: ${fmt(toNum(v),2)} ${x.unit||''}`)};
 function miQtyDialog(id){const x=miItem(id);if(!x||!miCanCnt())return;const q=rnd(miQty(id));
-  dialog(`<h3 style="margin:0 0 4px;font-size:1.2rem">ژمارا ل مەخزەنێ</h3><p class="muted" style="margin:0 0 14px"><b>${esc(x.name||'')}</b>${x.code?` · <bdi>${esc(x.code)}</bdi>`:''}</p><label class="field"><span class="lbl">ژمارا دروست</span><span class="qin"><input id="msQn" class="num" inputmode="decimal" enterkeyhint="done" autocomplete="off" value="${q}" aria-label="ژمارا ل مەخزەنێ"><span class="qu">${esc(x.unit||'')}</span></span></label><p class="muted" style="margin:10px 0 0;font-size:.85rem">نوکە: <bdi>${fmt(q,2)}</bdi> ${esc(x.unit||'')}. گوهۆڕین ب ناڤێ تە د تۆمارا مەخزەنێ دا دمینیت.</p>`,()=>{const v=$('#msQn').value.trim();if(v===''){toast('⚠️ ژمارێ بنڤیسە');return false}if(toNum(v)!==q){miSetQ(x,v);render()}},'پاشەکەفتکرن');setTimeout(()=>{const e=$('#msQn');if(e){e.focus();e.select();e.onkeydown=k=>{if(k.key==='Enter'){k.preventDefault();$('#dlgOk').click()}}}},60)}
+  dialog(`<h3 style="margin:0 0 4px;font-size:1.2rem">ژمارا ل مەخزەنێ</h3><p class="muted" style="margin:0 0 14px"><b>${esc(x.name||'')}</b>${x.code?` · <bdi>${esc(x.code)}</bdi>`:''}</p><label class="field"><span class="lbl">ژمارا دروست</span><span class="qin"><input id="msQn" class="num" inputmode="decimal" enterkeyhint="done" autocomplete="off" value="${q}" aria-label="ژمارا ل مەخزەنێ"><span class="qu">${esc(x.unit||'')}</span></span></label><p class="muted" style="margin:10px 0 0;font-size:.85rem">نوکە: <bdi>${fmt(q,2)}</bdi> ${esc(x.unit||'')}. گوهۆڕین ب ناڤێ تە د تۆمارا مەخزەنێ دا دمینیت.</p>`,()=>{const v=$('#msQn').value.trim();if(v===''){toast('⚠️ ژمارێ بنڤیسە');return false}if(toNum(v)!==toNum(q)){miSetQ(x,v);render()}},'پاشەکەفتکرن');setTimeout(()=>{const e=$('#msQn');if(e){e.focus();e.select();e.onkeydown=k=>{if(k.key==='Enter'){k.preventDefault();$('#dlgOk').click()}}}},60)}
 function miscSubList(){if(wLog())return ['mlog'];if(wChem())return ['out','stock','mreq','mlog'];if(wMode())return ['out','mlog'];const o=[];if(can('inv_out'))o.push('out');if(can('inv_in'))o.push('in');if(can('inv_view')||can('inv_count'))o.push('stock');if(can('inv_log')||pOwnLog())o.push('mlog');if(curV2()){if(can('inv_req'))o.push('mreq');if(!isCrn()&&can('inv_in'))o.push('items')}else if(miCanEdit()||can('inv_view'))o.push(...(isCrn()?['mreq']:['mreq','items']));return o}
 function miNormItem(x){const o={id:String(x.id),name:String(x.name||''),code:String(x.code||''),unit:String(x.unit||'دانە'),cat:String(x.cat||''),min:toNum(x.min)||0,loc:String(x.loc||'')};if(x.grp)o.grp=String(x.grp);if(toNum(x.roll)>0)o.roll=toNum(x.roll);if(toNum(x.tank)>0)o.tank=toNum(x.tank);if(toNum(x.ppr)>0)o.ppr=toNum(x.ppr);if(toNum(x.plen)>0)o.plen=toNum(x.plen);if(x.paint)o.paint=String(x.paint);if(toNum(x.split)>0)o.split=toNum(x.split);if(typeof x.img==='string'&&x.img.startsWith('data:image/'))o.img=x.img;if(x.pw)o.pw=1;if(x.cf&&typeof x.cf==='object'){const cf={};Object.entries(x.cf).forEach(([k,v])=>{if(isFinite(toNum(v)))cf[String(k)]=toNum(v)});if(Object.keys(cf).length)o.cf=cf}if(toNum(x.price)>0)o.price=toNum(x.price);return o}
 const CRN_G={chem:{t:'کرۆمات و تێزاب',ic:'🧪',units:['کیلۆ','لیتر','جەرکەن','بەرمیل','تەنەکە']},rub:{t:'لاستیک',ic:'⚫'},nyl:{t:'نایلۆن',ic:'🎞'}};
@@ -5655,10 +5660,10 @@ function miWhoStep(f){const halls=miPast('hall'),people=[...new Set([...miPast('
 function miRows(dir){return ['in','out'].filter(d=>!dir||d===dir).flatMap(d=>(S.tx[d]||[]).filter(t=>t.sec===MX().sec&&(!isCrn()||((xItem('crn',t.key)||{}).grp||'chem')===S.crnGrp)).map(t=>({...t,dir:d}))).sort((a,b)=>cmpS(b.at,a.at))}
 const p2=n=>String(n).padStart(2,'0');
 const miDate=d=>`${p2(d.getDate())}/${p2(d.getMonth()+1)}/${d.getFullYear()}`;
-function miRowHtml(t){const x=miItem(t.key);const d=t.at?new Date(t.at):null;
+function miRowHtml(t){const x=miItemL(t.key);const d=t.at?new Date(t.at):null;
   return `<tr><td class="ltr" style="white-space:nowrap;text-align:right">${d?miDate(d):'—'}</td><td class="ltr muted" style="white-space:nowrap">${d?ap(d):''}</td>
    <td><span class="pill" style="background:${t.dir==='in'?'#15803d':'#c2410c'};color:#fff">${t.dir==='in'?'⬇ IN':'⬆ OUT'}</span></td>
-   <td><b>${esc(x?x.name:t.key)}</b></td><td class="ltr muted">${esc(x?x.code:'')}</td><td class="n"><b>${t.dir==='in'?'+':'−'}${fmt(t.qty,2)}</b></td><td>${esc(x?x.unit:'')}</td>
+   <td><b>${esc(x?x.name:t.key)}</b>${x&&x.del?' <small class="muted">(ژێبری)</small>':''}</td><td class="ltr muted">${esc(x?x.code:'')}</td><td class="n"><b>${t.dir==='in'?'+':'−'}${fmt(t.qty,2)}</b></td><td>${esc(x?x.unit:'')}</td>
    <td>${esc(t.hall||'')}</td><td><b>${esc(t.person||'')}</b></td>
    <td>${t.u?`<span data-uid="${esc(t.u)}">…</span>`:'—'}</td><td class="muted">${esc(t.note||'')}</td>
    <td style="white-space:nowrap">${miMine(t)?`<button class="btn" style="padding:2px 8px" data-act="msTxEdit" data-dir="${t.dir}" data-id="${esc(t.id)}" title="گوهۆڕین">✏️</button> <button class="btn" style="padding:2px 8px" data-act="msTxDel" data-dir="${t.dir}" data-id="${esc(t.id)}" title="ژێبرن">🗑</button>`:''}${t.editedAt?'<div class="muted" style="font-size:.7rem">گوهۆڕی</div>':''}</td></tr>`}
@@ -5839,16 +5844,16 @@ function miStockList(){const A=miStockRows(),R=miTake('st',A,[S.msCat||'',S.msSt
 function msView(){return S.msView||(isCrn()||innerWidth<700?'cards':'table')}
 /* --- log --- */
 function mlD(){const f=S.msLogF=S.msLogF||{dir:'',q:''};if(f.dir!=='in'||wLog()||wMode())f.dir='out';return f.dir}
-function mlRows(){const dir=mlD(),f=olF(),own=olOwn();const qs=normQ(f.q||'').trim().split(' ').filter(Boolean);return miRows(dir).filter(t=>{if(own&&t.u!==myUid())return false;const d=t.at?ymdLocal(new Date(t.at)):'';if(!olIn(f,t.at,d))return false;if(f.u&&t.u!==f.u)return false;if(!qs.length)return true;const x=miItem(t.key);const h=normQ((x?x.name+' '+x.code+' '+(x.cat||''):t.key)+' '+uName(t.u)+' '+(t.hall||'')+' '+(t.person||'')+' '+(t.note||''));return qs.every(z=>h.includes(z))})}
-const mlKg=t=>{const x=miItem(t.key);return t.kgq!=null?toNum(t.kgq):kgOf(x,toNum(t.qty))};
+function mlRows(){const dir=mlD(),f=olF(),own=olOwn();const qs=normQ(f.q||'').trim().split(' ').filter(Boolean);return miRows(dir).filter(t=>{if(own&&t.u!==myUid())return false;const d=t.at?ymdLocal(new Date(t.at)):'';if(!olIn(f,t.at,d))return false;if(f.u&&t.u!==f.u)return false;if(!qs.length)return true;const x=miItemL(t.key);const h=normQ((x?x.name+' '+x.code+' '+(x.cat||''):t.key)+' '+uName(t.u)+' '+(t.hall||'')+' '+(t.person||'')+' '+(t.note||''));return qs.every(z=>h.includes(z))})}
+const mlKg=t=>{const x=miItemL(t.key);return t.kgq!=null?toNum(t.kgq):kgOf(x,toNum(t.qty))};
 const mlChem=()=>curSecTab()==='invChem';
-const mlU=t=>{const x=miItem(t.key);return x?(mlChem()&&tkU(x)?'کیلۆ':x.unit):''};
+const mlU=t=>{const x=miItemL(t.key);return x?(mlChem()&&tkU(x)?'کیلۆ':x.unit):''};
 function mlSum(R){const us=[...new Set(R.map(mlU))];if(us.length!==1)return '';return fmt(R.reduce((a,t)=>a+(mlChem()?mlKg(t):toNum(t.qty)),0),2)+' '+esc(uT(us[0]))}
 const mlTk=t=>t.tanks?`${fmt(t.tanks,2)} تانک × ${fmt(t.tkg,0)}`:'';
-function mlCols(dir,print){const C=[{h:tr('ڕۆژ','التاريخ','Date'),v:t=>t.at?miDate(new Date(t.at)):'—',c:'ltr'},{h:tr('دەم','الوقت','Time'),v:t=>t.at?hm(t.at):'',c:'ltr muted'},...(print?[{h:NCH(),v:t=>nc(miItem(t.key)||{name:t.key})}]:[{h:'ناڤێ مادێ',v:t=>{const x=miItem(t.key);return `<b>${esc(x?x.name:t.key)}</b>`}},{h:'کۆدێ مادێ',v:t=>esc((miItem(t.key)||{}).code||''),c:'ltr muted'}]),
+function mlCols(dir,print){const C=[{h:tr('ڕۆژ','التاريخ','Date'),v:t=>t.at?miDate(new Date(t.at)):'—',c:'ltr'},{h:tr('دەم','الوقت','Time'),v:t=>t.at?hm(t.at):'',c:'ltr muted'},...(print?[{h:NCH(),v:t=>nc(miItemL(t.key)||{name:t.key})}]:[{h:'ناڤێ مادێ',v:t=>{const x=miItemL(t.key);return `<b>${esc(x?x.name:t.key)}</b>${x&&x.del?' <small class="muted">(ژێبری)</small>':''}`}},{h:'کۆدێ مادێ',v:t=>esc((miItemL(t.key)||{}).code||''),c:'ltr muted'}]),
   {k:'q',h:tr('ژمارە','الكمية','Qty'),v:t=>mlChem()?`<b>${fmt(mlKg(t),2)}</b> <small class="muted">${esc(uT(mlU(t)))}</small>${mlTk(t)&&!print?`<div class="muted" style="font-size:.75rem">${mlTk(t)}</div>`:''}`:`<b>${fmt(toNum(t.qty),2)}</b> <small class="muted">${esc(uT(mlU(t)))}</small>`,c:'n'}];
-  if(print&&mlChem())C.splice(C.findIndex(c=>c.k==='q')+1,0,{h:tr('تانک','خزانات','Tanks'),v:t=>{if(t.tanks)return `<b>${tkN(toNum(t.tanks))}</b><div class="pnm">× ${fmt(toNum(t.tkg),0)}</div>`;const x=miItem(t.key);const k=x&&tkInfo(x,toNum(t.qty),x.unit);return k?`<b>${tkN(k.n)}</b>`:''}});
-  if(!mlChem()&&!NOPH())C.unshift({h:print?tr('وێنە','صورة','Photo'):'',v:t=>{const x=miItem(t.key);return x&&x.img?(print?pImg(x):`<img src="${x.img}" class="rimg">`):''}});
+  if(print&&mlChem())C.splice(C.findIndex(c=>c.k==='q')+1,0,{h:tr('تانک','خزانات','Tanks'),v:t=>{if(t.tanks)return `<b>${tkN(toNum(t.tanks))}</b><div class="pnm">× ${fmt(toNum(t.tkg),0)}</div>`;const x=miItemL(t.key);const k=x&&tkInfo(x,toNum(t.qty),x.unit);return k?`<b>${tkN(k.n)}</b>`:''}});
+  if(!mlChem()&&!NOPH())C.unshift({h:print?tr('وێنە','صورة','Photo'):'',v:t=>{const x=miItemL(t.key);return x&&x.img?(print?pImg(x):`<img src="${x.img}" class="rimg">`):''}});
   if(dir==='out')C.push({h:tr('هۆڵ','القاعة','Hall'),v:t=>esc(t.hall||'')},{h:tr('ناڤێ کەسێ بری','المستلم','Taken by'),v:t=>`<b>${esc(t.person||'')}</b>`});
   C.push({h:tr(dir==='in'?'ناڤێ تۆمارکەری':'تۆمارکەر','سجّله','Recorded by'),v:t=>esc(uName(t.u)||'—')},{h:tr('تێبینی / فاتۆرە','ملاحظات / فاتورة','Notes / Invoice'),v:t=>esc([t.fat?'فاتۆرە '+t.fat:'',t.note||''].filter(Boolean).join(' · ')),c:'muted'});
   if(!print)C.push({h:'',v:t=>`<span style="white-space:nowrap">${miMine(t)?`<button class="x" data-act="msTxEdit" data-dir="${t.dir}" data-id="${esc(t.id)}" title="گوهۆڕین">✎</button><button class="x" data-act="msTxDel" data-dir="${t.dir}" data-id="${esc(t.id)}" title="ژێبرن">✕</button>`:''}</span>`});return C}
@@ -5860,7 +5865,7 @@ function viewCrnLog(){const trOn=isAdmin&&S.logMode==='del';const dir=mlD(),f=ol
   ${fbar(f,users,{who:dir==='in'?'ناڤێ تۆمارکەری':'ناڤێ تۆمارکەری',ph:dir==='in'?'ناڤ، کۆد، فاتۆرە، تێبینی':'ناڤ، کۆد، هۆڵ، کەس، تێبینی',pdf:'msLogPdf'})}
   <div class="kpis" style="margin:12px 0;grid-template-columns:repeat(auto-fit,minmax(130px,1fr))"><div class="kpi"><div class="v">${R.length}</div><div class="l">تۆمار</div></div>${mlSum(R)?`<div class="kpi"><div class="v">${mlSum(R)}</div><div class="l">${dir==='in'?'هاتین':'چووین'}</div></div>`:''}${tk?`<div class="kpi"><div class="v">${fmt(tk,2)}</div><div class="l">تانک</div></div>`:''}<div class="kpi"><div class="v">${new Set(R.map(t=>t.key)).size}</div><div class="l">کەرەستە</div></div></div>
   ${mlTable(R,dir,false,pgN('log',[S.invKind,S.crnGrp,dir,JSON.stringify(f)].join('|')))}${pgMore('log',R.length)}`}`}
-function miLogFilter(){const f=S.msLogF=S.msLogF||{dir:'',q:''};const q=normQ(f.q||'');return miRows(f.dir||'').filter(t=>{if(!q)return true;const x=miItem(t.key);return normQ((x?x.name+' '+x.code+' '+x.cat:t.key)+' '+uName(t.u)+' '+(t.hall||'')+' '+(t.person||'')+' '+(t.note||'')).includes(q)})}
+function miLogFilter(){const f=S.msLogF=S.msLogF||{dir:'',q:''};const q=normQ(f.q||'');return miRows(f.dir||'').filter(t=>{if(!q)return true;const x=miItemL(t.key);return normQ((x?x.name+' '+x.code+' '+x.cat:t.key)+' '+uName(t.u)+' '+(t.hall||'')+' '+(t.person||'')+' '+(t.note||'')).includes(q)})}
 function viewMiscLog(){if(isCrn())return viewCrnLog();const trOn=isAdmin&&S.logMode==='del';const f=S.msLogF=S.msLogF||{dir:'',q:''};const R=miLogFilter();const tin=R.filter(t=>t.dir==='in').length;
   return `<div class="row" style="gap:8px;margin-bottom:10px;flex-wrap:wrap">
     <div class="useg" style="flex:none;min-width:240px">${[['','هەمی'],['in','⬇ IN'],['out','⬆ OUT'],...(isAdmin?[['del','ژێبرن']]:[])].map(([v,l])=>`<button type="button" class="chip${(trOn?'del':f.dir||'')===v?' on':''}" data-act="msLogDir" data-v="${v}" style="min-height:40px">${l}</button>`).join('')}</div>
@@ -5869,9 +5874,9 @@ function viewMiscLog(){if(isCrn())return viewCrnLog();const trOn=isAdmin&&S.logM
    <div class="tbl-scroll" data-nosrch><table class="txc"><thead>${MI_HEAD()}</thead><tbody>${R.slice(0,pgN('log','misc|'+JSON.stringify(f))).map(miRowHtml).join('')||`<tr><td colspan="12" class="muted">هێشتا چ تۆمار نینن.</td></tr>`}</tbody></table></div>${pgMore('log',R.length)}`}`}
 /* --- daily --- */
 function miDayRows(ymd){return miRows().filter(t=>t.at&&ymdLocal(new Date(t.at))===ymd)}
-function miDaySum(R){const m={};R.forEach(t=>{const k=t.key;m[k]=m[k]||{key:k,q:0,n:0};m[k].q+=toNum(t.qty);m[k].n++});return Object.values(m).sort((a,b)=>miSort(miItem(a.key)||{name:a.key},miItem(b.key)||{name:b.key}))}
+function miDaySum(R){const m={};R.forEach(t=>{const k=t.key;m[k]=m[k]||{key:k,q:0,n:0};m[k].q+=toNum(t.qty);m[k].n++});return Object.values(m).sort((a,b)=>miSort(miItemL(a.key)||{name:a.key},miItemL(b.key)||{name:b.key}))}
 function viewMiscDay(){const d=S.msDay||today();const R=miDayRows(d);const I_=R.filter(t=>t.dir==='in'),O=R.filter(t=>t.dir==='out');
-  const sumT=(A,dir)=>`<div class="tbl-scroll" data-nosrch><table><thead><tr><th>ناڤێ مادێ</th><th>کۆدێ مادێ</th><th class="n">${dir==='in'?'هات':'چوو'}</th><th>یەکە</th><th class="n">جار</th></tr></thead><tbody>${miDaySum(A).map(s=>{const x=miItem(s.key)||{name:s.key,code:'',unit:''};return `<tr><td><b>${esc(x.name)}</b></td><td class="ltr">${esc(x.code)}</td><td class="n"><b style="color:${dir==='in'?'var(--good)':'#c2410c'}">${dir==='in'?'+':'−'}${fmt(s.q,2)}</b></td><td>${esc(x.unit)}</td><td class="n muted">${s.n}</td></tr>`}).join('')||`<tr><td colspan="5" class="muted">چ نەبوو.</td></tr>`}</tbody></table></div>`;
+  const sumT=(A,dir)=>`<div class="tbl-scroll" data-nosrch><table><thead><tr><th>ناڤێ مادێ</th><th>کۆدێ مادێ</th><th class="n">${dir==='in'?'هات':'چوو'}</th><th>یەکە</th><th class="n">جار</th></tr></thead><tbody>${miDaySum(A).map(s=>{const x=miItemL(s.key)||{name:s.key,code:'',unit:''};return `<tr><td><b>${esc(x.name)}</b></td><td class="ltr">${esc(x.code)}</td><td class="n"><b style="color:${dir==='in'?'var(--good)':'#c2410c'}">${dir==='in'?'+':'−'}${fmt(s.q,2)}</b></td><td>${esc(x.unit)}</td><td class="n muted">${s.n}</td></tr>`}).join('')||`<tr><td colspan="5" class="muted">چ نەبوو.</td></tr>`}</tbody></table></div>`;
   return `<div class="daynav"><button class="btn" data-act="msDayMv" data-d="-1">→</button><input type="date" id="msDay" value="${d}"><button class="btn" data-act="msDayMv" data-d="1" ${d>=today()?'disabled':''}>←</button>${d!==today()?`<button class="btn" data-act="msDayMv" data-d="0">ئەڤرۆ</button>`:''}<span class="grow"></span><button class="btn" data-act="msDayPdf">${I('file','sm')} PDF</button></div>
    <div class="mstats"><div><b style="color:var(--good)">${I_.length}</b><span>داخلکرن</span></div><div><b style="color:#c2410c">${O.length}</b><span>دەرئێخستن</span></div><div><b>${new Set(R.map(t=>t.key)).size}</b><span>کەرەستە</span></div></div>
    <h3 class="dsec in">⬇ ئەڤێن هاتین (IN)</h3>${sumT(I_,'in')}
@@ -5880,7 +5885,7 @@ function viewMiscDay(){const d=S.msDay||today();const R=miDayRows(d);const I_=R.
 /* --- items --- */
 function viewMiscItems(){const ed=miCanEdit(),L=MIv();
   return `${ed?`<div class="row" style="margin-bottom:10px"><button class="btn pri" data-act="msNew">➕ کەرەستەیەکا نوو</button><span class="muted grow">${L.length} کەرەستە</span></div>`:''}
-   ${L.length>MI10?`<div class="g2sr" style="margin-bottom:12px">${I('search','sm')}<input type="search" id="msItQ" value="${esc(miAt().q)}" autocomplete="off" placeholder="ناڤ، کۆد، پشک یان جه، ژ ${L.length} کەرەستەیان" aria-label="لێگەڕیان ل کەرەستەی"></div>`:''}<div data-mil="it">${miItemList()}</div>`}
+   ${L.length>MI10?`<div class="g2sr" style="margin-bottom:12px">${I('search','sm')}<input type="search" id="msItQ" value="${esc(miAt().q)}" autocomplete="off" placeholder="ناڤ، کۆد، پشک یان جه، ژ ${L.length} کەرەستەیان" aria-label="لێگەڕیان ل کەرەستەی"></div>`:''}<div data-mil="it">${miItemList()}</div>${ed&&miGone().length?`<details class="mgone"><summary>🗑 کەرەستەیێن ژێبری (<bdi>${miGone().length}</bdi>)</summary><div data-mil="gn">${miGoneList()}</div></details>`:''}`}
 function miItemList(){const ed=miCanEdit(),q=miQs(miAt().q),L=MIv().filter(x=>!q.length||miHit(x,q)).sort((a,b)=>(a.cat||'~').localeCompare(b.cat||'~')||miSort(a,b)),R=miTake('it',L,q.join(' '));let lastCat=null;
   return `<div class="milist">${R.map(x=>{const h=x.cat!==lastCat?`<div class="micat">${esc(x.cat||'بێ پشک')}</div>`:'';lastCat=x.cat;
      return h+`<div class="mirow">${miIco(x)}<div class="grow" style="min-width:0"><b>${esc(x.name)}</b><div class="muted" style="font-size:.8rem">${miSubTxt(x)||'—'}${x.min?` · کەمترین ${fmt(x.min,2)}`:''}</div></div>
@@ -5957,9 +5962,17 @@ function miItemDialog(id,after){const ed=id?miItem(id):null;if(id&&!ed)return;co
   if(!ed){['#msNCode','#msNName'].forEach(q=>{const e=$(q);if(e)e.addEventListener('input',miExHint)})}
   setTimeout(()=>{const e=$('#msNName');if(e&&!ed&&!$('#dlg').contains(document.activeElement))e.focus()},50)}
 function miResize(file,max){max=max||260;return new Promise((res,rej)=>{const u=URL.createObjectURL(file);const im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',0.72))};im.onerror=rej;im.src=u})}
-function miDelItem(id){if(!miCanEdit())return;const x=miItem(id);if(!x)return;const used=miRows().some(t=>t.key===id);
-    if(used&&!isAdmin){toast('⚠️ ئەڤ کەرەستە تۆمار هەنە — تەنێ بەرپرس دشێت ژێببەت');return}
-    dialog(`<p>«<b>${esc(x.name)}</b>» ژ لیستێ ژێببە؟${used?'<br><span class="short">⚠️ ئەڤ کەرەستە تۆمارێن IN/OUT هەنە؛ تۆمار دێ مینن لێ ناڤ دێ نەمینیت.</span>':''}</p>`,()=>{S[MX().items]=MI().filter(z=>z.id!==id);save(MX().doc,100);render()},'ژێببە')}
+/* a material that has records: the admin, and in the other materials whoever has taking out, bringing in and the store */
+const miCanDel=()=>isAdmin||!isCrn()&&can('inv_in')&&can('inv_out')&&can('inv_view');
+function miGone(){const k=MX().gone,g=S.crnGrp||'chem';return (S[k]||[]).filter(x=>!MI().some(z=>z.id===x.id)&&(!isCrn()||(x.grp||'chem')===g)&&(isAdmin||x.del.by===myUid()))}
+function miDelItem(id){if(!miCanEdit())return;const x=miItem(id);if(!x)return;const n=miRows().filter(t=>t.key===id).length;
+    if(n&&!miCanDel()){toast(isCrn()?'⚠️ ئەڤ کەرەستە تۆمار هەنە — تەنێ بەرپرس دشێت ژێببەت':'⚠️ ئەڤ کەرەستە تۆمار هەنە — بۆ ژێبرنێ دەستوورا دەرئێخستن، داخلکرن و مەخزەن هەر سێ پێتڤینە');return}
+    const q=toNum(rnd(miQty(id)));
+    dialog(`<h3 style="margin-top:0">🗑 ژێبرنا «<bdi>${esc(x.name)}</bdi>»؟</h3>${miSubTxt(x)?`<p class="muted" style="margin:-4px 0 10px">${miSubTxt(x)}</p>`:''}${q?`<p class="short" style="margin:0 0 8px">⚠️ ل مەخزەنێ هێشتا <b><bdi>${fmt(q,2)}</bdi> ${esc(x.unit)}</b> هەنە.</p>`:''}<p class="muted" style="margin:0">${n?`<b><bdi>${n}</bdi></b> تۆمارێن وی ب ناڤ ڤە دمینن. `:''}ئەگەر ب خەلەتی بوو، ل بنێ «لیستا کەرەستەیان» دشێی بزڤڕینی.</p>`,()=>{const y=miItem(id);if(!y)return;const g=MX().gone;
+      S[g]=[{...y,del:{at:nowIso(),by:myUid(),q}},...(S[g]||[]).filter(z=>z.id!==id)].slice(0,300).map((z,i)=>{if(i<30||!z.img)return z;const o={...z};delete o.img;return o});
+      S[MX().items]=MI().filter(z=>z.id!==id);save(MX().doc,100);render();toast('✓ «'+y.name+'» هاتە ژێبرن')},'ژێببە')}
+function miBackItem(id){const x=miGone().find(z=>z.id===id);if(!x||!miCanEdit())return;const o={...x};delete o.del;S[MX().items]=[...MI(),o];S[MX().gone]=(S[MX().gone]||[]).filter(z=>z.id!==id);save(MX().doc,100);render();toast('✓ «'+x.name+'» زڤڕی لیستێ')}
+function miGoneList(){const L=miGone(),R=miTake('gn',L,'');return `<div class="milist">${R.map(x=>`<div class="mirow">${miIco(x)}<div class="grow" style="min-width:0"><b>${esc(x.name)}</b><div class="muted" style="font-size:.8rem">${miSubTxt(x)||'—'}</div><div class="muted" style="font-size:.8rem">${esc(uName(x.del.by))} · <span class="ltr">${esc(whenTxt(x.del.at))}</span>${x.del.q?` · ل مەخزەنێ <bdi>${fmt(x.del.q,2)}</bdi> ${esc(x.unit)}`:''}</div></div><button class="btn" data-act="msItBack" data-id="${esc(x.id)}">↩ بزڤڕینە</button></div>`).join('')}</div>${miMore('gn',L.length,R.length)}`}
 function miConvTx(id,f,msg){const sec=MX().sec;['in','out'].forEach(d=>(S.tx[d]||[]).forEach(t=>{if(t.sec!==sec||t.key!==id)return;const q=+(toNum(t.qty)*f).toFixed(4);t.qty=q;
     if(db){const o={...t};delete o.id;delete o.dir;db.doc((d==='in'?'invin/':'invout/')+t.id).set(o).catch(()=>{})}}));recomputeInv();if(!db)localSave();toast(msg||'✓ مەخزەنا ڤی لاستیکی بوو ب دانە')}
 function miFindExisting(c,n){const L=MIv();c=String(c||'').trim().toLowerCase();n=String(n||'').trim().toLowerCase();
@@ -5969,7 +5982,7 @@ function miExHint(){const c=$('#msNCode'),nm=$('#msNName');if(!c)return;const ex
     miSelSet('msNUnit',ex.unit);miUnitLbl();$('#dlgOk').textContent='زێدەکرن ل سەر یا هەی'}
   else{h.style.display='none';$('#dlgOk').textContent='پاشەکەفتکرن'}}
 function miMine(t){const me=myUid();return isAdmin||t.u===me||t.rec===me}
-function miTxEdit(dir,id){const t=(S.tx[dir]||[]).find(x=>x.id===id);if(!t||!miMine(t))return;const L=[...MIv()].sort(miSort);
+function miTxEdit(dir,id){const t=(S.tx[dir]||[]).find(x=>x.id===id);if(!t||!miMine(t))return;const L=[...MIv()].sort(miSort);if(!L.some(z=>z.id===t.key))L.unshift(miItemL(t.key)||{id:t.key,name:t.key,code:'',unit:''});
   dialog(`<h3 style="margin-top:0">✏️ گوهۆڕینا تۆمارێ (${dir==='in'?'داخلکرن':'دەرئێخستن'})</h3>
    <div class="mi-head"><label>کەرەستە<select id="msEItem">${L.map(z=>`<option value="${esc(z.id)}" ${z.id===t.key?'selected':''}>${esc(z.name)}${z.code?' — '+esc(z.code):''} (${esc(z.unit)})</option>`).join('')}</select></label>
    <label>ژمارە<input id="msEQty" class="num" inputmode="decimal" value="${+t.qty}"></label></div>
@@ -6128,10 +6141,10 @@ function miDayAsk(){dialog(`<h3 style="margin-top:0">${I('file','sm')} PDFا ڕ�
   ()=>{const v=(document.querySelector('input[name=olSort]:checked')||{}).value||'all';plRun(()=>miPdf('day',v))},'دروستکرنا PDF')}
 function miPdf(kind,view){const now=new Date();const stamp=`${miDate(now)} ${ap(now)}`;
   const LOGH='<tr><th>ڕۆژ</th><th>دەم</th><th></th><th>ناڤێ مادێ</th><th>کۆدێ مادێ</th><th>ژمارە</th><th>یەکە</th><th>هۆڵ</th><th>وەرگر</th><th>تۆمارکەر</th><th>تێبینی</th></tr>';
-  const IM=!NOPH()&&MI().some(z=>z.img);const LOGH2x=IM?LOGH.replace('<th>ناڤێ مادێ</th>','<th>وێنە</th><th>ناڤێ مادێ</th>'):LOGH;const LOGH2=LOGH2x;const logTrx=t=>{const x=miItem(t.key);const d=t.at?new Date(t.at):null;return `<tr><td>${d?miDate(d):''}</td><td>${d?ap(d):''}</td><td>${t.dir==='in'?'IN':'OUT'}</td>${IM?`<td>${pImg(x)}</td>`:''}<td>${esc(x?x.name:t.key)}</td><td dir="ltr">${esc(x?x.code:'')}</td><td><b>${t.dir==='in'?'+':'−'}${fmt(t.qty,2)}</b></td><td>${esc(x?x.unit:'')}</td><td>${esc(t.hall||'')}</td><td><b>${esc(t.person||'')}</b></td><td>${esc(uName(t.u))}</td><td>${esc(t.note||'')}</td></tr>`};const logTr=logTrx;
+  const IM=!NOPH()&&MI().some(z=>z.img);const LOGH2x=IM?LOGH.replace('<th>ناڤێ مادێ</th>','<th>وێنە</th><th>ناڤێ مادێ</th>'):LOGH;const LOGH2=LOGH2x;const logTrx=t=>{const x=miItemL(t.key);const d=t.at?new Date(t.at):null;return `<tr><td>${d?miDate(d):''}</td><td>${d?ap(d):''}</td><td>${t.dir==='in'?'IN':'OUT'}</td>${IM?`<td>${pImg(x)}</td>`:''}<td>${esc(x?x.name:t.key)}</td><td dir="ltr">${esc(x?x.code:'')}</td><td><b>${t.dir==='in'?'+':'−'}${fmt(t.qty,2)}</b></td><td>${esc(x?x.unit:'')}</td><td>${esc(t.hall||'')}</td><td><b>${esc(t.person||'')}</b></td><td>${esc(uName(t.u))}</td><td>${esc(t.note||'')}</td></tr>`};const logTr=logTrx;
   if(kind==='stock'&&isCrn()){pickPL('PDF یا مەخزەنێ',crnStockPdf)}
   else if(kind==='stock'){const R=miStockRows();printHtml(`<h1>${/^مەخزەن/.test(secTitle())?'':'مەخزەنا '}${esc(secTitle())}</h1><div class="sub">${stamp} · ${R.length} کەرەستە</div><table class="${IM?'wimg':''}"><thead><tr><th>#</th>${IM?'<th>وێنە</th>':''}<th>ناڤێ مادێ</th><th>کۆدێ مادێ</th><th>پشک</th><th>جه</th><th>یەکە</th><th>ژمارە</th><th>کەمترین</th></tr></thead><tbody>${R.map((x,i)=>`<tr><td>${i+1}</td>${IM?`<td>${pImg(x)}</td>`:''}<td>${esc(x.name)}${miLow(x)?' ⚠️':''}</td><td dir="ltr">${esc(x.code)}</td><td>${esc(x.cat||'')}</td><td>${esc(x.loc||'')}</td><td>${esc(x.unit)}</td><td><b>${fmt(miQty(x.id),2)}</b></td><td>${x.min?fmt(x.min,2):''}</td></tr>`).join('')}</tbody></table>`,'Stock - '+secTitle())}
-  else if(kind==='day'){const d=S.msDay||today();const R=miDayRows(d).filter(t=>t.dir!=='in');const LOGH2=LOGH2x.replace('<th></th>','');const logTr=t=>logTrx(t).replace(/<td>(IN|OUT)<\/td>/,'');const sum=dir=>miDaySum(R.filter(t=>t.dir===dir)).map(s=>{const x=miItem(s.key)||{name:s.key,code:'',unit:''};return `<tr>${IM?`<td>${pImg(x)}</td>`:''}<td>${esc(x.name)}</td><td dir="ltr">${esc(x.code)}</td><td><b>${dir==='in'?'+':'−'}${fmt(s.q,2)}</b></td><td>${esc(x.unit)}</td><td>${s.n}</td></tr>`}).join('')||'<tr><td colspan="5">—</td></tr>';
+  else if(kind==='day'){const d=S.msDay||today();const R=miDayRows(d).filter(t=>t.dir!=='in');const LOGH2=LOGH2x.replace('<th></th>','');const logTr=t=>logTrx(t).replace(/<td>(IN|OUT)<\/td>/,'');const sum=dir=>miDaySum(R.filter(t=>t.dir===dir)).map(s=>{const x=miItemL(s.key)||{name:s.key,code:'',unit:''};return `<tr>${IM?`<td>${pImg(x)}</td>`:''}<td>${esc(x.name)}</td><td dir="ltr">${esc(x.code)}</td><td><b>${dir==='in'?'+':'−'}${fmt(s.q,2)}</b></td><td>${esc(x.unit)}</td><td>${s.n}</td></tr>`}).join('')||'<tr><td colspan="5">—</td></tr>';
     const H=`<tr>${IM?'<th>وێنە</th>':''}<th>ناڤێ مادێ</th><th>کۆدێ مادێ</th><th>ژمارە</th><th>یەکە</th><th>جار</th></tr>`;
     const vl=miDayVL[view||'all'];const head=`<h1>ڕاپۆرتا ڕۆژانە — دەرئێخستن — ${esc(secTitle())}</h1><div class="sub">ڕۆژ: <b dir="ltr">${esc(d)}</b> · ${R.length} تۆمار${view&&view!=='all'?' · '+vl:''}</div>`;
     if(view&&view!=='all'){const m=new Map();R.forEach(t=>{const k=view==='item'?t.key:view==='person'?(t.person||uName(t.u)||'—'):(t.at?miDate(new Date(t.at)):'');if(!m.has(k))m.set(k,[]);m.get(k).push(t)});
@@ -6712,7 +6725,7 @@ function bkOnlineHtml(){if(!bkOnlineOK())return '';if(BK.list===null&&!BK.busy)s
    <div class="info" style="margin-top:8px">📍 <b>جهێ Backupێ:</b> ل سەر <b>سێرڤەرێ ئۆنلاین یێ پڕۆگرامی</b> (داتابەیسا Supabase، خشتەیا <span class="ltr">app_backups</span>) — نە ل سەر کۆمپیوتەری یان مۆبایلێ، لەوما ژ هەر جهەکێ دشێی بگەهییێ و ب خرابوونا کۆمپیوتەری بەرزە نابیت.<br>🗓 هەر <b>${bkDays()}</b> ڕۆژان جارەکێ ب خۆ دهێتە کرن (دەمێ بەرپرسەک پڕۆگرامی ڤەدکەت) · تەنێ <b>3</b> Backupێن دوماهیێ دمینن، یێن کەڤنتر ب خۆ دهێنە ژێبرن · تەنێ بەرپرس دبینیت.</div>
    ${BK.err==='nosql'?`<div class="note" style="background:var(--warn-soft);border-color:var(--warn-line)">⚠️ Backupا ئۆنلاین هێشتا ل سەر Supabase نەهاتیە ڤەکرن. ئێکجار فایلێ <b class="ltr">supabase-update-backup.sql</b> ل <span class="ltr">Supabase → SQL Editor</span> Run بکە. هەتا هینگێ Backup ب فایل (Downloads) دهێتە کرن.</div>`:BK.err?`<div class="note">⚠️ ${esc(BK.err)}</div>`:''}
    ${BK.busy&&!L.length?'<p class="muted">… دهێتە بارکرن</p>':L.length?`<div class="tbl-scroll"><table><thead><tr><th>#</th><th>کەنگی</th><th>کێ</th><th>جۆر</th><th class="n">قەبارە</th><th></th></tr></thead><tbody>${L.map((b,i)=>`<tr><td>${i+1}</td><td class="ltr" style="text-align:right">${whenTxt(b.created)}</td><td>${esc(b.by||'—')}</td><td>${b.auto?'🤖 ب خۆ':'👤 ب دەست'}</td><td class="n ltr">${(b.size||0)>=1048576?fmt(b.size/1048576,2)+' MB':fmt((b.size||0)/1024,0)+' KB'}</td><td style="white-space:nowrap"><button class="btn" data-act="bkDl" data-id="${b.id}" title="داگرتن وەک فایل">⬇ فایل</button> <button class="btn" data-act="bkRestore" data-id="${b.id}" title="ڤەگەڕاندنا ڤێ Backupێ">↩ ڤەگەڕاندن</button> <button class="bxdel" data-act="bkDel" data-id="${b.id}" title="ژێبرن">✕</button></td></tr>`).join('')}</tbody></table></div>`:BK.err?'':'<p class="muted">هێشتا چ Backupێن ئۆنلاین نینن.</p>'}</div>`}
-function exportData(){return {app:'band-order',version:1,exportedAt:nowIso(),data:{settings:S.settings,paints:S.paints,profiles:S.profiles,periods:S.periods,inv:S.inv,invMeta:S.invMeta,tx:S.tx,trash:S.trash||{in:[],out:[]},manInc:S.manInc||[],miscItems:S.miscItems||[],miscReq:S.miscReq||[],crnItems:S.crnItems||[],crnReq:S.crnReq||[],cntSessions:S.cntSessions||[],appUsers:S.appUsers,recovery:S.recovery||null,...(KORAW&&KORAW.length?{ko:KORAW}:{})}}}
+function exportData(){return {app:'band-order',version:1,exportedAt:nowIso(),data:{settings:S.settings,paints:S.paints,profiles:S.profiles,periods:S.periods,inv:S.inv,invMeta:S.invMeta,tx:S.tx,trash:S.trash||{in:[],out:[]},manInc:S.manInc||[],miscItems:S.miscItems||[],miscReq:S.miscReq||[],crnItems:S.crnItems||[],crnReq:S.crnReq||[],miscGone:S.miscGone||[],crnGone:S.crnGone||[],cntSessions:S.cntSessions||[],appUsers:S.appUsers,recovery:S.recovery||null,...(KORAW&&KORAW.length?{ko:KORAW}:{})}}}
 async function importAll(D){
   const old=Object.keys(S.periods);
   if(D.settings)S.settings={...S.settings,...D.settings};
@@ -6724,9 +6737,9 @@ async function importAll(D){
   if(D.inv){S.invBase=normStock(D.inv);const now=nowIso();S.invMeta={};INV_SECS.forEach(sec=>Object.keys(S.invBase[sec]||{}).forEach(k=>S.invMeta[sec+':'+k]={u:me.id||null,at:now}));recomputeInv()}
   const txIn=D.tx&&Array.isArray(D.tx.in)?D.tx:null;
   if(Array.isArray(D.manInc))S.manInc=D.manInc;
-  if(Array.isArray(D.miscItems))S.miscItems=D.miscItems.map(miNormItem);
+  if(Array.isArray(D.miscItems)){S.miscItems=D.miscItems.map(miNormItem);S.miscGone=miGoneN(D.miscGone)}
   if(Array.isArray(D.miscReq))S.miscReq=D.miscReq;
-  if(Array.isArray(D.crnItems))S.crnItems=D.crnItems.map(miNormItem);
+  if(Array.isArray(D.crnItems)){S.crnItems=D.crnItems.map(miNormItem);S.crnGone=miGoneN(D.crnGone)}
   if(Array.isArray(D.crnReq))S.crnReq=D.crnReq;
   if(Array.isArray(D.cntSessions)){S.cntSessions=D.cntSessions;if(db)for(const c of D.cntSessions){const {id,...d}=c;if(id)await db.doc('invcnt/'+id).set(d).catch(()=>{})}}
   if(!db){if(txIn)S.tx={in:txIn.in||[],out:txIn.out||[]};recomputeInv();localSave();toast('✓ Backup هاتە ئینان');render();return}
@@ -7022,6 +7035,7 @@ async function mainAct(e){
   else if(act==='msQty'){const f=miF(t0.dataset.dir);f.qty=t0.dataset.v;render()}
   else if(act==='msNew'){if(!miCanEdit()){toast('⚠️ ئەڤ کار بۆ تە نەهاتیە ڤەکرن');return}msNewDialog(x=>{if(S.invSub==='in'){const f=miF('in');f.item=x.id;f.qty='';S.goQty=1}})}
   else if(act==='msDelItem'){miDelItem(t0.dataset.id)}
+  else if(act==='msItBack'){miBackItem(t0.dataset.id)}
   else if(act==='msHall'){const f=miF('out');f.hall=f.hall===t0.dataset.v?'':t0.dataset.v;render()}
   else if(act==='msCat'){S.msCat=t0.dataset.v;render()}
   else if(act==='msLowGo'){S.msCat='__low';S.invSub=miscSubList().includes('mreq')&&miCanEdit()?'mreq':'stock';render();window.scrollTo({top:0})}
